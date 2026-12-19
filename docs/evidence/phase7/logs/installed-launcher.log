@@ -1,0 +1,121 @@
+[2026-12-19T19:55:10Z INFO  zbus::connection::handshake::common] write_command; command=Auth(Some(External), Some([49, 48, 48, 48]))
+[2026-12-19T19:55:10Z INFO  zbus::connection::handshake::common] write_commands; commands=[Auth(Some(External), Some([49, 48, 48, 48]))] extra_bytes=None
+[2026-12-19T19:55:10Z INFO  tracing::span] read_command;
+[2026-12-19T19:55:10Z INFO  zbus::connection::handshake::common] read_commands; n_commands=1
+[2026-12-19T19:55:10Z INFO  zbus::connection::handshake::common] write_commands; commands=[NegotiateUnixFD, Begin] extra_bytes=Some([108, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 109, 0, 0, 0, 1, 1, 111, 0, 21, 0, 0, 0, 47, 111, 114, 103, 47, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 47, 68, 66, 117, 115, 0, 0, 0, 2, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0, 3, 1, 115, 0, 5, 0, 0, 0, 72, 101, 108, 108, 111, 0, 0, 0, 6, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0])
+[2026-12-19T19:55:10Z INFO  zbus::connection::handshake::common] read_commands; n_commands=1
+[2026-12-19T19:55:10Z INFO  zbus::connection] start_object_server; started_event=None
+[2026-12-19T19:55:10Z INFO  tracing::span] obj_server_task;
+[2026-12-19T19:55:10Z INFO  zbus::connection] monitor_name_lost; name=org.kde.StatusNotifierWatcher
+[2026-12-19T19:55:10Z WARN  wgpu_hal::vulkan::instance] Unable to find extension: VK_EXT_physical_device_drm
+[2026-12-19T19:55:10Z INFO  iced_wgpu::window::compositor] Settings {
+        present_mode: AutoVsync,
+        backends: Backends(
+            VULKAN,
+        ),
+        default_font: Font {
+            family: SansSerif,
+            weight: Normal,
+            stretch: Normal,
+            style: Normal,
+        },
+        default_text_size: Pixels(
+            16.0,
+        ),
+        antialiasing: None,
+    }
+MESA: info: could not get caps: Invalid argument
+MESA: info: could not get caps: Invalid argument
+MESA: error: vdrm_device_connect failed
+radv/amdgpu: failed to initialize device.
+[2026-12-19T19:55:10Z INFO  iced_wgpu::window::compositor] Available adapters: [
+        AdapterInfo {
+            name: "llvmpipe (LLVM 23.1.5, 256 bits)",
+            vendor: 65541,
+            device: 0,
+            device_type: Cpu,
+            driver: "llvmpipe",
+            driver_info: "Mesa 26.3.2-arch1.1 (LLVM 23.1.5)",
+            backend: Vulkan,
+        },
+    ]
+[2026-12-19T19:55:10Z INFO  iced_wgpu::window::compositor] Selected: AdapterInfo {
+        name: "llvmpipe (LLVM 23.1.5, 256 bits)",
+        vendor: 65541,
+        device: 0,
+        device_type: Cpu,
+        driver: "llvmpipe",
+        driver_info: "Mesa 26.3.2-arch1.1 (LLVM 23.1.5)",
+        backend: Vulkan,
+    }
+[2026-12-19T19:55:10Z INFO  iced_wgpu::window::compositor] Available formats: Copied {
+        it: Iter(
+            [
+                Bgra8UnormSrgb,
+                Rgba8UnormSrgb,
+                Bgra8Unorm,
+                Rgba8Unorm,
+            ],
+        ),
+    }
+[2026-12-19T19:55:10Z INFO  iced_wgpu::window::compositor] Available alpha modes: [
+        Opaque,
+        PreMultiplied,
+    ]
+[2026-12-19T19:55:10Z INFO  iced_wgpu::window::compositor] Selected format: Bgra8Unorm with alpha mode: PreMultiplied
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-start value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-mid value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-end value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-start value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-mid value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-end value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-start value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-mid value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-end value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-start value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-mid value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-end value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-start value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-mid value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-end value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-start value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-mid value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-end value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-start value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-mid value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-end value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-start value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-mid value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-end value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-start value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-mid value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-end value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-start value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-mid value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-end value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-start value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-mid value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-end value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-start value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-mid value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-end value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-start value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-mid value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-end value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-start value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-mid value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-end value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-start value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-mid value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-end value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-start value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-mid value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-end value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-start value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-mid value: 'none'.
+[2026-12-19T19:55:10Z WARN  usvg::parser::svgtree] Failed to parse marker-end value: 'none'.
+Aluminium: GPU capability: llvmpipe (LLVM 23.1.5, 256 bits) (backend=Vulkan, device_type=Cpu, software=true, vendor=0x10005, device=0x0000, api=4211051, tier=tier3-software-overlay, rgba8=true, bgra8=true, srgb=true, ext_mem=true, ext_mem_fd=true, ext_mem_dmabuf=true, drm_modifier=true, sync2=true, timeline=true, timestamp=false, max_texture=8192)
+Aluminium: snapshot DMA-BUF import supported (linear ARGB8888=true, linear ABGR8888=true)
+Aluminium: rendering overlay fallback (683x460 surface)
+Aluminium: switched to overlay fallback (683x460 surface)
+Aluminium: rendering live background snapshots (683x460 surface, placement 32, 32)

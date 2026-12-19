@@ -4,8 +4,8 @@ set -Eeuo pipefail
 APP=/usr/bin/mulios-taskmanager
 if [[ ! -x "$APP" ]]; then
     message="MuliOS Task Manager is not installed: $APP"
-    if command -v kdialog >/dev/null 2>&1 && [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
-        kdialog --title "MuliOS Task Manager" --error "$message" || true
+    if command -v zenity >/dev/null 2>&1 && [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
+        zenity --error --title "MuliOS Task Manager" --text "$message" >/dev/null 2>&1 || true
     else
         printf "%s\n" "$message" >&2
     fi

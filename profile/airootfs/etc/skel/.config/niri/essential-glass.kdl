@@ -1,0 +1,7 @@
+// Written by Essential Settings. Do not edit.
+blur {
+    passes 1
+    offset 1
+    noise 0.02
+    saturation 1.00
+}

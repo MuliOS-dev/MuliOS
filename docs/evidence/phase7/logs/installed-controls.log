@@ -1,0 +1,63 @@
+===STOP_IDLE_FOR_TEST
+===AUDIO
+Volume: 0.40
+set_vol_rc=0
+Volume: 0.45
+toggle_mute_rc=0
+Volume: 0.45 [MUTED]
+Volume: 0.40
+===DISPLAY
+/usr/sbin/brightnessctl
+Available devices:
+Device 'input1::numlock' of class 'leds':
+	Current brightness: 0 (0%)
+	Max brightness: 1
+
+Device 'input1::scrolllock' of class 'leds':
+	Current brightness: 0 (0%)
+	Max brightness: 1
+
+Device 'input1::capslock' of class 'leds':
+	Current brightness: 0 (0%)
+	Max brightness: 1
+
+Output "Red Hat, Inc. QEMU Monitor Unknown" (Virtual-1)
+  Current mode: 1280x800 @ 74.994 Hz (preferred)
+  Variable refresh rate: not supported
+  Physical size: 320x200 mm
+  Logical position: 0, 0
+  Logical size: 1280x800
+  Scale: 1
+  Transform: normal
+  Available modes:
+    1280x800@74.994 (current, preferred)
+    5120x2160@50.000
+    4096x2160@50.000
+===NETWORK_RADIO
+STATE      CONNECTIVITY  WIFI-HW  WIFI     WWAN-HW  WWAN     METERED      
+connected  full          missing  enabled  missing  enabled  no (guessed) 
+WIFI-HW  WIFI     WWAN-HW  WWAN    
+missing  enabled  missing  enabled 
+===BLUETOOTH
+===POWER
+* balanced:
+    PlatformDriver:	placeholder
+
+  power-saver:
+    PlatformDriver:	placeholder
+balanced
+Failed to communicate with power-profiles-daemon: g-dbus-error-quark: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: Not Authorized: org.freedesktop.UPower.PowerProfiles.switch-profile (9)
+set_power_rc=1
+balanced
+Failed to communicate with power-profiles-daemon: g-dbus-error-quark: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: Not Authorized: org.freedesktop.UPower.PowerProfiles.switch-profile (9)
+balanced
+===LOGIND
+Active=yes
+State=active
+LockedHint=no
+ActiveSession=5
+===LOCK_JOURNAL
+Dec 19 19:56:53 mulios-vm niri[883]: 2026-12-19T19:56:53.529390Z  INFO niri::niri: locking session
+Dec 19 19:58:08 mulios-vm niri[883]: 2026-12-19T19:58:08.168277Z  INFO niri::niri: unlocking session
+===END_CONTROLS
+

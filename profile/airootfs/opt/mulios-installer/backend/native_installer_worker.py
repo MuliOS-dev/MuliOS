@@ -157,6 +157,14 @@ class InstallWorker(QThread):
             self.log(
                 f"Exception: {type(exc).__name__}: {exc}"
             )
+            if isinstance(exc, FileNotFoundError):
+                raise InstallError(
+                    f"Required program is not installed: {command[0]}"
+                ) from exc
+            if isinstance(exc, PermissionError):
+                raise InstallError(
+                    f"Required program is not executable: {command[0]}"
+                ) from exc
             raise InstallError(
                 f"Could not start command: {display_command}: {exc}"
             ) from exc
@@ -1053,31 +1061,19 @@ class InstallWorker(QThread):
         if service.exists():
             service.unlink()
 
-        sddm_dir = (
+        # The live ISO ignores lid and suspend keys so the installer stays
+        # reachable. Installed systems must keep normal logind power handling.
+        live_logind = (
             self.target /
-            "etc/sddm.conf.d"
+            "etc/systemd/logind.conf.d/" /
+            "do-not-suspend.conf"
         )
+        if live_logind.exists() or live_logind.is_symlink():
+            live_logind.unlink()
+            self.log("Removed the live-only logind do-not-suspend override.")
 
-        if sddm_dir.exists():
-            for path in sddm_dir.glob(
-                "*autologin*"
-            ):
-                try:
-                    path.unlink()
-                except OSError:
-                    pass
-
-        for path in (
-            self.target /
-            "etc/sddm.conf",
-            self.target /
-            "etc/sddm.conf.d/autologin.conf",
-        ):
-            if path.exists():
-                try:
-                    path.unlink()
-                except OSError:
-                    pass
+        # Legacy login-manager configuration is replaced with the installed
+        # greetd configuration in configure_desktop().
 
     # ------------------------------------------------------------------
     # File helpers
@@ -2164,7 +2160,7 @@ class InstallWorker(QThread):
                 "useradd",
                 "-m",
                 "-G",
-                "wheel,audio,video,network",
+                "wheel,audio,video,render,network",
                 "-s",
                 "/bin/bash",
                 username,
@@ -2203,7 +2199,7 @@ class InstallWorker(QThread):
         )
 
         self.configure_installed_fastfetch(username)
-        self.configure_installed_plasma(username)
+        self.configure_installed_essential(username)
         self.progress.emit(60)
 
     def configure_installed_fastfetch(self, username):
@@ -2230,135 +2226,25 @@ class InstallWorker(QThread):
         self.log("Installed canonical MuliOS Fastfetch configuration." if source.is_file()
                  else "MuliOS Fastfetch configuration was unavailable in /etc/skel.")
 
-    def configure_installed_plasma(self, username):
-        """Seed the installed user's Plasma session from the live MuliOS session."""
+    def configure_installed_essential(self, username):
+        """Seed the installed user's Essential-DE and niri configuration."""
         home = self.target / "home" / username
         config = home / ".config"
         config.mkdir(parents=True, exist_ok=True)
 
-        live_config = Path("/home/liveuser/.config")
-        files = [
-            "kdeglobals",
-            "kwinrc",
-            "plasmarc",
-            "plasma-org.kde.plasma.desktop-appletsrc",
-            "kcminputrc",
-            "kglobalshortcutsrc",
-            "kscreenlockerrc",
-        ]
-
-        copied = []
-        if live_config.is_dir():
-            for name in files:
-                source = live_config / name
-                destination = config / name
-                if source.is_file():
-                    shutil.copy2(source, destination)
-                    copied.append(name)
-
-        # Force the modern Plasma/Breeze lock-screen implementation and keep
-        # shell styling independent from the selected window decoration.
-        kdeglobals = config / "kdeglobals"
-        kde_text = kdeglobals.read_text(encoding="utf-8", errors="replace") if kdeglobals.exists() else ""
-        kde_lines = kde_text.splitlines()
-        kde_start = next(
-            (i for i, line in enumerate(kde_lines) if line.strip() == "[KDE]"),
-            None,
-        )
-        if kde_start is None:
-            if kde_lines and kde_lines[-1].strip():
-                kde_lines.append("")
-            kde_lines.append("[KDE]")
-            kde_start = len(kde_lines) - 1
-
-        kde_end = next(
-            (
-                i for i in range(kde_start + 1, len(kde_lines))
-                if kde_lines[i].strip().startswith("[")
-                and kde_lines[i].strip().endswith("]")
-            ),
-            len(kde_lines),
-        )
-        look_and_feel = "LookAndFeelPackage=org.kde.breeze.desktop"
-        existing_keys = [
-            i for i in range(kde_start + 1, kde_end)
-            if kde_lines[i].strip().startswith("LookAndFeelPackage=")
-        ]
-        if existing_keys:
-            kde_lines[existing_keys[0]] = look_and_feel
-            for duplicate in reversed(existing_keys[1:]):
-                del kde_lines[duplicate]
-                kde_end -= 1
-        else:
-            kde_lines.insert(kde_end, look_and_feel)
-
-        kdeglobals.write_text("\n".join(kde_lines).rstrip() + "\n", encoding="utf-8")
-
-        # Keep the selected build's window decoration while using Breeze for
-        # the Plasma shell and colors. Optional custom effects use Breeze KWin.
-        effect = str(self.state.get("desktop_effect", "default")).strip().lower()
-        custom_effect = effect in {"betterblur_dx", "glass"}
-        variant_file = self.target / "etc/mulios/theme-variant"
-        theme_variant = variant_file.read_text(encoding="utf-8").strip().lower() if variant_file.is_file() else "glow"
-        use_glow = theme_variant == "glow"
-
-        def set_ini_values(path, values):
-            path.parent.mkdir(parents=True, exist_ok=True)
-            current = path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
-            lines = current.splitlines()
-            for section, key, value in values:
-                start = next((i for i, line in enumerate(lines) if line.strip() == f"[{section}]"), None)
-                if start is None:
-                    if lines and lines[-1].strip():
-                        lines.append("")
-                    lines.append(f"[{section}]")
-                    start = len(lines) - 1
-                end = next((i for i in range(start + 1, len(lines)) if lines[i].strip().startswith("[") and lines[i].strip().endswith("]")), len(lines))
-                keys = [i for i in range(start + 1, end) if lines[i].strip().startswith(f"{key}=")]
-                if keys:
-                    lines[keys[0]] = f"{key}={value}"
-                    for duplicate in reversed(keys[1:]):
-                        del lines[duplicate]
-                else:
-                    lines.insert(end, f"{key}={value}")
-            path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
-
-        if custom_effect:
-            set_ini_values(kdeglobals, [
-                ("General", "ColorScheme", "BreezeDark"),
-                ("KDE", "widgetStyle", "Breeze"),
-            ])
-            set_ini_values(config / "plasmarc", [("Theme", "name", "default")])
-            set_ini_values(config / "kwinrc", [
-                ("org.kde.kdecoration2", "library", "org.kde.breeze"),
-                ("org.kde.kdecoration2", "theme", ""),
-            ])
-        else:
-            set_ini_values(kdeglobals, [("General", "ColorScheme", "BreezeDark")])
-            set_ini_values(config / "plasmarc", [("Theme", "name", "default")])
-            set_ini_values(config / "kwinrc", [
-                ("org.kde.kdecoration2", "library", "org.kde.kwin.aurorae"),
-                ("org.kde.kdecoration2", "theme",
-                 "__aurorae__svg__glow-material" if use_glow else "__aurorae__svg__ROUNDED-DARK"),
-            ])
-
-        # The live ISO does not need the installed-session splash. Disable
-        # the KDE splash explicitly for the installed user.
-        ksplashrc = config / "ksplashrc"
-        ksplashrc.write_text(
-            "[KSplash]\n"
-            "Engine=none\n"
-            "Theme=None\n",
-            encoding="utf-8",
-        )
-
-        # Force the Breeze lock-screen implementation explicitly.
-        kscreenlockerrc = config / "kscreenlockerrc"
-        kscreenlockerrc.write_text(
-            "[Greeter]\n"
-            "Theme=org.kde.breeze.desktop\n",
-            encoding="utf-8",
-        )
+        seeded = []
+        for dirname in ("niri", "essential-de"):
+            source = self.target / "etc/skel/.config" / dirname
+            destination = config / dirname
+            if source.is_dir():
+                destination.mkdir(parents=True, exist_ok=True)
+                shutil.copytree(source, destination, dirs_exist_ok=True)
+                seeded.append(dirname)
+            else:
+                self.log(
+                    "WARNING: /etc/skel/.config/"
+                    f"{dirname} is missing from the target filesystem."
+                )
 
         self.chroot([
             "chown",
@@ -2367,40 +2253,16 @@ class InstallWorker(QThread):
             f"/home/{username}/.config",
         ])
 
-        if copied:
+        if seeded:
             self.log(
-                "Applied live MuliOS Plasma configuration to "
-                f"installed user: {', '.join(copied)}"
+                "Applied MuliOS Essential-DE configuration to installed "
+                f"user: {', '.join(seeded)}"
             )
         else:
             self.log(
-                "Live Plasma user configuration was unavailable; "
-                "installed-user defaults were created."
+                "WARNING: Essential-DE skeleton configuration was unavailable "
+                "in /etc/skel; installed-user defaults were not seeded."
             )
-
-        self.log("Configured modern Plasma lock screen and disabled KDE splash screen.")
-
-        # Plasma wallpaper state is session-owned. The live ISO already
-        # ships the authoritative helper under /usr/local/bin; keep that
-        # helper intact so Plasma 6 is configured through its D-Bus scripting
-        # API on first login.
-        wallpaper_script = self.target / "usr/local/bin/mulios-apply-wallpaper"
-        if wallpaper_script.is_file():
-            os.chmod(wallpaper_script, 0o755)
-        else:
-            self.log("WARNING: MuliOS wallpaper helper is missing from the target filesystem.")
-
-        wallpaper_autostart = self.target / "etc/xdg/autostart/mulios-wallpaper.desktop"
-        wallpaper_autostart.parent.mkdir(parents=True, exist_ok=True)
-        wallpaper_autostart.write_text(
-            "[Desktop Entry]\n"
-            "Type=Application\n"
-            "Name=MuliOS Wallpaper\n"
-            "Exec=/usr/local/bin/mulios-wallpaper-autostart\n"
-            "OnlyShowIn=KDE;\n"
-            "X-GNOME-Autostart-enabled=true\n",
-            encoding="utf-8",
-        )
 
         # The installed system must not contain the live installer or
         # a stale desktop shortcut that points at the removed installer.
@@ -2426,12 +2288,10 @@ class InstallWorker(QThread):
                 except FileNotFoundError:
                     pass
 
-        # Never carry the live-session autologin into the installed system.
-        autologin = self.target / "etc/sddm.conf.d/autologin.conf"
-        if autologin.exists() or autologin.is_symlink():
-            autologin.unlink()
-
-        self.log("Removed installer files and live-session autologin from installed system.")
+        self.log(
+            "Removed live installer files from installed system; the installed "
+            "greetd login configuration is written by configure_desktop."
+        )
 
     def configure_root_account(self):
         password = str(
@@ -2641,216 +2501,93 @@ default_image="/boot/{initramfs_name}"
     # ------------------------------------------------------------------
 
     def configure_desktop(self):
-        self.log("Installing KDE Plasma...")
-        
+        self.log("Configuring Essential-DE on niri (Wayland)...")
+
+        required_packages = (
+            "essential-de",
+            "niri-mulios",
+            "aluminium",
+            "greetd",
+            "greetd-tuigreet",
+            "thunar",
+            "xdg-desktop-portal",
+            "xdg-desktop-portal-gtk",
+            "xdg-desktop-portal-gnome",
+        )
+        missing_packages = []
+        for package in required_packages:
+            installed = self.chroot(
+                ["pacman", "-Q", package],
+                check=False,
+            )
+            if not installed.strip():
+                missing_packages.append(package)
+        if missing_packages:
+            raise InstallError(
+                "The Essential-DE desktop stack is incomplete in the target "
+                "system. Missing packages: " + ", ".join(missing_packages)
+            )
+        self.log(
+            "Verified installed Essential-DE desktop packages: "
+            + " ".join(required_packages)
+        )
+
+        for required_path in (
+            self.target / "usr/local/bin/mulios-session",
+            self.target / "etc/skel/.config/niri/config.kdl",
+            self.target / "etc/skel/.config/essential-de/layout.toml",
+        ):
+            if not required_path.is_file():
+                raise InstallError(
+                    "Essential-DE desktop payload is incomplete in the target "
+                    f"system: missing {required_path}"
+                )
+
+        # Legacy migration cleanup: remove old display-manager files if a
+        # prepared target rootfs still carries them.
         for path in (
             self.target / "etc/sddm.conf",
             self.target / "etc/sddm.conf.d/autologin.conf",
         ):
             if path.exists() or path.is_symlink():
                 path.unlink()
+        legacy_sddm_dir = self.target / "etc/sddm.conf.d"
+        if legacy_sddm_dir.is_dir():
+            for path in legacy_sddm_dir.glob("*autologin*"):
+                try:
+                    path.unlink()
+                except OSError:
+                    pass
 
         for manager in ("sddm", "lightdm", "gdm"):
             self.chroot(["systemctl", "disable", manager], check=False)
 
-        self.pacman_install([
-            "plasma-desktop",
-            "sddm",
-            "dolphin",
-        ])
-
-        # configure_desktop() starts from the installed package set, so write
-        # the final SDDM configuration after the package installation step.
-        sddm_conf = self.target / "etc/sddm.conf"
-        sddm_conf.parent.mkdir(parents=True, exist_ok=True)
-        sddm_conf.write_text(
-            "[Theme]\n"
-            "Current=breeze\n"
+        # Installed systems use the tuigreet greeter for interactive login.
+        # The live ISO's [initial_session] liveuser autologin is intentionally
+        # not copied into this configuration.
+        greetd_config = self.target / "etc/greetd/config.toml"
+        self.write_file(
+            greetd_config,
+            "[terminal]\n"
+            "vt = 1\n"
             "\n"
-            "[Users]\n"
-            "MinimumUid=1000\n"
-            "MaximumUid=60000\n"
-            "HideUsers=\n"
-            "HideShells=/usr/bin/nologin,/bin/nologin\n"
-            "RememberLastUser=true\n"
-            "RememberLastSession=true\n",
-            encoding="utf-8",
+            "[default_session]\n"
+            "command = \"/usr/bin/tuigreet --time --remember --cmd "
+            "/usr/local/bin/mulios-session\"\n"
+            "user = \"greeter\"\n",
+            mode=0o644,
+        )
+        self.log(
+            "Configured greetd login manager for Essential-DE "
+            "(no live autologin)."
         )
 
-        # Retire the custom QML greeter in installed systems as well.
-        custom_greeter = self.target / "usr/share/sddm/themes/mulios"
-        if custom_greeter.exists():
-            shutil.rmtree(custom_greeter)
-
-        # The live session must never be the installed login user.
-        autologin = self.target / "etc/sddm.conf.d/autologin.conf"
-        if autologin.exists() or autologin.is_symlink():
-            autologin.unlink()
-
-        self.chroot(["systemctl", "enable", "sddm"])
+        # systemctl enable greetd creates the display-manager.service alias.
+        display_manager = self.target / "etc/systemd/system/display-manager.service"
+        if display_manager.exists() or display_manager.is_symlink():
+            display_manager.unlink()
+        self.chroot(["systemctl", "enable", "greetd"])
         self.progress.emit(70)
-
-    def install_desktop_effect(self):
-        effect = str(self.state.get("desktop_effect", "default")).strip().lower()
-        sources = {
-            "betterblur_dx": (
-                "https://github.com/xarblu/kwin-effects-better-blur-dx",
-                "Better Blur DX (Force Blur)",
-            ),
-            "glass": (
-                "https://github.com/4v3ngR/kwin-effects-glass",
-                "KWin Effects Glass",
-            ),
-        }
-        if effect == "default" or not effect:
-            self.log("Keeping the default KWin effects.")
-            return
-        if effect not in sources:
-            raise InstallError(f"Unknown desktop effect selection: {effect}")
-        # The live ISO bundles these effects. Reuse the plugin already copied
-        # to the target on both online and offline installs; only build from
-        # source when this image does not contain a compatible plugin.
-        plugin_tokens = {
-            "betterblur_dx": ("better_blur_dx",),
-            "glass": ("glass",),
-        }[effect]
-        plugin_dirs = (
-            self.target / "usr/lib/qt6/plugins/kwin/effects/plugins",
-            self.target / "usr/lib/kwin/plugins",
-        )
-        bundled_plugin = any(
-            directory.is_dir()
-            and any(
-                token in plugin.name.lower()
-                for plugin in directory.glob("*.so")
-                for token in plugin_tokens
-            )
-            for directory in plugin_dirs
-        )
-        if bundled_plugin:
-            self.configure_desktop_effect(effect)
-            self.log(
-                f"{sources[effect][1]} is bundled in the live image and was "
-                "enabled without rebuilding it."
-            )
-            return
-
-        if not self.network_available:
-            # Desktop effects are optional. An offline installation must still
-            # succeed if a compatible plugin was not bundled into the image.
-            self.state["desktop_effect"] = "default"
-            self.log(
-                f"WARNING: {sources[effect][1]} was selected, but the plugin is not "
-                "available locally and internet access is unavailable. "
-                "Continuing with the default desktop effects."
-            )
-            return
-
-        repository, display_name = sources[effect]
-        self.log(f"Building {display_name} for the installed KDE/ KWin version...")
-        # Build against the exact KWin/Qt libraries installed on the target.
-        # CMake performs the upstream compatibility checks and fails clearly
-        # if the chosen effect does not support this Plasma/KWin version.
-        build_script = (
-            "set -euo pipefail; "
-            "pacman -S --needed --noconfirm base-devel git cmake "
-            "extra-cmake-modules qt6-tools kwin; "
-            "rm -rf /tmp/mulios-kwin-effect; "
-            f"git clone --depth 1 {shlex.quote(repository)} /tmp/mulios-kwin-effect; "
-            "cmake -S /tmp/mulios-kwin-effect -B /tmp/mulios-kwin-effect/build "
-            "-DCMAKE_INSTALL_PREFIX=/usr; "
-            "cmake --build /tmp/mulios-kwin-effect/build --parallel; "
-            "cmake --install /tmp/mulios-kwin-effect/build; "
-            "rm -rf /tmp/mulios-kwin-effect"
-        )
-        try:
-            self.chroot(["bash", "-lc", build_script])
-        except Exception as exc:
-            # This is an optional desktop customization. A compatibility or
-            # build failure must not turn an otherwise successful OS install
-            # into a failed install; make the fallback explicit in the log.
-            self.state["desktop_effect"] = "default"
-            self.log(
-                f"WARNING: Could not install {display_name}: "
-                f"{type(exc).__name__}: {exc}. Continuing with default KWin effects."
-            )
-            return
-        if effect in {"glass", "betterblur_dx"}:
-            self.configure_desktop_effect(effect)
-            self.log(
-                f"{display_name} installed and enabled for the installed user. "
-                "Disabled conflicting blur effects."
-            )
-        else:
-            self.log(
-                f"{display_name} installed. Enable it from System Settings > Desktop Effects "
-                "after the first login; do not enable it alongside another blur fork."
-            )
-
-    def configure_desktop_effect(self, effect):
-        """Persist the selected KWin blur fork and disable incompatible alternatives."""
-        username = str(self.state.get("username", "")).strip()
-        if not username:
-            self.log(
-                f"WARNING: No installed username; {effect} was installed but "
-                "could not be enabled automatically."
-            )
-            return
-
-        config_path = self.target / "home" / username / ".config" / "kwinrc"
-        config_path.parent.mkdir(parents=True, exist_ok=True)
-        text = config_path.read_text(encoding="utf-8") if config_path.is_file() else ""
-        lines = text.splitlines()
-
-        section_start = next(
-            (i for i, line in enumerate(lines) if line.strip() == "[Plugins]"),
-            None,
-        )
-        if section_start is None:
-            if lines and lines[-1].strip():
-                lines.append("")
-            lines.append("[Plugins]")
-            section_start = len(lines) - 1
-
-        section_end = next(
-            (
-                i for i in range(section_start + 1, len(lines))
-                if lines[i].strip().startswith("[") and lines[i].strip().endswith("]")
-            ),
-            len(lines),
-        )
-
-        # Better Blur DX installs the KWin plugin as "better_blur_dx". Blur forks
-        # cannot be enabled together; Glass also conflicts with translucency.
-        settings = {
-            "glassEnabled": "true" if effect == "glass" else "false",
-            "better_blur_dxEnabled": "true" if effect == "betterblur_dx" else "false",
-            "blurEnabled": "false",
-            "blurplusEnabled": "false",
-        }
-        if effect == "glass":
-            settings["translucencyEnabled"] = "false"
-
-        for key, value in settings.items():
-            pattern = re.compile(rf"^\s*{re.escape(key)}\s*=.*$", re.IGNORECASE)
-            matches = [
-                i for i in range(section_start + 1, section_end)
-                if pattern.match(lines[i])
-            ]
-            if matches:
-                lines[matches[0]] = f"{key}={value}"
-                for duplicate in reversed(matches[1:]):
-                    del lines[duplicate]
-                    section_end -= 1
-            else:
-                lines.insert(section_end, f"{key}={value}")
-                section_end += 1
-
-        config_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
-        self.chroot([
-            "chown", f"{username}:{username}",
-            f"/home/{username}/.config/kwinrc",
-        ])
 
     # ------------------------------------------------------------------
     # Extra packages
@@ -3612,6 +3349,21 @@ default_image="/boot/{initramfs_name}"
             ]
         )
 
+        # Essential-DE system integration services. These units are shipped in
+        # the target rootfs; log each enablement explicitly.
+        for unit in (
+            "bluetooth",
+            "upower",
+            "power-profiles-daemon",
+            "udisks2",
+            "greetd",
+        ):
+            self.chroot(
+                ["systemctl", "enable", unit],
+                check=False,
+            )
+            self.log(f"Enabled system service: {unit}")
+
     # ------------------------------------------------------------------
     # Initramfs / finalization
     # ------------------------------------------------------------------
@@ -3649,10 +3401,10 @@ default_image="/boot/{initramfs_name}"
             ]
         )
 
-        # Rebuild the KDE application service cache only after every
-        # package and MuliOS desktop entry has been installed. The installer
-        # used to leave the installed user with a cache generated before
-        # Kitty, Task Manager, Credits and other .desktop files existed.
+        # Rebuild the freedesktop application database only after every
+        # package and MuliOS desktop entry has been installed. Essential-DE
+        # reads application entries directly, and other launchers use this
+        # cache for MIME and launch metadata.
         application_entries = self.target / "usr/share/applications"
         if application_entries.is_dir():
             for desktop_file in application_entries.glob("*.desktop"):
@@ -3661,47 +3413,23 @@ default_image="/boot/{initramfs_name}"
                 except OSError:
                     pass
 
-        # Remove stale per-user KService/KMenuEdit caches inherited from the
-        # live session. They must be regenerated for the installed system.
-        user_cache = self.target / "home" / str(self.state.get("username", "")) / ".cache"
-        if user_cache.is_dir():
-            for cache_file in user_cache.glob("ksycoca*"):
-                try:
-                    cache_file.unlink()
-                except OSError:
-                    pass
-
-        username = str(self.state.get("username", "")).strip()
-        if username:
-            self.chroot(
-                [
-                    "runuser",
-                    "-u",
-                    username,
-                    "--",
-                    "kbuildsycoca6",
-                    "--noincremental",
-                ],
-                check=False,
-            )
-            self.log(
-                "Rebuilt KDE application cache after installing all MuliOS applications."
-            )
+        self.chroot(
+            [
+                "update-desktop-database",
+                "-q",
+                "/usr/share/applications",
+            ],
+            check=False,
+        )
+        self.log(
+            "Updated desktop application database after installing all "
+            "MuliOS applications."
+        )
 
         self.write_file(
             self.target /
             "etc/mulios-installer-release",
             "native-installer\n",
-        )
-
-        version_file = (
-            self.target /
-            "etc/mulios-installer-release"
-        )
-
-        version_file.write_text(
-            "native-installer\n",
-            encoding="utf-8",
         )
 
     # ------------------------------------------------------------------
@@ -3882,7 +3610,6 @@ default_image="/boot/{initramfs_name}"
             self.progress.emit(73)
 
             self.install_extra_packages()
-            self.install_desktop_effect()
             self.progress.emit(77)
 
             self.progress.emit(81)

@@ -1,0 +1,63 @@
+===CLOSE_SETTINGS
+===SPAWN_THUNAR
+thunar_grim_rc=0
+===WINDOWS
+Window ID 2:
+  Title: "MuliOS Welcome"
+  App ID: "python3"
+  Is floating: yes
+  PID: 928
+  Workspace ID: 1
+  Layout:
+    Tile size: 1126 x 733
+    Workspace-view position: 77, 34
+    Window size: 1126 x 733
+    Window offset in tile: 0 x 0
+
+Window ID 3:
+  Title: "zsh"
+  App ID: "kitty"
+  Is floating: yes
+  PID: 1855
+  Workspace ID: 2
+  Layout:
+    Tile size: 640 x 438
+    Workspace-view position: 320, 181
+    Window size: 640 x 438
+    Window offset in tile: 0 x 0
+
+Window ID 4:
+  Title: "Essential Settings"
+  App ID: "essential-settings"
+  Is floating: yes
+  PID: 2377
+  Workspace ID: 1
+  Layout:
+    Tile size: 1040 x 720
+    Workspace-view position: 120, 40
+    Window size: 1040 x 720
+    Window offset in tile: 0 x 0
+
+Window ID 5: (focused)
+  Title: "mulios - Thunar"
+  App ID: "thunar"
+  Is floating: yes
+  PID: 2725
+  Workspace ID: 1
+  Layout:
+    Tile size: 640 x 517
+    Workspace-view position: 320, 142
+    Window size: 640 x 517
+    Window offset in tile: 0 x 0
+
+===THUNAR_PROC
+   2377 mulios   essential-setti /usr/bin/essential-settings
+   2725 mulios   thunar          /usr/bin/thunar /home/mulios
+===NOTIFY
+notify_rc=0
+notify_grim_rc=0
+===MAKO
+    916 mulios   mako            mako
+/usr/sbin/makoctl
+===END_APPS1
+

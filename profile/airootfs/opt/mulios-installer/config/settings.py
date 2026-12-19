@@ -29,6 +29,8 @@ PROFILE_DESCRIPTIONS = {
     "casual": ("Casual", "For everyday computing, browsing, and general use."),
 }
 
+SUPPORTED_PROFILES = ("gaming", "code", "ai", "study", "privacy", "casual")
+
 PROFILES = [
     (slug, name, description, "")
     for slug, (name, description) in PROFILE_DESCRIPTIONS.items()
@@ -36,9 +38,9 @@ PROFILES = [
 
 DEFAULT_PROFILE_SLUG = "casual"
 
-# MuliOS uses KDE Plasma for installed systems.
+# MuliOS installs Essential-DE on niri (Wayland) as its primary desktop.
 DESKTOP_ENVIRONMENTS = [
-    ("kde", "KDE Plasma"),
+    ("essential", "Essential-DE"),
 ]
 
 # MuliOS installations use GRUB.

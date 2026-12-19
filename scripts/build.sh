@@ -9,8 +9,6 @@ PROFILE="$ROOT/profile"
 STAGE="$ROOT/.build/profile"
 WORK="$ROOT/temp"
 OUTPUT="$ROOT/output"
-export MULIOS_THEME_VARIANT="${MULIOS_THEME_VARIANT:-rounded}"
-THEME_BUILDER="${MULIOS_THEME_BUILDER:-$ROOT/scripts/install-rounded-theme.sh}"
 
 die() {
     echo "[ERROR]: $*" >&2
@@ -21,9 +19,21 @@ info() {
     echo "[INFO]: $*"
 }
 
+as_root() {
+    if [[ "${EUID}" -eq 0 ]]; then
+        "$@"
+    else
+        sudo "$@"
+    fi
+}
+
 read_version() {
     local channel
-    read -r -p "Enter release channel (e.g. stable, beta, indev, indev.2): " channel
+    if [[ -n "${MULIOS_CHANNEL:-}" ]]; then
+        channel="$MULIOS_CHANNEL"
+    else
+        read -r -p "Enter release channel (e.g. stable, beta, indev, indev.2): " channel
+    fi
     [[ "$channel" =~ ^[a-z][a-z0-9-]*(\.[0-9]+)?$ ]] ||
         die "invalid channel '$channel'. Use lowercase letters, digits and hyphens, optionally followed by .NUMBER"
     VERSION="$(date +%y.%m.%d)-$channel"
@@ -37,18 +47,9 @@ install_dependencies() {
     command -v pacman >/dev/null || die "not in an Arch Linux environment"
     local packages=(
         archiso git base-devel squashfs-tools mtools dosfstools libisoburn curl python
-        cmake extra-cmake-modules qt6-tools vulkan-headers kwin
     )
-    if [[ "$MULIOS_THEME_VARIANT" == "liquid-glass" ]]; then
-        packages+=(
-            qt6-base qt6-declarative qt6-svg kdecoration kconfig kconfigwidgets
-            kcoreaddons kcolorscheme kcmutils kcrash kglobalaccel kguiaddons
-            kiconthemes kio kirigami knotifications kpackage kservice ki18n
-            kwindowsystem frameworkintegration libepoxy libdrm libxcb wayland
-        )
-    fi
     info "installing dependencies"
-    sudo pacman -S --needed --noconfirm "${packages[@]}"
+    as_root pacman -S --needed --noconfirm "${packages[@]}"
 }
 
 # mkarchiso skips steps already marked done in its work directory, including
@@ -59,16 +60,7 @@ remove_work_directory() {
         die "filesystems are still mounted under $WORK. Reboot or unmount them, then retry"
     fi
     info "removing previous work directory $WORK"
-    sudo rm -rf -- "$WORK"
-}
-
-build_assets() {
-    bash "$THEME_BUILDER"
-    if [[ "$MULIOS_THEME_VARIANT" == "liquid-glass" ]]; then
-        info "skipping third-party KWin effects for Liquid Glass safe boot"
-    else
-        bash "$ROOT/scripts/build-kwin-effects.sh"
-    fi
+    as_root rm -rf -- "$WORK"
 }
 
 stage_profile() {
@@ -108,22 +100,19 @@ OSRELEASE
 }
 
 main() {
-    # The theme installers use paths relative to the repository root.
     cd "$ROOT"
-    [[ -f "$THEME_BUILDER" ]] || die "theme installer not found: $THEME_BUILDER"
 
     read_version
     info "building MuliOS version $VERSION"
 
     install_dependencies
     remove_work_directory
-    bash "$ROOT/scripts/refresh-local-repo.sh" "$PROFILE/packages"
-    build_assets
+    as_root bash "$ROOT/scripts/refresh-local-repo.sh" "$PROFILE/packages"
     printf '%s\n' "$VERSION" > "$PROFILE/version"
     stage_profile
 
     mkdir -p "$OUTPUT"
-    sudo mkarchiso -v -w "$WORK" -o "$OUTPUT" "$STAGE"
+    as_root mkarchiso -v -w "$WORK" -o "$OUTPUT" "$STAGE"
 
     info "build complete, the ISO is in $OUTPUT"
     ls -lh "$OUTPUT"

@@ -209,7 +209,7 @@ get_tree() {
 is_protected() {
     local path="$1"
     case "$path" in
-        profile/airootfs/etc/passwd|profile/airootfs/etc/shadow|profile/airootfs/etc/group|profile/airootfs/etc/gshadow|profile/airootfs/etc/hostname|profile/airootfs/etc/hosts|profile/airootfs/etc/machine-id|profile/airootfs/etc/localtime|profile/airootfs/etc/adjtime|profile/airootfs/etc/fstab|profile/airootfs/etc/crypttab|profile/airootfs/etc/ssh/*|profile/airootfs/etc/sddm.conf.d/autologin.conf|profile/airootfs/etc/sudoers.d/mulios-installer|profile/airootfs/etc/systemd/system/*|profile/airootfs/etc/mkinitcpio.conf.d/archiso.conf|profile/airootfs/etc/systemd/resolved.conf.d/archiso.conf|profile/airootfs/etc/pacman.d/hooks/zzzz99-remove-custom-hooks-from-airootfs.hook|profile/airootfs/etc/pacman.d/hooks/uncomment-mirrors.hook|profile/airootfs/usr/local/bin/livecd-sound|profile/airootfs/usr/share/applications/mulios-installer.desktop|profile/airootfs/usr/share/applications/mulios-changelog.desktop|profile/airootfs/etc/xdg/autostart/mulios-welcome.desktop|profile/airootfs/etc/skel/Desktop/mulios-installer.desktop|profile/airootfs/opt/mulios-installer/*|profile/airootfs/opt/mulios-changelog/*|profile/airootfs/var/*|profile/airootfs/home/*|profile/airootfs/root/*|profile/airootfs/boot/*|profile/airootfs/efi/*)
+        profile/airootfs/etc/passwd|profile/airootfs/etc/shadow|profile/airootfs/etc/group|profile/airootfs/etc/gshadow|profile/airootfs/etc/hostname|profile/airootfs/etc/hosts|profile/airootfs/etc/machine-id|profile/airootfs/etc/localtime|profile/airootfs/etc/adjtime|profile/airootfs/etc/fstab|profile/airootfs/etc/crypttab|profile/airootfs/etc/ssh/*|profile/airootfs/etc/greetd/config.toml|profile/airootfs/etc/sudoers.d/mulios-installer|profile/airootfs/etc/systemd/system/*|profile/airootfs/etc/mkinitcpio.conf.d/archiso.conf|profile/airootfs/etc/systemd/resolved.conf.d/archiso.conf|profile/airootfs/etc/pacman.d/hooks/zzzz99-remove-custom-hooks-from-airootfs.hook|profile/airootfs/etc/pacman.d/hooks/uncomment-mirrors.hook|profile/airootfs/usr/local/bin/livecd-sound|profile/airootfs/usr/share/applications/mulios-installer.desktop|profile/airootfs/usr/share/applications/mulios-changelog.desktop|profile/airootfs/etc/xdg/autostart/mulios-welcome.desktop|profile/airootfs/etc/skel/Desktop/mulios-installer.desktop|profile/airootfs/opt/mulios-installer/*|profile/airootfs/opt/mulios-changelog/*|profile/airootfs/var/*|profile/airootfs/home/*|profile/airootfs/root/*|profile/airootfs/boot/*|profile/airootfs/efi/*)
             return 0
             ;;
     esac
@@ -784,102 +784,6 @@ cmd_profile() {
     warn "Reboot if the profile installed a new kernel."
 }
 
-sync_glow_material() {
-    migrate_rounded_user_configs() {
-        # Change only the previous MuliOS defaults; preserve unrelated user choices.
-        local config_dir
-        for config_dir in /home/*/.config; do
-            [[ -d "$config_dir" ]] || continue
-            if [[ -f "$config_dir/kwinrc" ]] &&
-               grep -Fq 'theme=__aurorae__svg__ROUNDED-DARK' "$config_dir/kwinrc"; then
-                local owner
-                owner="$(stat -c '%u:%g' "$config_dir/kwinrc")"
-                sed -i 's|^theme=__aurorae__svg__ROUNDED-DARK$|theme=__aurorae__svg__glow-material|' "$config_dir/kwinrc"
-                chown "$owner" "$config_dir/kwinrc"
-            fi
-            if [[ -f "$config_dir/kdeglobals" ]] &&
-               grep -Fq 'ColorScheme=ROUNDEDDARK' "$config_dir/kdeglobals"; then
-                local owner
-                owner="$(stat -c '%u:%g' "$config_dir/kdeglobals")"
-                sed -i 's/^ColorScheme=ROUNDEDDARK$/ColorScheme=BreezeDark/; s/^Name=ROUNDED DARK$/Name=Breeze Dark/' "$config_dir/kdeglobals"
-                chown "$owner" "$config_dir/kdeglobals"
-            fi
-            if [[ -f "$config_dir/plasmarc" ]] &&
-               grep -Fq 'name=ROUNDED-DARK' "$config_dir/plasmarc"; then
-                local owner
-                owner="$(stat -c '%u:%g' "$config_dir/plasmarc")"
-                sed -i 's/^name=ROUNDED-DARK$/name=default/' "$config_dir/plasmarc"
-                chown "$owner" "$config_dir/plasmarc"
-            fi
-        done
-    }
-
-    local installer_script="$WORKDIR/install-glow-material.sh"
-    local commit
-    if ! curl -fsSL --retry 3 --retry-all-errors -o "$installer_script" "$(raw_url scripts/install-glow-material.sh)"; then
-        warn "Unable to read the pinned Glow Material version; skipping decoration update."
-        return 0
-    fi
-
-    commit="$(sed -n 's/^GLOW_MATERIAL_COMMIT="\([^"]*\)"/\1/p' "$installer_script" | head -n 1)"
-    if [[ ! "$commit" =~ ^[0-9a-f]{40}$ ]]; then
-        warn "Invalid Glow Material commit; skipping decoration update."
-        return 0
-    fi
-
-    local state_file="$STATE_DIR/glow-material-commit"
-    if [[ -f "$state_file" && "$(cat "$state_file")" == "$commit" &&
-          -f /usr/share/aurorae/themes/glow-material/metadata.desktop &&
-          -f /usr/share/aurorae/themes/glow-material/glow-materialrc &&
-          -f /usr/share/aurorae/themes/glow-material/decoration.svg ]]; then
-        if [[ "$DRY_RUN" == "0" && "$SAFE_MODE" == "0" ]]; then
-            migrate_rounded_user_configs
-        fi
-        info "Glow Material already matches pinned commit $commit."
-        return 0
-    fi
-
-    if [[ "$DRY_RUN" == "1" || "$SAFE_MODE" == "1" ]]; then
-        echo "THEME   Glow Material @ $commit"
-        return 0
-    fi
-
-    info "Downloading pinned Glow Material decoration $commit..."
-    local archive="$WORKDIR/glow-material.tar.gz"
-    if ! curl -fsSL --retry 3 --retry-all-errors -o "$archive" "https://github.com/AxonShell/KDE-Glow-Material/archive/$commit.tar.gz"; then
-        warn "Unable to download Glow Material; skipping."
-        return 0
-    fi
-    if ! tar -xzf "$archive" -C "$WORKDIR"; then
-        warn "Unable to extract Glow Material; skipping."
-        return 0
-    fi
-
-    local root
-    root="$(find "$WORKDIR" -mindepth 1 -maxdepth 1 -type d -name 'KDE-Glow-Material-*' -print -quit)"
-    if [[ ! -d "$root/aurorae/glow-material" ||
-          ! -f "$root/aurorae/glow-material/metadata.desktop" ||
-          ! -f "$root/aurorae/glow-material/glow-materialrc" ||
-          ! -f "$root/aurorae/glow-material/decoration.svg" ]]; then
-        warn "Glow Material Aurorae package is incomplete; skipping."
-        return 0
-    fi
-
-    install -d /usr/share/aurorae/themes /etc/mulios
-    rm -rf /usr/share/aurorae/themes/glow-material
-    cp -a "$root/aurorae/glow-material" /usr/share/aurorae/themes/
-    migrate_rounded_user_configs
-    rm -rf \
-        /usr/share/plasma/desktoptheme/ROUNDED-DARK \
-        /usr/share/plasma/look-and-feel/com.github.varlesh.rounded-dark \
-        /usr/share/aurorae/themes/ROUNDED-DARK \
-        /usr/share/sddm/themes/mulios
-    rm -f /usr/share/color-schemes/ROUNDEDDARK.colors
-    printf 'glow\n' > /etc/mulios/theme-variant
-    printf "%s\n" "$commit" > "$state_file"
-    ok "Glow Material installed at pinned commit $commit."
-}
-
 cmd_update() {
     require_root
     check_dependencies
@@ -908,7 +812,6 @@ cmd_update() {
     fi
 
     sync_repository
-    sync_glow_material
 
     if [[ "$DRY_RUN" == "0" && "$SAFE_MODE" == "0" ]]; then
         ok "MuliOS repository changes merged into the installed OS."
@@ -1007,8 +910,9 @@ BEHAVIOR
   New files default to non-executable permissions unless installed under a
   known executable directory. Existing file permissions are preserved.
 
-  Live-ISO-only files are excluded, including live-user autologin, the live
-  installer shortcut, live systemd unit links, and archiso mkinitcpio config.
+  Live-ISO-only files are excluded, including the live greetd autologin
+  configuration, the live installer shortcut, live systemd unit links, and
+  archiso mkinitcpio config.
 
 PROTECTED MACHINE STATE
   /etc/passwd

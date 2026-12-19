@@ -16,41 +16,50 @@ MuliOS Arch is designed around **choice, performance, customization, and simplic
 
 ## About
 
-MuliOS Arch combines the flexibility of Arch Linux with a customized MuliOS desktop and system experience.
+MuliOS Arch combines the flexibility of Arch Linux with the **Essential-DE** desktop on the **niri** Wayland compositor and the **Aluminium** rendering engine.
 
 The project includes:
 
 * Custom Archiso configuration
-* KDE Plasma desktop environment
-* Custom MuliOS branding and theming
+* Essential-DE desktop shell, panel, launcher and settings
+* niri Wayland compositor with Aluminium background-snapshot support
+* Aluminium Liquid Glass rendering with hardware-aware fallback
+* greetd + tuigreet Wayland login flow
 * MuliOS Installer
 * MUpdate
 * MuliOS Welcome and changelog
-* Built-in system tools
-* Custom Fastfetch integration
-* KDE Breeze SDDM login screen
+* Task Manager and MuliOS Credits
+* Fastfetch integration
+* Local MuliOS packages built from source
 * Profile infrastructure
 * Custom kernel and system configuration
 * Customized boot and UEFI configuration
+
+MuliOS does **not** install, launch, depend on or require KDE Plasma. The live
+image and installed system use native Wayland components and desktop-independent
+Linux services (NetworkManager, PipeWire/WirePlumber, BlueZ/Blueman, UPower,
+power-profiles-daemon, udisks2, polkit-gnome, mako, swaylock/swayidle and
+xdg-desktop-portal).
 
 ---
 
 ## System Information
 
-| Component           | Details            |
-| ------------------- | ------------------ |
-| Base Distribution   | Arch Linux         |
-| ISO Builder         | Archiso            |
-| Desktop Environment | KDE Plasma         |
-| Installer           | MuliOS Installer   |
-| Architecture        | x86_64             |
-| Init System         | systemd            |
-| Package Manager     | pacman             |
-| Update System       | MUpdate            |
-| Profiles            | MuliOS Profiles    |
-| Development Status  | Active Development |
-| License             | GNU GPL v3.0       |
-| Repository Type     | Open Source        |
+| Component           | Details                               |
+| ------------------- | ------------------------------------- |
+| Base Distribution   | Arch Linux                            |
+| ISO Builder         | Archiso                               |
+| Desktop Environment | Essential-DE (niri Wayland, Aluminium)|
+| Login Manager       | greetd + tuigreet                     |
+| Installer           | MuliOS Installer                      |
+| Architecture        | x86_64                                |
+| Init System         | systemd                               |
+| Package Manager     | pacman + local MuliOS package repo    |
+| Update System       | MUpdate                               |
+| Profiles            | MuliOS Profiles                       |
+| Development Status  | Active Development                    |
+| License             | GNU GPL v3.0                          |
+| Repository Type     | Open Source                           |
 
 ---
 
@@ -58,28 +67,34 @@ The project includes:
 
 ```text
 MuliOS-Arch/
+├── packaging/
+│   ├── aluminium/PKGBUILD
+│   ├── essential-de/PKGBUILD
+│   └── niri-mulios/PKGBUILD
 ├── profile/
 │   ├── airootfs/
 │   ├── efiboot/
 │   ├── grub/
 │   ├── syslinux/
+│   ├── packages/
 │   ├── packages.x86_64
-│   ├── pacman.conf
+│   ├── pacman.conf.in
 │   ├── profiledef.sh
 │   └── version
-│
 ├── scripts/
+│   ├── build-packages.sh
 │   ├── build.sh
-│   ├── glowbuild.sh
 │   ├── prepare.sh
+│   ├── refresh-local-repo.sh
 │   └── test.sh
-│
+├── taskmanager/
 ├── docs/
 ├── temp/
 └── output/
 ```
 
-The `profile/airootfs/` directory contains the filesystem that is installed into the live environment and provides many of the components included in the final system.
+`profile/airootfs/` is the overlay installed into the live environment and points
+the installer at the MuliOS desktop defaults.
 
 ---
 
@@ -87,12 +102,10 @@ The `profile/airootfs/` directory contains the filesystem that is installed into
 
 ### Requirements
 
-A working Arch Linux environment is required.
-
-Install the required build tools:
+A working Arch Linux environment is required. Install the required build tools:
 
 ```bash
-sudo pacman -S --needed archiso git base-devel squashfs-tools mtools dosfstools libisoburn curl nbd
+sudo pacman -S --needed archiso git base-devel squashfs-tools mtools dosfstools libisoburn curl cargo rust pkgconf
 ```
 
 Clone the repository:
@@ -102,54 +115,95 @@ git clone https://github.com/MuliOS-dev/MuliOS-Arch.git
 cd MuliOS-Arch
 ```
 
-Build the default Glow Material ISO:
+### Build the local desktop packages
+
+The ISO uses three local package recipes under `packaging/`:
+
+* `aluminium` — built from the Aluminium source tree.
+* `essential-de` — built from the Essential-DE source tree, linking the sibling Aluminium checkout.
+* `niri-mulios` — built from the patched niri v26.04 source tree (Aluminium background-snapshot protocol).
+
+By default `scripts/build-packages.sh` looks for the source checkouts at
+`../aluminium`, `../essential-de` and `../aluminium/.work/niri`. Override the
+paths when your checkouts are elsewhere:
 
 ```bash
-./scripts/glowbuild.sh
+sudo MULIOS_ALUMINIUM_SRC=/path/to/aluminium \
+     MULIOS_ESSENTIAL_DE_SRC=/path/to/essential-de \
+     MULIOS_NIRI_SRC=/path/to/niri \
+     bash scripts/build-packages.sh
 ```
 
-The legacy `./scripts/build.sh` entry point remains available to build the ROUNDED-DARK comparison variant.
+When run as root the script builds with the non-root `muliosbuild` user (set
+`MULIOS_BUILD_USER` to change it), copies the resulting `.pkg.tar.zst` files to
+`profile/packages/` and refreshes the local `mulios.db` repository with
+`scripts/refresh-local-repo.sh`.
 
-The generated ISO will be placed in:
+### Build the ISO
+
+```bash
+MULIOS_CHANNEL=stable sudo bash scripts/build.sh
+```
+
+`MULIOS_CHANNEL` accepts a lowercase channel such as `stable`, `beta`, `indev`
+or `indev.2`. Without it, `build.sh` prompts for the channel. The builder writes
+`profile/version`, stages the profile, renders boot-menu labels and the local
+repository URL, and invokes `mkarchiso`. `scripts/prepare.sh` delegates to the
+same build pipeline.
+
+The generated ISO is placed in:
 
 ```text
-output/
+output/MuliOS-YY.MM.DD-<channel>-x86_64.iso
 ```
 
 For a clean rebuild:
 
 ```bash
-sudo rm -rf temp output
-./scripts/build.sh
+sudo rm -rf temp output .build
+MULIOS_CHANNEL=stable sudo bash scripts/build.sh
 ```
 
-Do not commit generated `temp/` or `output/` build data.
+Do not commit generated `temp/`, `.build/` or `output/` build data, or the
+ignored package archives in `profile/packages/`.
 
 ---
 
 ## Testing
 
-MuliOS Arch can be tested in a virtual machine before being deployed to physical hardware.
+Run the static profile checks and contract tests:
 
-The repository includes testing scripts and the ISO can be booted using QEMU or another compatible virtualization platform.
+```bash
+bash scripts/test.sh
+```
 
-Always test major changes to:
+The checks cover the KDE-free Essential-DE + niri + Aluminium profile, greetd
+login configuration, session/runtime files, desktop defaults, local package
+recipes, the installer contract, MUpdate, desktop entries and active overlay
+scans. Use `bash scripts/test.sh --clean` to remove generated build and output
+directories.
 
-* Boot configuration
-* Installer functionality
-* Package configuration
-* Desktop configuration
-* MUpdate
-* Profiles
-* Hardware support
+MuliOS Arch can be tested in a virtual machine before being deployed to physical
+hardware. Boot the ISO with QEMU/KVM, for example:
 
-before considering them ready for release.
+```bash
+qemu-system-x86_64 -enable-kvm -m 4096 -smp 4 \
+  -drive if=pflash,format=raw,readonly=on,file=/usr/share/edk2/x64/OVMF_CODE.4m.fd \
+  -drive if=pflash,format=raw,file=vm_vars.fd \
+  -drive file=disk.qcow2,if=virtio,format=qcow2 \
+  -cdrom output/MuliOS-<version>-x86_64.iso
+```
+
+Always test major changes to boot configuration, the live session, the installer,
+installed desktop startup, package dependencies, services/portals, graphics
+fallback, MUpdate and profiles before considering them ready for release.
 
 ---
 
 ## MUpdate
 
-MuliOS Arch uses **MUpdate** to update supported files on an installed MuliOS system.
+MuliOS Arch uses **MUpdate** to update supported files on an installed MuliOS
+system.
 
 ```bash
 sudo mupdate update
@@ -163,9 +217,7 @@ profile/airootfs/
 
 with their corresponding installed locations.
 
-The current system uses Git blob verification to identify files that have changed.
-
-MUpdate also supports:
+MUpdate supports:
 
 * `--dry-run`
 * `--safe`
@@ -174,37 +226,32 @@ MUpdate also supports:
 * Git blob verification
 * Self-updating
 * Resilient update handling
-* MuliOS desktop/theme synchronization
+* Desktop configuration synchronization (Essential-DE, niri and Aluminium defaults)
 
-Example:
-
-```bash
-sudo mupdate update --dry-run
-```
-
-MUpdate does **not** reconstruct or flash an ISO when performing a normal system update.
-
-Machine-specific and sensitive system files are protected from synchronization.
-
-See [`docs/mupdate.md`](docs/mupdate.md) for detailed information.
+Machine-specific and live-ISO-only files are protected from synchronization,
+including the live greetd autologin configuration, installer, live services and
+account databases. MUpdate does not install packages. See
+[`docs/mupdate.md`](docs/mupdate.md) for details.
 
 ---
 
 ## MuliOS Components
 
-MuliOS Arch contains several custom components developed specifically for the distribution.
-
 ### MuliOS Installer
 
-A standalone graphical installer used to install and configure MuliOS Arch.
+A standalone graphical installer used to install and configure MuliOS Arch. It
+installs the Essential-DE + niri + Aluminium desktop, configures greetd for the
+installed system and enables the required system services.
 
 ### MuliOS Welcome
 
-A local application that introduces users to MuliOS and displays important release and changelog information.
+A local application that introduces users to MuliOS and displays release and
+changelog information.
 
 ### Task Manager
 
-A built-in system monitoring application providing information about CPU, memory, GPU, disk, network, and running processes.
+A built-in system monitoring application providing information about CPU,
+memory, GPU, disk, network, and running processes.
 
 ### MuliOS Credits
 
@@ -212,7 +259,11 @@ Displays project contributors and MuliOS project information.
 
 ### Desktop Integration
 
-MuliOS includes KDE Plasma configuration, the Glow Material window decoration, Breeze shell styling and SDDM login screen, wallpapers, Fastfetch integration, and other desktop components.
+MuliOS ships Essential-DE defaults (Liquid Glass material, layout and wallpaper),
+niri configuration with Aluminium background-snapshot layer rules, fallback niri
+configuration, greetd/tuigreet login and Wayland session wrapper, desktop portals,
+polkit authentication, audio, networking, Bluetooth, power and removable-device
+services, and Fastfetch integration. KDE Plasma is not part of the desktop stack.
 
 ---
 
@@ -229,7 +280,8 @@ Current profile concepts include:
 * **Privacy**
 * **Casual**
 
-Profiles can influence installed software, system configuration, and performance-related settings.
+Profiles can influence installed software, system configuration, and
+performance-related settings.
 
 The profile system is actively evolving.
 
@@ -239,13 +291,15 @@ The profile system is actively evolving.
 
 MuliOS Arch follows a build-and-test development workflow:
 
-1. Changes are made in the repository.
-2. The ISO is built with Archiso.
-3. The resulting system is tested.
-4. Problems are identified and corrected.
-5. Changes are reviewed before release.
+1. Changes are made in the repository or in the Essential-DE/Aluminium source trees.
+2. Local packages are rebuilt with `scripts/build-packages.sh`.
+3. The ISO is built with Archiso via `scripts/build.sh`.
+4. The resulting system is tested with `scripts/test.sh` and in a VM.
+5. Problems are identified and corrected.
+6. Changes are reviewed before release.
 
-Development is primarily focused on improving reliability, usability, customization, and hardware compatibility.
+Development is primarily focused on improving reliability, usability,
+customization, and hardware compatibility.
 
 ---
 
@@ -256,13 +310,14 @@ Contributions are welcome.
 Before contributing:
 
 * Read the documentation in `docs/`.
-* Test your changes.
+* Test your changes with `scripts/test.sh` and, for desktop/system changes, an ISO boot in a VM.
 * Keep commits clear and descriptive.
 * Avoid unnecessary changes.
 * Do not commit generated build files.
-* Test changes to the installer, boot system, and desktop environment carefully.
+* Keep Essential-DE independent of MuliOS-specific behavior.
 
-For major architectural changes, discuss the change with the development team before implementation.
+For major architectural changes, discuss the change with the development team
+before implementation.
 
 ---
 
@@ -275,6 +330,8 @@ MuliOS Arch is part of the wider MuliOS ecosystem.
 * **MUpdate** — MuliOS update system
 * **MuliOS-Ubuntu** — Ubuntu-based MuliOS edition
 * **MuliOS Profiles** — Profile and configuration infrastructure
+* **Essential-DE** — Desktop shell, panel, launcher and settings
+* **Aluminium** — Background-aware Liquid Glass rendering engine
 
 Additional projects are available under the [MuliOS-dev organization](https://github.com/MuliOS-dev).
 
@@ -292,7 +349,8 @@ See the `LICENSE` file for the full license text.
 
 **MuliOS Arch is under active development.**
 
-The project is continuously evolving. Features, system components, profiles, installer behavior, and internal structure may change between releases.
+The project is continuously evolving. Features, system components, profiles,
+installer behavior, and internal structure may change between releases.
 
 The Arch edition is currently the primary actively developed MuliOS distribution.
 

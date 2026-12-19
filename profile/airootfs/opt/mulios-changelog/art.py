@@ -335,7 +335,7 @@ def kernel(p, logo):
              ("linux-mulios", "the system kernel"),
              ("initramfs", "built by mkinitcpio"),
              ("Plymouth", "splash starts here"),
-             ("SDDM", "login screen")]
+             ("greetd", "login screen")]
     pw, ph, dx, dy = 250, 62, 92, 98
     x0, y0 = 40, 60
     for i in range(len(items) - 1):

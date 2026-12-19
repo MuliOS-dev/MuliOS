@@ -9,10 +9,10 @@ use Calamares or Archinstall.
 
 - `main.py` — installer window and navigation
 - `theme.py` — dark, translucent frosted-glass UI
-- `config/settings.py` — MuliOS profiles and fixed KDE/GRUB choices
+- `config/settings.py` — MuliOS profiles and fixed Essential-DE/GRUB choices
 - `pages/` — installer wizard pages
 - `backend/native_installer_worker.py` — disk, filesystem, package, user,
-  initramfs and bootloader installation
+  initramfs, service and bootloader installation
 - `utils/validators.py` — hostname, username and password validation
 
 ## Installation flow
@@ -21,8 +21,23 @@ Welcome -> Language -> Keyboard -> Timezone -> Network -> Disk -> Partitioning
 -> Bootloader -> Account -> Desktop -> Packages -> Profile -> Advanced
 -> Summary -> Install -> Finished
 
-MuliOS installs KDE Plasma and GRUB. These are fixed choices and are not
-presented as alternative desktop environments or bootloaders.
+MuliOS installs Essential-DE on the niri Wayland compositor with Aluminium
+Liquid Glass rendering and GRUB. These are fixed choices and are not presented
+as alternative desktop environments or bootloaders. The installed desktop does
+not include or require KDE Plasma.
+
+## Desktop and login
+
+The live image starts Essential-DE automatically through greetd. During
+installation the installer:
+
+- copies the MuliOS live system and removes the live user;
+- seeds the new user's niri and Essential-DE configuration from `/etc/skel`;
+- writes `/etc/greetd/config.toml` for tuigreet login without live autologin;
+- verifies the Essential-DE desktop packages are installed;
+- enables greetd, NetworkManager, bluetooth, upower, power-profiles-daemon and
+  udisks2;
+- updates the desktop application database.
 
 ## Password handling
 

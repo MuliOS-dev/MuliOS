@@ -1,0 +1,115 @@
+find: '/run/user/1000/doc': Permission denied
+find: '/run/user/1000/gvfs': Permission denied
+=== FINAL INSTALLED SYSTEM STATE ===
+Sat Dec 19 20:45:03 UTC 2026
+--- kernel cmdline (default, no debug/splash edits) ---
+BOOT_IMAGE=/vmlinuz-linux-mulios root=UUID=02844981-5646-4c67-b519-e61afb6332da rw
+--- plymouth ---
+    PID COMMAND         COMMAND
+Id=plymouth-start.service
+ActiveState=active
+SubState=exited
+
+Id=plymouth-quit.service
+ActiveState=active
+SubState=exited
+
+Id=plymouth-quit-wait.service
+ActiveState=active
+SubState=exited
+--- greetd journal ---
+Dec 19 20:43:38 mulios-vm systemd[1]: Started Greeter daemon.
+Dec 19 20:43:38 mulios-vm greetd[581]: config: Config { file: ConfigFile { terminal: ConfigTerminal { vt: Specific(1), switch: true }, general: ConfigGeneral { source_profile: true, runfile: "/run/greetd.run", service: "greetd" }, default_session: ConfigSession { command: "/usr/bin/tuigreet --time --remember --cmd /usr/local/bin/mulios-session", user: "greeter", service: "greetd-greeter" }, initial_session: None }, internal: ConfigInternal { session_worker: 0 } }
+Dec 19 20:43:38 mulios-vm greetd[582]: config: Config { file: ConfigFile { terminal: ConfigTerminal { vt: None, switch: false }, general: ConfigGeneral { source_profile: true, runfile: "/run/greetd.run", service: "greetd" }, default_session: ConfigSession { command: "", user: "", service: "" }, initial_session: None }, internal: ConfigInternal { session_worker: 11 } }
+Dec 19 20:43:38 mulios-vm greetd[582]: pam_unix(greetd:session): session opened for user greeter(uid=966) by greeter(uid=0)
+Dec 19 20:43:38 mulios-vm greetd[648]: config: Config { file: ConfigFile { terminal: ConfigTerminal { vt: None, switch: false }, general: ConfigGeneral { source_profile: true, runfile: "/run/greetd.run", service: "greetd" }, default_session: ConfigSession { command: "", user: "", service: "" }, initial_session: None }, internal: ConfigInternal { session_worker: 12 } }
+Dec 19 20:44:00 mulios-vm greetd[648]: pam_unix(greetd:session): session opened for user mulios(uid=1000) by mulios(uid=0)
+--- sessions ---
+3 1000 mulios seat0 648 user    tty1 no -
+4 1000 mulios -     729 manager -    no -
+SESSION_ID=3
+Name=mulios
+Type=wayland
+Class=user
+Active=yes
+State=active
+LockedHint=no
+--- desktop processes ---
+    741 mulios   pipewire        /usr/bin/pipewire
+    742 mulios   wireplumber     /usr/bin/wireplumber
+    743 mulios   pipewire-pulse  /usr/bin/pipewire-pulse
+    781 mulios   niri-session    /bin/sh /usr/bin/niri-session -l
+    808 mulios   systemctl       systemctl --user --wait start niri.service
+    812 mulios   niri            niri --session
+    840 mulios   blueman-applet  /usr/bin/python /usr/bin/blueman-applet
+    845 mulios   essential-de    essential-de
+    847 mulios   polkit-gnome-au /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
+    850 mulios   mako            mako
+    926 mulios   xwayland-satell xwayland-satellite :0 -listenfd 78 -listenfd 43
+--- resources (VM 16 GB / 12 vCPU) ---
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       783Mi        14Gi       103Mi       914Mi        14Gi
+12
+CPU(s):                                  12
+Model name:                              AMD Ryzen 9 5900X 12-Core Processor
+--- persistence marker and settings ---
+stored marker
+mode = "dark"
+accent = "blue"
+material = "liquid_glass"
+hardware_acceleration = true
+reduced_effects = false
+fallback = "auto"
+--- installed desktop packages ---
+aluminium 0.1.0-1
+essential-de 0.1.0-1
+niri-mulios 26.04-1
+--- KDE/Plasma/SDDM package check ---
+NO_KDE_PACKAGES
+--- system services ---
+greetd active=active enabled=enabled
+NetworkManager active=active enabled=enabled
+bluetooth active=inactive enabled=enabled
+power-profiles-daemon active=active enabled=enabled
+udisks2 active=active enabled=enabled
+upower active=active enabled=enabled
+--- user services ---
+niri.service active=active
+pipewire.service active=active
+wireplumber.service active=active
+xdg-desktop-portal.service active=active
+--- niri outputs ---
+Output "Red Hat, Inc. QEMU Monitor Unknown" (Virtual-1)
+  Current mode: 1280x800 @ 74.994 Hz (preferred)
+  Variable refresh rate: not supported
+  Physical size: 320x200 mm
+  Logical position: 0, 0
+  Logical size: 1280x800
+  Scale: 1
+  Transform: normal
+  Available modes:
+    1280x800@74.994 (current, preferred)
+    5120x2160@50.000
+    4096x2160@50.000
+--- network ---
+enp0s1:ethernet:connected:Wired connection 1
+lo:loopback:connected (externally):lo
+--- audio ---
+Volume: 0.40
+--- lock/session state ---
+Active=yes
+State=active
+LockedHint=no
+--- session log tail ---
+2026-12-19T20:30:20Z [mulios-session] Starting niri-session (config /home/mulios/.config/niri/config.kdl, runtime /run/user/1000, log /home/mulios/.local/state/mulios/session.log)
+2026-12-19T20:36:14Z [mulios-session] niri-session exited with status 0
+2026-12-19T20:36:22Z [mulios-session] Starting MuliOS Essential session for mulios (uid 1000)
+2026-12-19T20:36:22.776415Z DEBUG niri_config: loaded config from "/home/mulios/.config/niri/config.kdl"
+2026-12-19T20:36:22.776479Z  INFO niri: config is valid
+2026-12-19T20:36:22Z [mulios-session] Starting niri-session (config /home/mulios/.config/niri/config.kdl, runtime /run/user/1000, log /home/mulios/.local/state/mulios/session.log)
+2026-12-19T20:44:00Z [mulios-session] Starting MuliOS Essential session for mulios (uid 1000)
+2026-12-19T20:44:00.859862Z DEBUG niri_config: loaded config from "/home/mulios/.config/niri/config.kdl"
+2026-12-19T20:44:00.859895Z  INFO niri: config is valid
+2026-12-19T20:44:00Z [mulios-session] Starting niri-session (config /home/mulios/.config/niri/config.kdl, runtime /run/user/1000, log /home/mulios/.local/state/mulios/session.log)
+=== END FINAL STATE ===
+

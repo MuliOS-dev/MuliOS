@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Lock Screen
+Comment=Lock the desktop session
+Exec=swaylock -f
+Icon=system-lock-screen
+Terminal=false
+Categories=System;
+StartupNotify=false

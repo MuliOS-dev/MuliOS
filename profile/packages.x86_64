@@ -31,45 +31,71 @@ cryptsetup
 nvme-cli
 parted
 gptfdisk
+udisks2
+gvfs
+gvfs-mtp
+tumbler
+thunar
 
 # Hardware
 alsa-utils
 sof-firmware
 usbutils
+pciutils
 iw
 iwd
 wireless-regdb
+brightnessctl
+upower
+power-profiles-daemon
 
-# Networking
+# Networking / Bluetooth
 networkmanager
-plasma-nm
 systemd-resolvconf
+bluez
+bluez-utils
+blueman
 
 # Graphics
-xorg-server
 mesa
 vulkan-radeon
 vulkan-intel
+vulkan-swrast
 libva
-xf86-video-nouveau
+xwayland-satellite
+xorg-xwayland
 
-# KDE Plasma
-plasma-desktop
-plasma-workspace
-sddm
-sddm-kcm
-gcc
-zip
+# Essential desktop stack (niri + Essential-DE + Aluminium)
+niri-mulios
+aluminium
+essential-de
+greetd
+greetd-tuigreet
 
-# KDE apps
-webkit2gtk-4.1
-dolphin
-kdialog
+# Desktop applications and system integration
+zenity
+xdg-utils
+xdg-terminal-exec
+qt6-wayland
+polkit
+polkit-gnome
+mako
+swaylock
+swayidle
+pavucontrol
+wl-clipboard
+grim
+slurp
+adwaita-icon-theme
 desktop-file-utils
-kservice
-kde-cli-tools
-systemsettings
+webkit2gtk-4.1
 radeontop
+
+# Portals
+xdg-desktop-portal
+xdg-desktop-portal-gtk
+xdg-desktop-portal-gnome
+gnome-keyring
 
 # Audio
 pipewire
@@ -94,6 +120,7 @@ terminus-font
 sudo
 less
 rsync
+zip
 
 # MuliOS
 livecd-sounds

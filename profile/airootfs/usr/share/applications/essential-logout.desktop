@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Log Out
+Comment=End the current desktop session
+Exec=/usr/local/bin/mulios-logout
+Icon=system-log-out
+Terminal=false
+Categories=System;
+StartupNotify=false

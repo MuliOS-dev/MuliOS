@@ -23,8 +23,8 @@ show_startup_error() {
     details="$(tail -n 20 "$LOG_FILE" 2>/dev/null || true)"
     message="$(printf '%s could not start (exit code %s).\n\nLog: %s\n\nLast output:\n%s' "MuliOS Credits" "$status" "$LOG_FILE" "${details:-No application output was recorded.}")"
 
-    if command -v kdialog >/dev/null 2>&1 && [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
-        kdialog --title "MuliOS Credits" --error "$message" || true
+    if command -v zenity >/dev/null 2>&1 && [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
+        zenity --error --title "MuliOS Credits" --text "$message" >/dev/null 2>&1 || true
     else
         printf '%s\n' "$message" >&2
     fi

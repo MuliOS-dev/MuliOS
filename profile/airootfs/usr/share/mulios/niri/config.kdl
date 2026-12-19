@@ -1,0 +1,67 @@
+// MuliOS Essential session for niri with the Aluminium background-snapshot
+// protocol (patched niri 26.04). Essential Settings updates the blur block in
+// the included essential-glass.kdl file; niri reloads it automatically.
+
+spawn-at-startup "essential-de"
+spawn-at-startup "mako"
+spawn-at-startup "/usr/local/bin/mulios-polkit-agent"
+spawn-at-startup "swayidle" "-w" "timeout" "300" "swaylock -f" "before-sleep" "swaylock -f"
+spawn-at-startup "sh" "-c" "sleep 2; exec blueman-applet"
+
+// Blur settings written by Essential Settings.
+include "essential-glass.kdl"
+
+// Let the panel and launcher sample the live desktop through Aluminium's
+// ext-background-snapshot-v1 protocol. xray false keeps the compositor blur
+// fallback over windows too.
+layer-rule {
+    match namespace="^(essential-panel|essential-menu)$"
+    background-snapshot true
+    background-effect {
+        xray false
+    }
+}
+
+// Essential Settings is a glass window: niri rounds its corners and blurs the
+// desktop behind it.
+window-rule {
+    match app-id="^essential-settings$"
+    open-floating true
+    geometry-corner-radius 22
+    clip-to-geometry true
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+window-rule {
+    open-floating true
+}
+
+binds {
+    Mod+Return { spawn "kitty"; }
+    Mod+D { spawn "essential-de" "--launcher"; }
+    Mod+Alt+L { spawn "swaylock" "-f"; }
+    Mod+Shift+E { quit; }
+    Mod+Q { close-window; }
+    Mod+F { maximize-column; }
+    Mod+V { toggle-window-floating; }
+    Mod+Left { focus-column-left; }
+    Mod+Right { focus-column-right; }
+    Mod+Up { focus-window-up; }
+    Mod+Down { focus-window-down; }
+    Mod+Ctrl+Left { move-column-left; }
+    Mod+Ctrl+Right { move-column-right; }
+    Mod+Ctrl+Up { move-window-up; }
+    Mod+Ctrl+Down { move-window-down; }
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+}

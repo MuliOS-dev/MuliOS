@@ -1,0 +1,130 @@
+#!/usr/bin/env bash
+# MuliOS Essential session launcher.
+#
+# Started by greetd (autologin for the live ISO, tuigreet on installed
+# systems). It prepares the per-user niri configuration, validates it with a
+# known-good fallback, then starts niri through niri-session so the systemd
+# user manager, D-Bus activation environment and XDG desktop autostart work.
+set -uo pipefail
+
+if [ -z "${HOME:-}" ]; then
+    HOME="$(getent passwd "$(id -u)" | cut -d: -f6)"
+fi
+export HOME
+: "${XDG_CONFIG_HOME:=$HOME/.config}"
+: "${XDG_STATE_HOME:=$HOME/.local/state}"
+export XDG_CONFIG_HOME XDG_STATE_HOME
+
+LOG_DIR="$XDG_STATE_HOME/mulios"
+if ! mkdir -p "$LOG_DIR" 2>/dev/null; then
+    LOG_DIR="${TMPDIR:-/tmp}/mulios-session-$(id -u)"
+    mkdir -p "$LOG_DIR" 2>/dev/null || true
+fi
+LOG_FILE="$LOG_DIR/session.log"
+
+log() {
+    local message
+    message="$(date -u '+%Y-%m-%dT%H:%M:%SZ') [mulios-session] $*"
+    printf '%s\n' "$message" >>"$LOG_FILE" 2>/dev/null || true
+    printf '%s\n' "$message" >&2
+}
+
+fail() {
+    log "ERROR: $*"
+    exit 1
+}
+
+log "Starting MuliOS Essential session for $(id -un) (uid $(id -u))"
+
+NIRI_SESSION="/usr/bin/niri-session"
+NIRI_BIN="/usr/bin/niri"
+FALLBACK_DIR="/usr/share/mulios/niri"
+FALLBACK_CONFIG="$FALLBACK_DIR/config.kdl"
+FALLBACK_GLASS="$FALLBACK_DIR/essential-glass.kdl"
+NIRI_DIR="$XDG_CONFIG_HOME/niri"
+NIRI_CONFIG="$NIRI_DIR/config.kdl"
+GLASS_CONFIG="$NIRI_DIR/essential-glass.kdl"
+
+for required in "$NIRI_SESSION" "$NIRI_BIN" /usr/bin/essential-de /usr/bin/essential-settings; do
+    if [ ! -x "$required" ]; then
+        fail "Required desktop component is missing or not executable: $required"
+    fi
+done
+if [ ! -f "$FALLBACK_CONFIG" ]; then
+    fail "Default niri configuration is missing: $FALLBACK_CONFIG"
+fi
+
+if ! mkdir -p "$NIRI_DIR"; then
+    fail "Cannot create niri configuration directory: $NIRI_DIR"
+fi
+
+if [ ! -e "$NIRI_CONFIG" ]; then
+    if ! cp -- "$FALLBACK_CONFIG" "$NIRI_CONFIG"; then
+        fail "Cannot install default niri configuration at $NIRI_CONFIG"
+    fi
+    log "Installed default niri configuration at $NIRI_CONFIG"
+fi
+
+if [ ! -e "$GLASS_CONFIG" ]; then
+    if [ -f "$FALLBACK_GLASS" ]; then
+        if ! cp -- "$FALLBACK_GLASS" "$GLASS_CONFIG"; then
+            fail "Cannot install default essential-glass.kdl at $GLASS_CONFIG"
+        fi
+    elif ! printf '%s\n' \
+        '// Written by Essential Settings. Do not edit.' \
+        'blur {' \
+        '    passes 1' \
+        '    offset 1' \
+        '    noise 0.02' \
+        '    saturation 1.00' \
+        '}' >"$GLASS_CONFIG"; then
+        fail "Cannot create default essential-glass.kdl at $GLASS_CONFIG"
+    fi
+    log "Installed default essential-glass.kdl at $GLASS_CONFIG"
+fi
+
+validate_niri_config() {
+    "$NIRI_BIN" validate --config "$1" >>"$LOG_FILE" 2>&1
+}
+
+if ! validate_niri_config "$NIRI_CONFIG"; then
+    log "WARNING: niri configuration failed validation; restoring the MuliOS default"
+    if [ -e "$NIRI_CONFIG" ]; then
+        mv -f -- "$NIRI_CONFIG" "$NIRI_CONFIG.broken" 2>/dev/null ||
+            cp -f -- "$NIRI_CONFIG" "$NIRI_CONFIG.broken" 2>/dev/null || true
+    fi
+    if ! cp -f -- "$FALLBACK_CONFIG" "$NIRI_CONFIG"; then
+        fail "Cannot restore default niri configuration from $FALLBACK_CONFIG"
+    fi
+    if [ -f "$FALLBACK_GLASS" ]; then
+        if ! cp -f -- "$FALLBACK_GLASS" "$GLASS_CONFIG"; then
+            fail "Cannot restore default essential-glass.kdl from $FALLBACK_GLASS"
+        fi
+    fi
+    if ! validate_niri_config "$NIRI_CONFIG"; then
+        fail "Default niri configuration also failed validation. See $LOG_FILE"
+    fi
+    log "Restored default niri configuration after validation failure"
+fi
+
+if [ -z "${XDG_RUNTIME_DIR:-}" ]; then
+    if [ -d "/run/user/$(id -u)" ]; then
+        XDG_RUNTIME_DIR="/run/user/$(id -u)"
+        export XDG_RUNTIME_DIR
+    else
+        fail "XDG_RUNTIME_DIR is not set and /run/user/$(id -u) is missing; logind did not create the user runtime directory"
+    fi
+fi
+if [ ! -d "$XDG_RUNTIME_DIR" ]; then
+    fail "XDG_RUNTIME_DIR does not exist: $XDG_RUNTIME_DIR"
+fi
+
+export XDG_SESSION_TYPE=wayland
+export XDG_SESSION_DESKTOP=mulios-essential
+export XDG_CURRENT_DESKTOP=niri
+
+log "Starting niri-session (config $NIRI_CONFIG, runtime $XDG_RUNTIME_DIR, log $LOG_FILE)"
+/usr/bin/niri-session
+status=$?
+log "niri-session exited with status $status"
+exit "$status"

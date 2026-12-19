@@ -22,30 +22,42 @@ Each file under `profile/airootfs/` maps to the same path under the installed ro
 
 - `profile/airootfs/usr/share/backgrounds/mulios/wallpaper.png` maps to `/usr/share/backgrounds/mulios/wallpaper.png`.
 - `profile/airootfs/usr/local/bin/mupdate` maps to `/usr/local/bin/mupdate`.
-- `profile/airootfs/etc/skel/.config/kdeglobals` maps to `/etc/skel/.config/kdeglobals`.
+- `profile/airootfs/etc/skel/.config/niri/config.kdl` maps to `/etc/skel/.config/niri/config.kdl`.
+- `profile/airootfs/etc/skel/.config/essential-de/appearance.toml` maps to `/etc/skel/.config/essential-de/appearance.toml`.
 
 MUpdate compares local file content using Git blob hashes. Downloads are checked against the blob hash returned by GitHub before installation. The updater's own file is deferred until the other files have been processed.
 
 ## Safety rules
 
-MUpdate never removes repository-untracked files. It excludes live-ISO-only content such as:
+MUpdate never removes repository-untracked files. It protects machine-specific
+state and excludes live-ISO-only content. Protected paths include:
 
-- SDDM live-user autologin.
-- The live installer sudoers override and desktop shortcut.
-- Live systemd unit files and enablement symlinks.
-- ArchISO-specific initramfs configuration.
-- Live mirror and cleanup hooks.
-- The live installer and first-run welcome app.
+- Account databases, hostname, hosts, machine ID, timezone and clock links,
+  filesystem tables (fstab/crypttab), SSH host configuration, `/var`, `/home`,
+  `/root`, `/boot` and `/efi`.
+- The live greetd autologin configuration
+  (`/etc/greetd/config.toml`), live systemd units and enablement symlinks,
+  initramfs/resolved live configuration, live pacman hooks and mirrors.
+- The live installer sudoers override, live installer files and desktop
+  shortcut, first-run welcome/changelog files and the live user helper.
+- ArchISO-specific initramfs and cleanup configuration.
 
-It protects machine-specific account databases, hostname, hosts file, machine ID, timezone link, filesystem tables, SSH host configuration, `/var`, `/home`, `/root`, `/boot`, and `/efi`.
+These protections ensure an installed system keeps its own greetd login
+configuration (tuigreet without live autologin), its enabled services and
+machine-specific files during an update.
 
-New files are non-executable by default. Existing permissions are preserved, and known executable directories receive executable permissions for new files.
+New files are non-executable by default. Existing permissions are preserved, and
+known executable directories receive executable permissions for new files.
 
-MuliOS installs the pinned Glow Material Aurorae window decoration from `scripts/install-glow-material.sh`. MUpdate reads that pin and updates the decoration when the installed package is missing or out of date. Glow Material currently styles window borders and controls; Plasma panels, widgets, colors, and the SDDM greeter continue to use KDE Breeze.
+MUpdate includes no KDE theme or KWin effect synchronization. Desktop defaults
+for Essential-DE, niri and Aluminium are ordinary overlay files and are updated
+through the normal repository merge. Package changes (for example new versions
+of `aluminium`, `essential-de` or `niri-mulios`) are not installed by MUpdate;
+they are delivered through the local package repository and pacman.
 
 ## Important limitations
 
-This synchronizer is a file overlay, not a package manager. It does not install packages merely because a package was added to `profile/packages.x86_64`, because that list contains live-ISO and installer dependencies as well as desktop packages. Kernel/package upgrades must be handled by an explicit installed-system package workflow.
+This synchronizer is a file overlay, not a package manager. It does not install packages merely because a package was added to `profile/packages.x86_64`, because that list contains live-ISO and installer dependencies as well as desktop packages. Kernel and package upgrades must be handled by an explicit installed-system package workflow.
 
 Files are not deleted automatically. If a file is removed from the repository, MUpdate leaves the installed copy in place. This avoids accidentally deleting user or locally managed data.
 

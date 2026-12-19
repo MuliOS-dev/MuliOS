@@ -1,15 +1,26 @@
 # Troubleshooting
 
-This guide covers common issues developers encounter while building, testing, or modifying MuliOS-Arch, along with steps to diagnose and resolve them. If you run into an issue not covered here, please open an issue on GitHub with as much detail as possible, including your build environment and the full error output.
+This guide covers common issues developers encounter while building, testing, or
+modifying MuliOS-Arch, along with steps to diagnose and resolve them. If you run
+into an issue not covered here, open an issue on GitHub with as much detail as
+possible, including your build environment and full error output.
 
 ## General Debugging Approach
 
-When something goes wrong, follow this general process before diving into specific fixes:
+When something goes wrong, follow this general process before diving into
+specific fixes:
 
-1. **Reproduce with a clean environment.** Run `sudo rm -rf work/ out/` (or `scripts/test.sh --clean` if available) and rebuild from scratch. Many issues stem from stale work directories left over from a previous build.
-2. **Read the full build output.** `mkarchiso` and pacman output can be verbose, but the actual error is usually near the point where the build stopped, not necessarily at the very end.
-3. **Isolate the change.** If a build worked before your changes and fails now, check whether reverting your most recent edit resolves the issue. This quickly narrows down whether the problem is in `profile/`, `configs/`, `packages/`, or `scripts/`.
-4. **Check upstream Arch Linux status.** Since MuliOS-Arch depends on official Arch repositories, temporary mirror issues or upstream package changes can occasionally cause failures unrelated to your changes.
+1. **Reproduce with a clean environment.** Remove `temp/`, `.build/` and
+   `output/` (or run `bash scripts/test.sh --clean`) and rebuild from scratch.
+   Many issues stem from stale work directories left over from a previous build.
+2. **Read the full build output.** `mkarchiso` and pacman output can be verbose,
+   but the actual error is usually near the point where the build stopped.
+3. **Isolate the change.** If a build worked before your changes and fails now,
+   check whether reverting your most recent edit resolves the issue. This narrows
+   whether the problem is in `profile/`, `packaging/` or `scripts/`.
+4. **Check upstream Arch Linux status.** Since MuliOS-Arch depends on official
+   Arch repositories, temporary mirror issues or upstream package changes can
+   cause failures unrelated to your changes.
 
 ## ISO Build Failures
 
@@ -17,60 +28,124 @@ When something goes wrong, follow this general process before diving into specif
 
 Steps to diagnose:
 
-- Confirm you are running the build on an up-to-date Arch Linux system with `archiso` installed, as described in [`building.md`](building.md).
-- Re-run `scripts/prepare.sh` to ensure the build environment is correctly set up before running `scripts/build.sh` again.
-- Check that you have sufficient disk space. ArchISO builds can fail silently or with unclear errors when the work directory runs out of space.
-- Ensure the build is run with `sudo`. Many `mkarchiso` operations (like mounting filesystems) require root privileges and fail with permission errors otherwise.
-- If the build fails at a specific stage (e.g., package installation vs. ISO packaging), narrow down whether the issue lies in `profile/packages.x86_64`, `profile/pacman.conf`, or the `airootfs/` overlay.
+- Confirm you are on an up-to-date Arch Linux system with the build dependencies
+  from [`building.md`](building.md) installed.
+- Confirm `profile/packages/` contains the local `aluminium`, `essential-de`,
+  `niri-mulios` and kernel archives. Rebuild missing desktop packages with
+  `sudo bash scripts/build-packages.sh`. If the local repository database is
+  stale or missing, run `bash scripts/refresh-local-repo.sh profile/packages`.
+- Check that you have sufficient disk space (at least 15 GB free is recommended).
+- Ensure the build is run with `sudo` (or as root). `mkarchiso` needs root
+  privileges for mounts and image creation.
+- If the build stops with a mounted-filesystem error for `temp/`, unmount files
+  under `temp/` and retry.
+- If the build fails at a specific stage, narrow down whether the issue lies in
+  `profile/packages.x86_64`, `profile/pacman.conf.in`, the staged profile under
+  `.build/profile`, or the `airootfs/` overlay.
 
 ## Missing Packages
 
-**Symptom:** The build fails with an error that a package cannot be found, or a package is missing from the resulting live environment.
+**Symptom:** The build fails because a package cannot be found, or a package is
+missing from the live environment.
 
 Steps to diagnose:
 
-- Confirm the package name is spelled correctly in `profile/packages.x86_64` and matches the exact name used in the Arch repositories (or a MuliOS package name from `packages/`, if applicable).
-- Run `sudo pacman -Sy` to refresh your local package database before building, in case your mirror list is out of date.
-- If the missing package is a MuliOS package (`mulios-tools` or `mulios-installer`), confirm it has been built and is available to the build process, since these are not part of the official Arch repositories.
-- Check `profile/pacman.conf` to confirm the required repository is enabled and correctly configured, especially if the package comes from a non-default repository.
+- Confirm the package name in `profile/packages.x86_64` matches the exact Arch
+  repository name or local package name.
+- For local packages (`aluminium`, `essential-de`, `niri-mulios`,
+  `linux-mulios*`), confirm their archives exist in `profile/packages/` and are
+  listed in `mulios.db`. Run `bash scripts/refresh-local-repo.sh profile/packages`
+  and check the output.
+- If a local package fails to build, inspect `packaging/<name>/PKGBUILD` and run
+  `scripts/build-packages.sh` with the source-checkout environment variables from
+  [`building.md`](building.md).
+- Run `sudo pacman -Sy` to refresh the host package database before building in
+  case mirrors are out of date.
 
 ## ArchISO Errors
 
-**Symptom:** `mkarchiso` reports errors related to the profile itself (e.g., invalid `profiledef.sh` syntax, missing required files).
+**Symptom:** `mkarchiso` reports errors related to the profile itself.
 
 Steps to diagnose:
 
-- Verify `profile/profiledef.sh` has not been edited in a way that breaks its shell syntax. Even small typos here can cause `mkarchiso` to fail before it starts building anything.
-- Confirm all directories referenced by the profile (`airootfs/`, `efiboot/`, `grub/`, `syslinux/`) exist and have not been accidentally renamed or removed.
-- Check file permissions inside `airootfs/`. ArchISO is sensitive to permissions on certain files (for example, scripts that must be executable), and `profiledef.sh` may define permission rules that need to match the actual files present.
-- Consult the [ArchISO documentation and Arch Wiki](https://wiki.archlinux.org/title/Archiso) for details on profile requirements if the error message references ArchISO internals rather than MuliOS-specific files.
+- Verify `profile/profiledef.sh` has valid shell syntax (`bash -n profile/profiledef.sh`).
+- Confirm all directories referenced by the profile (`airootfs/`, `efiboot/`,
+  `grub/`, `syslinux/`) exist.
+- Check file permissions inside `airootfs/`; executable helpers such as
+  `/usr/local/bin/mulios-session` and `/usr/local/bin/mulios-logout` must be
+  executable, and `profiledef.sh` defines their permissions.
+- Run `bash scripts/test.sh` for profile and contract checks.
+- Consult the [ArchISO documentation](https://wiki.archlinux.org/title/Archiso)
+  if the error references ArchISO internals.
 
-## Boot Problems
+## Boot and Login Problems
 
-**Symptom:** The ISO builds successfully, but fails to boot, hangs, or boots into an unexpected state in a virtual machine or on real hardware.
-
-Steps to diagnose:
-
-- Test the ISO in a virtual machine first (e.g., QEMU or VirtualBox) before testing on physical hardware, to rule out hardware-specific issues.
-- If the ISO fails to boot under UEFI but works under BIOS (or vice versa), check the relevant bootloader configuration: `efiboot/` and `grub/` for UEFI, `syslinux/` for BIOS.
-- If the system boots but Plymouth or the graphical session fails to start, check `configs/plymouth/` and `configs/kde/` for recent changes, and review any relevant logs from the live session (e.g., via a virtual console) to identify where startup is failing.
-- If the failure only appeared after a change to `airootfs/`, check whether a required system file or service configuration was overwritten or removed by the overlay.
-
-## Configuration Mistakes
-
-**Symptom:** The system boots, but MuliOS-specific configuration does not behave as expected (incorrect branding, KDE defaults not applied, the MuliOS Installer showing incorrect steps or branding, Fastfetch showing wrong output).
+**Symptom:** The ISO builds and boots, but the live desktop or installed login
+screen does not start.
 
 Steps to diagnose:
 
-- Confirm the relevant configuration files under `configs/` are being copied into the correct location, either directly or via `airootfs/`, since misplaced files are a common cause of "my change didn't take effect" issues.
-- For installer issues, check the native installer files under `profile/airootfs/opt/mulios-installer/` and review `/var/log/mulios/install.log`.
-- For KDE configuration issues, confirm default configuration files are placed in the correct user/system configuration paths expected by Plasma.
-- When in doubt, compare your change against a clean checkout of `main` to identify exactly what was modified.
+- Check the live greetd configuration (`/etc/greetd/config.toml`). The live ISO
+  uses `initial_session` to autologin `liveuser` into
+  `/usr/local/bin/mulios-session`; the installed system uses `tuigreet` as the
+  `default_session` and has no autologin.
+- Confirm `display-manager.service` points to `greetd.service` and greetd is
+  active: `systemctl status greetd` and `journalctl -u greetd -b`.
+- If tuigreet draws the login prompt but ignores keyboard input, check whether
+  Plymouth is still running (`ps -C plymouthd`, `systemctl status
+  plymouth-start plymouth-quit plymouth-quit-wait`). The profile must not mask
+  `plymouth-quit.service` or `plymouth-quit-wait.service`; otherwise `plymouthd`
+  keeps tty1 in graphics mode and tuigreet receives no keystrokes.
+- Test the session wrapper and niri config manually:
+  `niri validate --config ~/.config/niri/config.kdl`.
+  `mulios-session` moves an invalid user config aside and uses the fallback at
+  `/usr/share/mulios/niri/config.kdl`. Check for `config.kdl.broken*` in
+  `~/.config/niri/` if recovery occurred.
+- Check logs from the session in the journal and inspect the compositor's
+  startup for the Essential-DE process, mako, polkit agent, swayidle and Blueman.
+- If the desktop starts without effects, check `~/.config/essential-de/appearance.toml`
+  and `~/.config/niri/essential-glass.kdl`, ensure niri is the patched
+  `niri-mulios` package (`pacman -Q niri-mulios`), and verify the graphics
+  fallback path (llvmpipe/lavapipe in a VM).
+- If the ISO fails under UEFI but works under BIOS (or vice versa), check
+  `efiboot/` and `grub/` for UEFI, `syslinux/` for BIOS.
+
+## Configuration and Desktop Problems
+
+**Symptom:** The system boots, but MuliOS defaults do not apply, the installer
+shows unexpected behavior, or a desktop feature is missing.
+
+Steps to diagnose:
+
+- Remember that MuliOS ships installed defaults through `profile/airootfs/`.
+  Desktop defaults live in:
+  - `/etc/skel/.config/niri/config.kdl` and `essential-glass.kdl`
+  - `/etc/skel/.config/essential-de/layout.toml` and `appearance.toml`
+  - `/usr/share/mulios/niri/` fallback configuration
+  - `/etc/xdg/xdg-desktop-portal/` for portal backends
+  - `/etc/greetd/config.toml` for live login
+- The installer copies skeleton desktop configuration into the new user's home
+  directory and writes the installed greetd configuration. For installer issues,
+  check `profile/airootfs/opt/mulios-installer/` and review
+  `/var/log/mulios/install.log`.
+- For portal problems (file chooser, screen sharing, secrets), inspect
+  `/etc/xdg/xdg-desktop-portal/portals.conf` and
+  `niri-portals.conf`, and check `systemctl --user status xdg-desktop-portal`.
+- For audio, networking, Bluetooth, power or removable devices, check the
+  corresponding services: `NetworkManager`, `bluetooth`, `pipewire`,
+  `wireplumber`, `upower`, `power-profiles-daemon` and `udisks2`. Authenticated
+  actions use the polkit-gnome agent started by niri.
+- For KDE-related leftovers in third-party files, note that MuliOS itself no
+  longer ships KDE components. Do not add KDE packages or services as a
+  workaround; use the standard Wayland/Linux service alternatives listed above.
+- When in doubt, compare against a clean checkout of `main` and run
+  `bash scripts/test.sh`.
 
 ## Still Stuck?
 
-If you have worked through the steps above and the issue persists:
+If the issue persists:
 
-1. Reproduce the issue with a clean build (see [`building.md`](building.md)).
-2. Collect the full error output, your Arch Linux version, and the exact steps you took.
-3. Open an issue on GitHub with this information so maintainers and other contributors can help investigate.
+1. Reproduce with a clean build (see [`building.md`](building.md)).
+2. Collect full error output, your Arch Linux version, and the exact steps taken.
+3. Open an issue on GitHub with this information so maintainers and contributors
+   can help investigate.

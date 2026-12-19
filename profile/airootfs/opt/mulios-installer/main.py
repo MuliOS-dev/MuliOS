@@ -5,11 +5,8 @@ attempting installation or root escalation.
 """
 
 import os
-import pwd
 import sys
 import traceback
-import subprocess
-import shutil
 from pathlib import Path
 
 from PySide6.QtWidgets import (
@@ -205,18 +202,6 @@ class MuliOSInstaller(QMainWindow):
         self.profile_refresh_button.setVisible(False)
         action_layout.addWidget(self.profile_refresh_button)
 
-        self.refresh_effects_button = QPushButton("Refresh effects")
-        self.refresh_effects_button.setObjectName("SecondaryButton")
-        self.refresh_effects_button.clicked.connect(self.desktop_page.refresh_effects)
-        self.refresh_effects_button.setVisible(False)
-        action_layout.addWidget(self.refresh_effects_button)
-
-        self.preview_button = QPushButton("Preview")
-        self.preview_button.setObjectName("SecondaryButton")
-        self.preview_button.clicked.connect(self.preview_desktop_effect)
-        self.preview_button.setVisible(False)
-        action_layout.addWidget(self.preview_button)
-
         self.next_button = QPushButton("Next")
         self.next_button.setObjectName("PrimaryButton")
         self.next_button.clicked.connect(self.go_next)
@@ -235,10 +220,6 @@ class MuliOSInstaller(QMainWindow):
         self.back_button.setEnabled(0 < index < IDX_INSTALL)
         self.next_button.setVisible(index < IDX_INSTALL)
         self.profile_refresh_button.setVisible(index == IDX_PROFILE)
-        self.refresh_effects_button.setVisible(index == IDX_DESKTOP)
-        self.preview_button.setVisible(index == IDX_DESKTOP)
-        if index == IDX_DESKTOP:
-            self.desktop_page.refresh_effects()
 
         if index == IDX_SUMMARY:
             self.next_button.setText("Install")
@@ -248,184 +229,6 @@ class MuliOSInstaller(QMainWindow):
             )
         else:
             self.next_button.setText("Next")
-
-    def preview_desktop_effect(self):
-        """Load the selected KWin effect in the active Plasma session."""
-        effect = self.desktop_page.selected_effect()
-        display_names = {
-            "default": "KWin default blur",
-            "betterblur_dx": "Better Blur DX",
-            "glass": "KWin Effects Glass",
-        }
-        plugin_names = {
-            "betterblur_dx": "better_blur_dx",
-            "glass": "glass",
-            "default": "blur",
-        }
-        display_name = display_names.get(effect, effect)
-
-        if effect in {"betterblur_dx", "glass"}:
-            installed = self.desktop_page.installed_effects()
-            if effect not in installed:
-                QMessageBox.information(
-                    self,
-                    "Preview unavailable",
-                    f"{display_name} is not installed in this live session. "
-                    "Use Refresh effects to check the bundled plugins. The selected "
-                    "effect can still be built for the installed system during installation.",
-                )
-                return
-
-        try:
-            uid_value = (
-                os.environ.get("SUDO_UID")
-                or os.environ.get("PKEXEC_UID")
-                or os.environ.get("MULIOS_DESKTOP_UID")
-            )
-            if uid_value is not None:
-                desktop_uid = int(uid_value)
-            elif os.getuid() != 0:
-                desktop_uid = os.getuid()
-            else:
-                raise RuntimeError(
-                    "The installer is running as root, but the graphical desktop user "
-                    "could not be identified."
-                )
-
-            if desktop_uid == 0:
-                raise RuntimeError("KWin preview requires a non-root desktop session.")
-
-            desktop_user = pwd.getpwuid(desktop_uid)
-            runtime_dir = Path("/run/user") / str(desktop_uid)
-            bus_socket = runtime_dir / "bus"
-            if not bus_socket.exists():
-                raise RuntimeError(
-                    f"No session bus was found at {bus_socket}. Ensure KDE Plasma is running."
-                )
-
-            runuser = shutil.which("runuser")
-            kwriteconfig = shutil.which("kwriteconfig6")
-            qdbus = shutil.which("qdbus6") or shutil.which("qdbus")
-            if not runuser:
-                raise FileNotFoundError("runuser is unavailable.")
-            if not kwriteconfig:
-                raise FileNotFoundError("kwriteconfig6 is unavailable.")
-            if not qdbus:
-                raise FileNotFoundError("Neither qdbus6 nor qdbus is available.")
-
-            session_env = [
-                "env",
-                f"HOME={desktop_user.pw_dir}",
-                f"XDG_CONFIG_HOME={desktop_user.pw_dir}/.config",
-                f"XDG_RUNTIME_DIR={runtime_dir}",
-                f"DBUS_SESSION_BUS_ADDRESS=unix:path={bus_socket}",
-            ]
-
-            def run_in_desktop_session(command):
-                return subprocess.run(
-                    [runuser, "-u", desktop_user.pw_name, "--", *session_env, *command],
-                    check=True,
-                    capture_output=True,
-                    text=True,
-                )
-
-            selected_plugin = plugin_names[effect]
-
-            # Switch the surrounding Plasma/window appearance as well as the
-            # compositor effect. A KWin blur plugin alone is not a complete theme.
-            custom_effect = effect in {"betterblur_dx", "glass"}
-            variant_file = Path("/etc/mulios/theme-variant")
-            theme_variant = variant_file.read_text(encoding="utf-8").strip().lower() if variant_file.is_file() else "glow"
-            use_glow = theme_variant == "glow"
-            decoration_library = "org.kde.kwin.aurorae" if not custom_effect else "org.kde.breeze"
-            decoration_theme = (
-                "" if custom_effect
-                else "__aurorae__svg__glow-material" if use_glow
-                else "__aurorae__svg__ROUNDED-DARK"
-            )
-            appearance_values = {
-                "kdeglobals": (
-                    ("General", "ColorScheme", "BreezeDark"),
-                    ("KDE", "widgetStyle", "Breeze"),
-                ),
-                "plasmarc": (
-                    ("Theme", "name", "default"),
-                ),
-                "kwinrc": (
-                    ("org.kde.kdecoration2", "library", decoration_library),
-                    ("org.kde.kdecoration2", "theme", decoration_theme),
-                ),
-            }
-            for filename, values in appearance_values.items():
-                for group, key, value in values:
-                    run_in_desktop_session([
-                        kwriteconfig, "--file", filename, "--group", group,
-                        "--key", key, value,
-                    ])
-
-            settings = {
-                "better_blur_dxEnabled": "true" if effect == "betterblur_dx" else "false",
-                "glassEnabled": "true" if effect == "glass" else "false",
-                "blurEnabled": "true" if effect == "default" else "false",
-                "blurplusEnabled": "false",
-                "translucencyEnabled": "true" if effect == "default" else "false",
-            }
-            for key, value in settings.items():
-                run_in_desktop_session([
-                    kwriteconfig, "--file", "kwinrc", "--group", "Plugins",
-                    "--key", key, value,
-                ])
-
-            run_in_desktop_session([
-                qdbus, "org.kde.KWin", "/KWin", "reconfigure",
-            ])
-
-            # KWin's reconfigure call alone does not reliably load/unload effects
-            # in an already-running session. Use the documented Effects D-Bus API.
-            effect_names = ("better_blur_dx", "glass", "blur", "blurplus", "translucency")
-            for name in effect_names:
-                if name != selected_plugin:
-                    run_in_desktop_session([
-                        qdbus, "org.kde.KWin", "/Effects",
-                        "org.kde.kwin.Effects.unloadEffect", name,
-                    ])
-
-            result = run_in_desktop_session([
-                qdbus, "org.kde.KWin", "/Effects",
-                "org.kde.kwin.Effects.loadEffect", selected_plugin,
-            ])
-            if result.stdout.strip().lower() == "false":
-                raise RuntimeError(
-                    f"KWin refused to load the selected effect '{selected_plugin}'. "
-                    "It may be unsupported by this compositor."
-                )
-
-            loaded = run_in_desktop_session([
-                qdbus, "org.kde.KWin", "/Effects",
-                "org.kde.kwin.Effects.isEffectLoaded", selected_plugin,
-            ])
-            if loaded.stdout.strip().lower() != "true":
-                raise RuntimeError(
-                    f"KWin did not report '{selected_plugin}' as loaded. "
-                    "Check the KWin journal for plugin compatibility errors."
-                )
-        except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
-            detail = getattr(exc, "stderr", "") or str(exc)
-            QMessageBox.warning(
-                self,
-                "Preview failed",
-                f"KWin could not activate {display_name}.\n\n{detail}",
-            )
-            return
-
-        QMessageBox.information(
-            self,
-            "Preview applied",
-            f"{display_name} is loaded in the live KDE session and the "
-            f"{'Breeze Dark' if effect != 'default' else ('Glow Material' if theme_variant == 'glow' else 'ROUNDED-DARK')} appearance preset was selected. "
-            "The effect changes compositor blur; it cannot make every application's "
-            "opaque UI liquid glass unless that application/theme supports transparency.",
-        )
 
     def go_back(self):
         idx = self.stack.currentIndex()
@@ -483,7 +286,6 @@ class MuliOSInstaller(QMainWindow):
             "bootloader": self.bootloader_page.selected_bootloader(),
             **self.account_page.data(),
             "desktop_environment": self.desktop_page.selected_desktop(),
-            "desktop_effect": self.desktop_page.selected_effect(),
             "extra_packages": self.packages_page.selected_packages(),
             "profile": self.profile_page.selected_profile(),
             "profile_name": self.profile_page.selected_profile_name(),

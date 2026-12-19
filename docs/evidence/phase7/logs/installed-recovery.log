@@ -1,0 +1,191 @@
+===SESSIONS
+24 1000 mulios seat0 4469 user    tty1 no -
+25 1000 mulios -     4505 manager -    no -
+-- 24
+Name=mulios
+TTY=tty1
+Type=wayland
+Class=user
+Active=yes
+State=active
+LockedHint=no
+-- 25
+Name=mulios
+TTY=
+Type=unspecified
+Class=manager
+Active=yes
+State=active
+LockedHint=no
+===PROCS
+   4402 root     greetd          greetd
+   4469 root     greetd          /usr/bin/greetd --session-worker 12
+   4562 mulios   niri-session    /bin/sh /usr/bin/niri-session -l
+   4591 mulios   systemctl       systemctl --user --wait start niri.service
+   4595 mulios   niri            niri --session
+   4625 mulios   blueman-applet  /usr/bin/python /usr/bin/blueman-applet
+   4628 mulios   mako            mako
+   4631 mulios   polkit-gnome-au /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
+   4635 mulios   essential-de    essential-de
+   4637 mulios   swayidle        swayidle -w timeout 300 swaylock -f before-sleep swaylock -f
+===LOGOUT_LOG
+
+Session terminated, killing shell... ...killed.
+===NIRI_CONFIG_FILES
+total 20
+drwxr-xr-x 2 mulios mulios 4096 Dec 19 20:07 .
+drwxr-xr-x 9 mulios mulios 4096 Dec 19 19:59 ..
+-rw-r--r-- 1 mulios mulios 2007 Dec 19 20:07 config.kdl
+-rw-r--r-- 1 mulios mulios 2048 Dec 19 20:01 config.kdl.broken
+-rw-r--r-- 1 mulios mulios  117 Dec 19 20:07 essential-glass.kdl
+===NIRI_CONFIG_RESTORED
+// MuliOS Essential session for niri with the Aluminium background-snapshot
+// protocol (patched niri 26.04). Essential Settings updates the blur block in
+// the included essential-glass.kdl file; niri reloads it automatically.
+
+spawn-at-startup "essential-de"
+spawn-at-startup "mako"
+spawn-at-startup "/usr/local/bin/mulios-polkit-agent"
+spawn-at-startup "swayidle" "-w" "timeout" "300" "swaylock -f" "before-sleep" "swaylock -f"
+spawn-at-startup "sh" "-c" "sleep 2; exec blueman-applet"
+
+// Blur settings written by Essential Settings.
+include "essential-glass.kdl"
+
+// Let the panel and launcher sample the live desktop through Aluminium's
+// ext-background-snapshot-v1 protocol. xray false keeps the compositor blur
+// fallback over windows too.
+layer-rule {
+    match namespace="^(essential-panel|essential-menu)$"
+    background-snapshot true
+    background-effect {
+===BROKEN_FILES
+   393228      4 -rw-r--r--   1 mulios   mulios       2048 Dec 19 20:01 /home/mulios/.config/niri/config.kdl.broken
+-- /home/mulios/.config/niri/config.kdl.broken
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+}
+
+this is deliberately invalid config {{{
+===SESSION_LOG
+2026-12-19T19:44:57Z [mulios-session] Starting MuliOS Essential session for mulios (uid 1000)
+[2m2026-12-19T19:44:57.770592Z[0m [34mDEBUG[0m [2mniri_config[0m[2m:[0m loaded config from "/home/mulios/.config/niri/config.kdl"
+[2m2026-12-19T19:44:57.770619Z[0m [32m INFO[0m [2mniri[0m[2m:[0m config is valid
+2026-12-19T19:44:57Z [mulios-session] Starting niri-session (config /home/mulios/.config/niri/config.kdl, runtime /run/user/1000, log /home/mulios/.local/state/mulios/session.log)
+2026-12-19T20:01:38Z [mulios-session] niri-session exited with status 0
+2026-12-19T20:07:24Z [mulios-session] Starting MuliOS Essential session for mulios (uid 1000)
+Error:   × error loading config
+  ├─▶ error parsing
+  ╰─▶ error parsing KDL
+
+Error:   × identifiers cannot be used as arguments
+    ╭─[config.kdl:68:1]
+ 68 │ 
+ 69 │ this is deliberately invalid config {{{
+    ·      ─┬
+    ·       ╰── unexpected identifier
+    ╰────
+  help: consider enclosing in double quotes ".."
+Error:   × identifiers cannot be used as arguments
+    ╭─[config.kdl:68:1]
+ 68 │ 
+ 69 │ this is deliberately invalid config {{{
+    ·         ──────┬─────
+    ·               ╰── unexpected identifier
+    ╰────
+  help: consider enclosing in double quotes ".."
+Error:   × identifiers cannot be used as arguments
+    ╭─[config.kdl:68:1]
+ 68 │ 
+ 69 │ this is deliberately invalid config {{{
+    ·                      ───┬───
+    ·                         ╰── unexpected identifier
+    ╰────
+  help: consider enclosing in double quotes ".."
+Error:   × identifiers cannot be used as arguments
+    ╭─[config.kdl:68:1]
+ 68 │ 
+ 69 │ this is deliberately invalid config {{{
+    ·                              ───┬──
+    ·                                 ╰── unexpected identifier
+    ╰────
+  help: consider enclosing in double quotes ".."
+Error:   × found `{`, expected `"`, `(`, `+`, `-`, `0`, `r`, `}`, letter, newline
+  │ or whitespace
+    ╭─[config.kdl:68:1]
+ 68 │ 
+ 69 │ this is deliberately invalid config {{{
+    ·                                      ┬
+    ·                                      ╰── unexpected token
+    ╰────
+
+2026-12-19T20:07:24Z [mulios-session] WARNING: niri configuration failed validation; restoring the MuliOS default
+[2m2026-12-19T20:07:24.853512Z[0m [34mDEBUG[0m [2mniri_config[0m[2m:[0m loaded config from "/home/mulios/.config/niri/config.kdl"
+[2m2026-12-19T20:07:24.853560Z[0m [32m INFO[0m [2mniri[0m[2m:[0m config is valid
+2026-12-19T20:07:24Z [mulios-session] Restored default niri configuration after validation failure
+2026-12-19T20:07:24Z [mulios-session] Starting niri-session (config /home/mulios/.config/niri/config.kdl, runtime /run/user/1000, log /home/mulios/.local/state/mulios/session.log)
+===GREETD_JOURNAL
+Dec 19 19:44:57 mulios-vm greetd[766]: pam_unix(greetd:session): session opened for user mulios(uid=1000) by mulios(uid=0)
+Dec 19 20:01:38 mulios-vm greetd[3341]: config: Config { file: ConfigFile { terminal: ConfigTerminal { vt: None, switch: false }, general: ConfigGeneral { source_profile: true, runfile: "/run/greetd.run", service: "greetd" }, default_session: ConfigSession { command: "", user: "", service: "" }, initial_session: None }, internal: ConfigInternal { session_worker: 11 } }
+Dec 19 20:01:38 mulios-vm greetd[3341]: pam_unix(greetd:session): session opened for user greeter(uid=966) by greeter(uid=0)
+Dec 19 20:01:38 mulios-vm greetd[3405]: config: Config { file: ConfigFile { terminal: ConfigTerminal { vt: None, switch: false }, general: ConfigGeneral { source_profile: true, runfile: "/run/greetd.run", service: "greetd" }, default_session: ConfigSession { command: "", user: "", service: "" }, initial_session: None }, internal: ConfigInternal { session_worker: 12 } }
+Dec 19 20:01:52 mulios-vm unix_chkpwd[3490]: password check failed for user (mulios)
+Dec 19 20:01:52 mulios-vm greetd[3405]: pam_unix(greetd:auth): authentication failure; logname= uid=0 euid=0 tty= ruser= rhost=  user=mulios
+Dec 19 20:01:54 mulios-vm greetd[3405]: error: authentication error: pam_authenticate: AUTH_ERR
+Dec 19 20:01:54 mulios-vm greetd[457]: client loop failed: i/o error: Broken pipe (os error 32)
+Dec 19 20:01:54 mulios-vm greetd[3507]: config: Config { file: ConfigFile { terminal: ConfigTerminal { vt: None, switch: false }, general: ConfigGeneral { source_profile: true, runfile: "/run/greetd.run", service: "greetd" }, default_session: ConfigSession { command: "", user: "", service: "" }, initial_session: None }, internal: ConfigInternal { session_worker: 12 } }
+Dec 19 20:01:55 mulios-vm greetd[3507]: pam_unix(greetd:auth): authentication failure; logname= uid=0 euid=0 tty= ruser= rhost=  user=mulios
+Dec 19 20:01:57 mulios-vm greetd[3507]: error: authentication error: pam_authenticate: AUTH_ERR
+Dec 19 20:01:57 mulios-vm greetd[457]: client loop failed: i/o error: Connection reset by peer (os error 104)
+Dec 19 20:01:57 mulios-vm greetd[3516]: config: Config { file: ConfigFile { terminal: ConfigTerminal { vt: None, switch: false }, general: ConfigGeneral { source_profile: true, runfile: "/run/greetd.run", service: "greetd" }, default_session: ConfigSession { command: "", user: "", service: "" }, initial_session: None }, internal: ConfigInternal { session_worker: 12 } }
+Dec 19 20:03:18 mulios-vm greetd[3516]: pam_unix(greetd:auth): authentication failure; logname= uid=0 euid=0 tty= ruser= rhost=  user=mulios
+Dec 19 20:03:18 mulios-vm greetd[3516]: pam_faillock(greetd:auth): Consecutive login failures for user mulios account temporarily locked
+Dec 19 20:03:20 mulios-vm greetd[3516]: error: authentication error: pam_authenticate: AUTH_ERR
+Dec 19 20:03:20 mulios-vm greetd[457]: client loop failed: i/o error: Broken pipe (os error 32)
+Dec 19 20:03:20 mulios-vm greetd[3786]: config: Config { file: ConfigFile { terminal: ConfigTerminal { vt: None, switch: false }, general: ConfigGeneral { source_profile: true, runfile: "/run/greetd.run", service: "greetd" }, default_session: ConfigSession { command: "", user: "", service: "" }, initial_session: None }, internal: ConfigInternal { session_worker: 11 } }
+Dec 19 20:03:20 mulios-vm greetd[3786]: pam_faillock(greetd:auth): User mulios is temporarily locked out due to 3 consecutive failed login attempts
+Dec 19 20:03:25 mulios-vm greetd[3786]: error: authentication error: pam_authenticate: AUTH_ERR
+Dec 19 20:03:25 mulios-vm greetd[457]: client loop failed: i/o error: Connection reset by peer (os error 104)
+Dec 19 20:03:25 mulios-vm greetd[3811]: config: Config { file: ConfigFile { terminal: ConfigTerminal { vt: None, switch: false }, general: ConfigGeneral { source_profile: true, runfile: "/run/greetd.run", service: "greetd" }, default_session: ConfigSession { command: "", user: "", service: "" }, initial_session: None }, internal: ConfigInternal { session_worker: 12 } }
+Dec 19 20:03:25 mulios-vm greetd[3811]: pam_faillock(greetd:auth): User mulios is temporarily locked out due to 3 consecutive failed login attempts
+Dec 19 20:06:07 mulios-vm greetd[3811]: pam_unix(greetd:auth): authentication failure; logname= uid=0 euid=0 tty= ruser= rhost=  user=mulios
+Dec 19 20:06:10 mulios-vm greetd[3811]: error: authentication error: pam_authenticate: AUTH_ERR
+Dec 19 20:06:10 mulios-vm greetd[457]: client loop failed: i/o error: Broken pipe (os error 32)
+Dec 19 20:06:10 mulios-vm greetd[4237]: config: Config { file: ConfigFile { terminal: ConfigTerminal { vt: None, switch: false }, general: ConfigGeneral { source_profile: true, runfile: "/run/greetd.run", service: "greetd" }, default_session: ConfigSession { command: "", user: "", service: "" }, initial_session: None }, internal: ConfigInternal { session_worker: 12 } }
+Dec 19 20:06:11 mulios-vm greetd[4237]: pam_unix(greetd:auth): authentication failure; logname= uid=0 euid=0 tty= ruser= rhost=  user=mulios
+Dec 19 20:06:13 mulios-vm greetd[4237]: error: authentication error: pam_authenticate: AUTH_ERR
+Dec 19 20:06:13 mulios-vm greetd[457]: client loop failed: i/o error: Connection reset by peer (os error 104)
+Dec 19 20:06:13 mulios-vm greetd[4259]: config: Config { file: ConfigFile { terminal: ConfigTerminal { vt: None, switch: false }, general: ConfigGeneral { source_profile: true, runfile: "/run/greetd.run", service: "greetd" }, default_session: ConfigSession { command: "", user: "", service: "" }, initial_session: None }, internal: ConfigInternal { session_worker: 12 } }
+Dec 19 20:07:15 mulios-vm systemd[1]: Stopping Greeter daemon...
+Dec 19 20:07:15 mulios-vm systemd[1]: greetd.service: Deactivated successfully.
+Dec 19 20:07:15 mulios-vm systemd[1]: Stopped Greeter daemon.
+Dec 19 20:07:15 mulios-vm systemd[1]: Started Greeter daemon.
+Dec 19 20:07:15 mulios-vm greetd[4402]: config: Config { file: ConfigFile { terminal: ConfigTerminal { vt: Specific(1), switch: true }, general: ConfigGeneral { source_profile: true, runfile: "/run/greetd.run", service: "greetd" }, default_session: ConfigSession { command: "/usr/bin/tuigreet --time --remember --cmd /usr/local/bin/mulios-session", user: "greeter", service: "greetd-greeter" }, initial_session: None }, internal: ConfigInternal { session_worker: 0 } }
+Dec 19 20:07:15 mulios-vm greetd[4414]: config: Config { file: ConfigFile { terminal: ConfigTerminal { vt: None, switch: false }, general: ConfigGeneral { source_profile: true, runfile: "/run/greetd.run", service: "greetd" }, default_session: ConfigSession { command: "", user: "", service: "" }, initial_session: None }, internal: ConfigInternal { session_worker: 11 } }
+Dec 19 20:07:15 mulios-vm greetd[4414]: pam_unix(greetd:session): session opened for user greeter(uid=966) by greeter(uid=0)
+Dec 19 20:07:20 mulios-vm greetd[4469]: config: Config { file: ConfigFile { terminal: ConfigTerminal { vt: None, switch: false }, general: ConfigGeneral { source_profile: true, runfile: "/run/greetd.run", service: "greetd" }, default_session: ConfigSession { command: "", user: "", service: "" }, initial_session: None }, internal: ConfigInternal { session_worker: 12 } }
+Dec 19 20:07:24 mulios-vm greetd[4469]: pam_unix(greetd:session): session opened for user mulios(uid=1000) by mulios(uid=0)
+===NIRI_OK
+Output "Virtual-1":
+ * 1
+   2
+Output "Virtual-1":
+  Background layer:
+    Surface:
+      Namespace: "essential-desktop-icons"
+      Keyboard interactivity: none
+
+  Bottom layer: (empty)
+
+  Top layer:
+    Surface:
+      Namespace: "essential-panel"
+      Keyboard interactivity: none
+
+  Overlay layer: (empty)
+
+===GRIM
+grim_rc=0
+-rw-r--r-- 1 mulios mulios 117368 Dec 19 20:07 /tmp/installed-recovered.png
+===END_RECOVERY
+

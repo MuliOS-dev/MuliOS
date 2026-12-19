@@ -1,0 +1,119 @@
+=== MuliOS Native Installer ===
+Starting installation.
+Start time (UTC): 2026-12-19T19:16:03+00:00
+Installer PID: 1296
+Running as UID: 0
+Target mountpoint: /mnt
+Installation state: {'locale': 'en_US.UTF-8', 'locale_display_name': 'English (United States)', 'keyboard_layout': 'us', 'timezone': 'UTC', 'network_mode': 'networkmanager', 'disk': '/dev/vda', 'filesystem': 'ext4', 'encrypt_disk': False, 'encryption_password': '<redacted>', 'enable_swap': False, 'bootloader': 'grub', 'hostname': 'mulios-vm', 'root_password': '<redacted>', 'username': 'mulios', 'user_password': '<redacted>', 'desktop_environment': 'essential', 'extra_packages': [], 'profile': 'casual', 'profile_name': 'Casual', 'mirror_region': 'Worldwide', 'kernel': 'linux-mulios', 'enable_multilib': False, 'parallel_downloads': 5, 'skip_mupdate': True}
+Root privilege check passed.
+UEFI check passed.
+Installation disk size: 25.0 GiB
+Installation disk size: 25.0 GiB
+Preparing installation disk: /dev/vda
+__PROGRESS__ 4
+Unmounting existing partitions...
+Removing existing filesystem signatures...
+Creating GPT partition table...
+EFI partition: /dev/vda1
+Root partition: /dev/vda2
+__PROGRESS__ 8
+Formatting EFI system partition...
+Formatting root filesystem as ext4...
+__PROGRESS__ 14
+Mounting root filesystem...
+Mounting EFI system partition...
+__PROGRESS__ 20
+Applying selected MuliOS profile before copying: casual
+Applied MuliOS profile: casual
+Detected MuliOS kernel package linux-mulios, release 7.2.3-MULIOS, image /usr/lib/modules/7.2.3-MULIOS/vmlinuz.
+Kernel image verified at /mnt/boot/vmlinuz-linux-mulios (14451200 bytes).
+Copying MuliOS live system from /run/archiso/airootfs...
+Removing live-session configuration...
+Removed the live-only logind do-not-suspend override.
+__PROGRESS__ 45
+Removed inherited mkinitcpio preset: linux-mulios.preset
+Generated linux-mulios.preset for kernel release 7.2.3-MULIOS.
+Replaced live-ISO mkinitcpio configuration with the installed-system configuration.
+Installed-system mkinitcpio hooks: base udev autodetect microcode modconf kms keyboard keymap consolefont block filesystems fsck
+Preparing target network configuration...
+Removed build-only [mulios] repository.
+Configured curated Arch Linux HTTPS mirrors.
+Requested mirror region: Worldwide; using curated HTTPS fallback mirrors for reliability.
+Configured target DNS nameservers: 10.0.2.3, 1.1.1.1, 8.8.8.8, 9.9.9.9
+No Internet connection detected. Continuing in offline installation mode.
+Offline mode: linux-firmware is already installed.
+Universal MuliOS kernel (linux-mulios, release 7.2.3-MULIOS) installed for the casual profile.
+__PROGRESS__ 48
+Configuring locale: en_US.UTF-8
+Configuring timezone: UTC
+__PROGRESS__ 50
+__PROGRESS__ 51
+__PROGRESS__ 53
+Preparing target network configuration...
+Removed build-only [mulios] repository.
+Configured curated Arch Linux HTTPS mirrors.
+Requested mirror region: Worldwide; using curated HTTPS fallback mirrors for reliability.
+Configured target DNS nameservers: 10.0.2.3, 1.1.1.1, 8.8.8.8, 9.9.9.9
+No Internet connection detected. Continuing in offline installation mode.
+__PROGRESS__ 56
+__PROGRESS__ 61
+Creating user account: mulios
+Installed canonical MuliOS Fastfetch configuration.
+Applied MuliOS Essential-DE configuration to installed user: niri, essential-de
+Removed live installer shortcut from installed user's Desktop.
+Removed live installer files from installed system; the installed greetd login configuration is written by configure_desktop.
+__PROGRESS__ 60
+__PROGRESS__ 65
+Disabling direct root login...
+__PROGRESS__ 67
+Configuring Essential-DE on niri (Wayland)...
+Verified installed Essential-DE desktop packages: essential-de niri-mulios aluminium greetd greetd-tuigreet thunar xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-gnome
+Configured greetd login manager for Essential-DE (no live autologin).
+__PROGRESS__ 70
+__PROGRESS__ 73
+__PROGRESS__ 77
+__PROGRESS__ 81
+Installer requested MUpdate skip.
+__PROGRESS__ 84
+Swap disabled.
+__PROGRESS__ 86
+Configuring NetworkManager...
+Preparing target network configuration...
+Removed build-only [mulios] repository.
+Configured curated Arch Linux HTTPS mirrors.
+Requested mirror region: Worldwide; using curated HTTPS fallback mirrors for reliability.
+Configured target DNS nameservers: 10.0.2.3, 1.1.1.1, 8.8.8.8, 9.9.9.9
+No Internet connection detected. Continuing in offline installation mode.
+Offline mode: networkmanager is already installed.
+Enabled system service: bluetooth
+Enabled system service: upower
+Enabled system service: power-profiles-daemon
+Enabled system service: udisks2
+Enabled system service: greetd
+__PROGRESS__ 93
+Generating initramfs...
+__PROGRESS__ 97
+Bootloader is fixed to GRUB.
+Verified kernel 7.2.3-MULIOS (linux-mulios), /mnt/boot/vmlinuz-linux-mulios, and /mnt/boot/initramfs-linux-mulios.img.
+Installing GRUB...
+Preparing target network configuration...
+Removed build-only [mulios] repository.
+Configured curated Arch Linux HTTPS mirrors.
+Requested mirror region: Worldwide; using curated HTTPS fallback mirrors for reliability.
+Configured target DNS nameservers: 10.0.2.3, 1.1.1.1, 8.8.8.8, 9.9.9.9
+No Internet connection detected. Continuing in offline installation mode.
+Offline mode: grub is already installed.
+Offline mode: efibootmgr is already installed.
+UEFI efivarfs is available inside the installer target.
+MuliOS UEFI firmware boot entry created successfully.
+GRUB fallback loader and configuration verified.
+__PROGRESS__ 90
+Finalizing installed MuliOS...
+Updated desktop application database after installing all MuliOS applications.
+__PROGRESS__ 99
+Cleaning up mounted filesystems...
+Filesystem cleanup finished.
+__PROGRESS__ 100
+=== Installation completed successfully ===
+__INSTALL_RESULT__ ok=True error=
+__INSTALL_RUNNER_DONE__

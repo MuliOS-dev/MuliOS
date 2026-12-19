@@ -1,0 +1,81 @@
+# Maintainer: MuliOS Project
+# Patched niri v26.04 compositor with ext-background-snapshot-v1 support from
+# Aluminium (aluminium/patches/niri-v26.04-background-snapshot.patch).
+pkgname=niri-mulios
+pkgver=26.04
+pkgrel=1
+pkgdesc='Scrollable-tiling Wayland compositor with Aluminium background snapshots'
+arch=('x86_64')
+url='https://github.com/YaLTeR/niri'
+license=('GPL-3.0-only')
+provides=('niri')
+conflicts=('niri')
+depends=(
+    'cairo'
+    'glib2'
+    'glibc'
+    'libdisplay-info'
+    'libgcc'
+    'libinput'
+    'libpipewire'
+    'libxkbcommon'
+    'mesa'
+    'pango'
+    'pixman'
+    'seatd'
+    'systemd-libs'
+    'xdg-desktop-portal-impl'
+)
+makedepends=(
+    'cargo'
+    'rust'
+    'pkgconf'
+    'wayland-protocols'
+)
+options=('!debug' '!lto')
+source=()
+sha256sums=()
+
+prepare() {
+    local src="${MULIOS_NIRI_SRC:-}"
+    if [[ -z "$src" || ! -f "$src/Cargo.toml" ]]; then
+        echo "MULIOS_NIRI_SRC must point at the patched niri v26.04 source checkout" >&2
+        return 1
+    fi
+
+    rm -rf "$srcdir/niri"
+    mkdir -p "$srcdir/niri"
+    tar -C "$src" \
+        --exclude=./target \
+        --exclude=./.git \
+        --exclude=./.github \
+        -cf - . | tar -C "$srcdir/niri" -xf -
+
+    if ! grep -q 'background_snapshot' "$srcdir/niri/niri-config/src/layer_rule.rs"; then
+        echo "niri source is missing the Aluminium background-snapshot patch" >&2
+        return 1
+    fi
+}
+
+build() {
+    cd "$srcdir/niri"
+    export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
+    cargo build --release --locked --bin niri
+}
+
+package() {
+    cd "$srcdir/niri"
+
+    install -Dm755 target/release/niri "$pkgdir/usr/bin/niri"
+    install -Dm755 resources/niri-session "$pkgdir/usr/bin/niri-session"
+    install -Dm644 resources/niri.desktop \
+        "$pkgdir/usr/share/wayland-sessions/niri.desktop"
+    install -Dm644 resources/niri-portals.conf \
+        "$pkgdir/usr/share/xdg-desktop-portal/niri-portals.conf"
+    install -Dm644 resources/niri.service \
+        "$pkgdir/usr/lib/systemd/user/niri.service"
+    install -Dm644 resources/niri-shutdown.target \
+        "$pkgdir/usr/lib/systemd/user/niri-shutdown.target"
+    install -Dm644 resources/default-config.kdl \
+        "$pkgdir/usr/share/doc/niri/default-config.kdl"
+}

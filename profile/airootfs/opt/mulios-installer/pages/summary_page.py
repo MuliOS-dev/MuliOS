@@ -1,4 +1,4 @@
-﻿from PySide6.QtWidgets import (
+from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QLabel, QTextEdit
 )
 
@@ -35,6 +35,10 @@ class SummaryPage(QWidget):
         self._render_summary(self._state, internet_connected)
 
     def _render_summary(self, state: dict, internet_connected: bool):
+        desktop = state.get("desktop_environment")
+        desktop_label = {
+            "essential": "Essential-DE (niri Wayland)",
+        }.get(desktop, desktop or "None / minimal")
         lines = [
             f"Disk to erase:        {state.get('disk', '(none)')}",
             f"Filesystem:           {state.get('filesystem', 'ext4')}",
@@ -44,8 +48,7 @@ class SummaryPage(QWidget):
             f"Hostname:             {state.get('hostname', '')}",
             f"Username:             {state.get('username', '')}",
             f"Root login:           {'Enabled' if state.get('root_password') else 'Disabled'}",
-            f"Desktop environment:  {state.get('desktop_environment') or 'None / minimal'}",
-            f"Desktop effect:       {dict(default='Keep default', forceblur='Better Blur (Force Blur)', glass='KWin Effects Glass').get(state.get('desktop_effect', 'default'), 'Keep default')}",
+            f"Desktop environment:  {desktop_label}",
             f"Language:             {state.get('locale', '')}",
             f"Keyboard layout:      {state.get('keyboard_layout', '')}",
             f"Timezone:             {state.get('timezone', '')}",

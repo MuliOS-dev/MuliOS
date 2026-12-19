@@ -1,7 +1,7 @@
 import re
 import subprocess
 
-from PySide6.QtCore import QObject, QThread, Signal
+from PySide6.QtCore import QEvent, QObject, Qt, QThread, Signal
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QGridLayout, QLabel, QButtonGroup, QPushButton,
 )
@@ -98,12 +98,32 @@ class ProfilePage(QWidget):
             row, col = divmod(i, 3)
             self.grid.addWidget(card, row, col)
             self.button_group.addButton(card)
+            card.installEventFilter(self)
             self._slug_by_button[card] = slug
             self._name_by_slug[slug] = name
 
         selected = previous if previous in self._available_slugs else self._available_slugs[0]
         for button, slug in self._slug_by_button.items():
             button.setChecked(slug == selected)
+
+    def eventFilter(self, watched, event):
+        # Home and End jump to the first or last available profile card.
+        if (
+            event.type() == QEvent.KeyPress
+            and event.key() in (Qt.Key_Home, Qt.Key_End)
+            and self._available_slugs
+        ):
+            target_slug = (
+                self._available_slugs[0]
+                if event.key() == Qt.Key_Home
+                else self._available_slugs[-1]
+            )
+            for button, slug in self._slug_by_button.items():
+                if slug == target_slug:
+                    button.setChecked(True)
+                    button.setFocus()
+                    return True
+        return super().eventFilter(watched, event)
 
     def refresh_profiles(self, initial=False):
         if self._refresh_thread is not None:

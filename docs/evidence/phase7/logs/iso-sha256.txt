@@ -1,0 +1,2 @@
+5eec875a318e24ddba90f5dd60893b3bfdddf3645a5aea4f88ce640097680df3  MuliOS-26.12.19-stable-x86_64.iso
+size_bytes=1810546688

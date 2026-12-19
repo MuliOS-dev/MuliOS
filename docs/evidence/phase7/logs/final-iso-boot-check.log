@@ -1,0 +1,34 @@
+=== FINAL ISO UEFI CD BOOT CHECK ===
+Sat Dec 19 20:42:22 UTC 2026
+--- kernel cmdline (default, no edits) ---
+BOOT_IMAGE=/arch/boot/x86_64/vmlinuz-linux-mulios archisobasedir=arch archisosearchuuid=2026-12-19-20-26-49-00 cow_spacesize=4G quiet splash loglevel=3 rd.udev.log_level=3 vt.global_cursor_default=0
+--- live session ---
+1 1000 liveuser seat0 847 user    tty1 no -
+2 1000 liveuser -     883 manager -    no -
+--- plymouth ---
+    PID COMMAND         COMMAND
+Id=plymouth-start.service
+ActiveState=active
+SubState=exited
+
+Id=plymouth-quit.service
+ActiveState=active
+SubState=exited
+
+Id=plymouth-quit-wait.service
+ActiveState=active
+SubState=exited
+--- processes ---
+    844 root     greetd          greetd
+    847 root     greetd          /usr/bin/greetd --session-worker 11
+    948 liveuser niri-session    /bin/sh /usr/bin/niri-session -l
+    976 liveuser systemctl       systemctl --user --wait start niri.service
+    981 liveuser niri            niri --session
+   1222 liveuser essential-de    essential-de
+--- resources ---
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       935Mi        13Gi       111Mi       1.9Gi        14Gi
+12
+--- desktop screenshot ---
+-rw-r--r-- 1 liveuser liveuser 44996 Dec 19 20:41 /tmp/final-iso-live-desktop.png
+

@@ -1,0 +1,37 @@
+total installed packages: 638
+desktop dependency closure: 501
+unresolved dependencies: []
+KDE/Plasma matches in closure:
+  NONE
+root essential-de: present
+root aluminium: present
+root niri-mulios: present
+root greetd: present
+root greetd-tuigreet: present
+root thunar: present
+root kitty: present
+root xdg-desktop-portal: present
+root xdg-desktop-portal-gnome: present
+root xdg-desktop-portal-gtk: present
+root networkmanager: present
+root blueman: present
+root pipewire: present
+root wireplumber: present
+root pipewire-pulse: present
+root mako: present
+root swaylock: present
+root swayidle: present
+root polkit-gnome: present
+root xorg-xwayland: present
+root xwayland-satellite: present
+root gvfs: present
+root gnome-keyring: present
+root upower: present
+root power-profiles-daemon: present
+root udisks2: present
+root brightnessctl: present
+root nautilus: present
+root pavucontrol: present
+root xdg-terminal-exec: present
+closure sample: abseil-cpp, acl, adwaita-cursors, adwaita-fonts, adwaita-icon-theme, adwaita-icon-theme-legacy, alsa-card-profiles, alsa-lib, alsa-topology-conf, alsa-ucm-conf, aluminium, aom, at-spi2-core, attr, audit, avahi, bash, blueman, bluez, bluez-libs, brightnessctl, brotli, bubblewrap, bzip2, ca-certificates, ca-certificates-mozilla, ca-certificates-utils, cairo, cairomm-1.16, cjson, coreutils, cryptsetup, curl, dav1d, db5.3, dbus, dbus-broker, dbus-broker-units, dbus-units, dconf
+

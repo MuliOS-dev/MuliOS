@@ -28,7 +28,7 @@ STEPS = [
         "title": "A calmer start-up",
         "description": [
             "A boot splash now covers the wait while the system loads, and the login screen was redone to match.",
-            "KDE System Settings ships as its own package, and the groundwork for theme variants is in place.",
+            "Essential Settings provides appearance, display and desktop controls in one place, with a calmer desktop startup.",
         ],
     },
     {

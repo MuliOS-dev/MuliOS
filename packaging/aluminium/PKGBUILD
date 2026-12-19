@@ -1,0 +1,59 @@
+# Maintainer: MuliOS Project
+# Built from the Aluminium workspace (aluminium @ 4f2ffe6).
+pkgname=aluminium
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Independent native Rust graphics engine with background-aware Liquid Glass'
+arch=('x86_64')
+url='https://github.com/Essential-DE'
+license=('MIT' 'Apache-2.0')
+depends=('glibc' 'gcc-libs')
+makedepends=('cargo' 'rust')
+options=('!debug' '!lto')
+source=()
+sha256sums=()
+
+prepare() {
+    local src="${MULIOS_ALUMINIUM_SRC:-}"
+    if [[ -z "$src" || ! -f "$src/Cargo.toml" ]]; then
+        echo "MULIOS_ALUMINIUM_SRC must point at the Aluminium source checkout" >&2
+        return 1
+    fi
+
+    rm -rf "$srcdir/aluminium"
+    mkdir -p "$srcdir/aluminium"
+    tar -C "$src" \
+        --exclude=./target \
+        --exclude=./.git \
+        --exclude=./.work \
+        --exclude=./docs/evidence \
+        -cf - . | tar -C "$srcdir/aluminium" -xf -
+}
+
+build() {
+    cd "$srcdir/aluminium"
+    export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
+    cargo build --release --locked --example phase6_visual_qa
+}
+
+package() {
+    cd "$srcdir/aluminium"
+
+    install -Dm755 target/release/examples/phase6_visual_qa \
+        "$pkgdir/usr/bin/aluminium-phase6-qa"
+
+    install -d "$pkgdir/usr/share/aluminium/shaders" \
+        "$pkgdir/usr/share/aluminium/protocols" \
+        "$pkgdir/usr/share/aluminium/docs"
+    cp -a shaders/. "$pkgdir/usr/share/aluminium/shaders/"
+    cp -a protocols/. "$pkgdir/usr/share/aluminium/protocols/"
+
+    if [[ -f README.md ]]; then
+        install -Dm644 README.md "$pkgdir/usr/share/aluminium/docs/README.md"
+    fi
+    if [[ -d docs ]]; then
+        while IFS= read -r -d '' doc; do
+            install -Dm644 "$doc" "$pkgdir/usr/share/aluminium/docs/$(basename "$doc")"
+        done < <(find docs -maxdepth 1 -type f -name '*.md' -print0)
+    fi
+}

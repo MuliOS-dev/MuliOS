@@ -1,0 +1,285 @@
+===OS
+NAME="MuliOS"
+PRETTY_NAME="MuliOS Arch 26.12.19-stable"
+ID=mulios
+ID_LIKE=arch
+mulios-vm
+7.2.3-MULIOS
+===SESSIONS
+5 1000 mulios seat0 766 user    tty1 no -
+6 1000 mulios -     800 manager -    no -
+-- 5
+User=1000
+Name=mulios
+TTY=tty1
+Remote=no
+Type=wayland
+Class=user
+Active=yes
+State=active
+LockedHint=no
+-- 6
+User=1000
+Name=mulios
+TTY=
+Remote=no
+Type=unspecified
+Class=manager
+Active=yes
+State=active
+LockedHint=no
+===PROCS
+    406 root     NetworkManager  /usr/bin/NetworkManager --no-daemon
+    431 polkitd  polkitd         /usr/lib/polkit-1/polkitd --no-debug --log-level=notice
+    457 root     greetd          greetd
+    766 root     greetd          /usr/bin/greetd --session-worker 12
+    813 mulios   pipewire        /usr/bin/pipewire
+    815 mulios   wireplumber     /usr/bin/wireplumber
+    816 mulios   pipewire-pulse  /usr/bin/pipewire-pulse
+    852 mulios   niri-session    /bin/sh /usr/bin/niri-session -l
+    879 mulios   systemctl       systemctl --user --wait start niri.service
+    883 mulios   niri            niri --session
+    913 mulios   blueman-applet  /usr/bin/python /usr/bin/blueman-applet
+    916 mulios   mako            mako
+    918 mulios   polkit-gnome-au /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
+    923 mulios   swayidle        swayidle -w timeout 300 swaylock -f before-sleep swaylock -f
+    927 mulios   essential-de    essential-de
+    949 mulios   gvfsd           /usr/lib/gvfsd
+    955 mulios   gvfsd-fuse      /usr/lib/gvfsd-fuse /run/user/1000/gvfs -f
+    974 mulios   xdg-desktop-por /usr/lib/xdg-desktop-portal
+    981 mulios   xwayland-satell xwayland-satellite :0 -listenfd 85 -listenfd 42
+   1011 mulios   xdg-desktop-por /usr/lib/xdg-desktop-portal-gnome
+   1032 mulios   xdg-desktop-por /usr/lib/xdg-desktop-portal-gtk
+   1043 mulios   gnome-keyring-d /usr/bin/gnome-keyring-daemon --start --foreground --components=secrets
+   1044 mulios   gnome-keyring-d /usr/bin/gnome-keyring-daemon --foreground --components=pkcs11,secrets --control-directory=/run/user/1000/keyring
+   1855 mulios   kitty           kitty
+   1862 mulios   kitten          /usr/bin/kitten __watch_conf__ 1855 100 /etc/xdg/kitty/kitty.conf /home/mulios/.config/kitty/kitty.conf
+===NIRI
+Compositor version: 26.04 (unknown commit)
+CLI version:        26.04 (unknown commit)
+Output "Red Hat, Inc. QEMU Monitor Unknown" (Virtual-1)
+  Current mode: 1280x800 @ 74.994 Hz (preferred)
+  Variable refresh rate: not supported
+  Physical size: 320x200 mm
+  Logical position: 0, 0
+  Logical size: 1280x800
+  Scale: 1
+  Transform: normal
+  Available modes:
+    1280x800@74.994 (current, preferred)
+    5120x2160@50.000
+    4096x2160@50.000
+    3840x2160@60.000
+    3840x2160@59.940
+    3840x2160@50.000
+    1920x1440@60.000
+    2560x1080@50.000
+    1856x1392@59.995
+    1792x1344@60.000
+    2048x1152@60.000
+    1920x1200@59.885
+    1920x1080@60.000
+    1920x1080@50.000
+    1600x1200@60.000
+    1680x1050@59.954
+    1400x1050@59.978
+    1280x1024@60.020
+    1440x900@59.887
+    1280x960@60.000
+    1360x768@60.015
+    1280x768@59.870
+    1024x768@60.004
+    800x600@60.317
+    640x480@60.000
+    640x480@59.940
+
+Output "Virtual-1":
+ * 1
+   2
+===LAYERS
+Output "Virtual-1":
+  Background layer:
+    Surface:
+      Namespace: "essential-desktop-icons"
+      Keyboard interactivity: none
+
+  Bottom layer: (empty)
+
+  Top layer:
+    Surface:
+      Namespace: "essential-panel"
+      Keyboard interactivity: none
+
+  Overlay layer: (empty)
+
+===WINDOWS
+Window ID 2:
+  Title: "MuliOS Welcome"
+  App ID: "python3"
+  Is floating: yes
+  PID: 928
+  Workspace ID: 1
+  Layout:
+    Tile size: 1126 x 733
+    Workspace-view position: 77, 34
+    Window size: 1126 x 733
+    Window offset in tile: 0 x 0
+
+Window ID 3: (focused)
+  Title: "zsh"
+  App ID: "kitty"
+  Is floating: yes
+  PID: 1855
+  Workspace ID: 1
+  Layout:
+    Tile size: 640 x 438
+    Workspace-view position: 320, 181
+    Window size: 640 x 438
+    Window offset in tile: 0 x 0
+
+===NETWORK
+enp0s1:ethernet:connected:Wired connection 1
+lo:loopback:connected (externally):lo
+Wired connection 1:802-3-ethernet:enp0s1:activated
+lo:loopback:lo:activated
+2: enp0s1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
+    altname enx525400123456
+    inet 10.0.2.15/24 brd 10.0.2.255 scope global dynamic noprefixroute enp0s1
+       valid_lft 85895sec preferred_lft 85895sec
+===AUDIO
+PipeWire 'pipewire-0' [1.6.12, mulios@mulios-vm, cookie:1285354308]
+ └─ Clients:
+        32. WirePlumber                         [1.6.12, mulios@mulios-vm, pid:815]
+        33. pipewire                            [1.6.12, mulios@mulios-vm, pid:816]
+        47. WirePlumber [client]                [1.6.12, mulios@mulios-vm, pid:815]
+        58. xdg-desktop-portal                  [1.6.12, mulios@mulios-vm, pid:974]
+        59. Blueman                             [1.6.12, mulios@mulios-vm, pid:913]
+        60. wpctl                               [1.6.12, mulios@mulios-vm, pid:1968]
+
+Audio
+ ├─ Devices:
+ │      48. Built-in Audio                      [alsa]
+ │  
+ ├─ Sinks:
+ │  *   52. Built-in Audio Analog Stereo        [vol: 0.40]
+ │  
+ ├─ Sources:
+ │  *   53. Built-in Audio Analog Stereo        [vol: 1.00]
+ │  
+ ├─ Filters:
+ │  
+ └─ Streams:
+
+Video
+ ├─ Devices:
+ │  
+ ├─ Sinks:
+ │  
+ ├─ Sources:
+ │  
+ ├─ Filters:
+ │  
+ └─ Streams:
+
+Settings
+ └─ Default Configured Devices:
+Volume: 0.40
+===PORTAL_UNITS
+  at-spi-dbus-bus.service                      loaded active running Accessibility services bus
+  gnome-keyring-daemon.service                 loaded active running GNOME Keyring daemon
+  pipewire-pulse.service                       loaded active running PipeWire PulseAudio
+  pipewire.service                             loaded active running PipeWire Multimedia Service
+  wireplumber.service                          loaded active running Multimedia Service Session Manager
+  xdg-desktop-portal-gnome.service             loaded active running Portal service (GNOME implementation)
+  xdg-desktop-portal-gtk.service               loaded active running Portal service (GTK/GNOME implementation)
+  xdg-desktop-portal.service                   loaded active running Portal service
+  xdg-document-portal.service                  loaded active running flatpak document portal service
+===PORTAL_BUS
+org.freedesktop.impl.portal.PermissionStore   991 xdg-permission- mulios :1.34         user@1000.service -       -
+org.freedesktop.impl.portal.Secret              - -               -      (activatable) -                 -       -
+org.freedesktop.impl.portal.desktop.gnome    1011 xdg-desktop-por mulios :1.36         user@1000.service -       -
+org.freedesktop.impl.portal.desktop.gtk      1032 xdg-desktop-por mulios :1.37         user@1000.service -       -
+org.freedesktop.portal.Desktop                974 xdg-desktop-por mulios :1.32         user@1000.service -       -
+org.freedesktop.portal.Documents             1002 xdg-document-po mulios :1.35         user@1000.service -       -
+org.freedesktop.portal.Tracker                  - -               -      (activatable) -                 -       -
+org.freedesktop.secrets                      1044 gnome-keyring-d mulios :1.40         user@1000.service -       -
+===PORTAL_CONF
+[preferred]
+default=gnome;gtk;
+org.freedesktop.impl.portal.Access=gtk;
+org.freedesktop.impl.portal.AppChooser=gtk;
+org.freedesktop.impl.portal.FileChooser=gtk;
+org.freedesktop.impl.portal.Notification=gtk;
+org.freedesktop.impl.portal.Secret=gnome-keyring;
+org.freedesktop.impl.portal.ScreenCast=gnome;
+org.freedesktop.impl.portal.Settings=gtk;
+===SERVICES_ENABLED
+enabled
+enabled
+enabled
+enabled
+enabled
+enabled
+===SERVICES_ACTIVE
+active
+inactive
+active
+active
+active
+active
+===FAILED
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+===POWER
+balanced
+/org/freedesktop/UPower/devices/DisplayDevice
+===BLUETOOTH
+===FILES
+/usr/bin/essential-de:         ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 4.4.0, BuildID[sha1]=24960a23cbd9e387606d45cc47fe9bd7c887ba38, stripped
+/usr/bin/aluminium-phase6-qa:  ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 4.4.0, BuildID[sha1]=2b19b27c1c3b97222d2ddb28ae3a9d689b111d71, stripped
+/usr/bin/niri:                 ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 4.4.0, BuildID[sha1]=350b7f7291be4e0a13bd9464c1bf0d9f12df98fe, stripped
+/usr/local/bin/mulios-session: Bourne-Again shell script, ASCII text executable
+/usr/bin/thunar:               ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=aac24e2ae3fdecfb911d368da91a0252e550220f, for GNU/Linux 4.4.0, stripped
+/usr/bin/kitty:                ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=a53ff5108cbf18d74fc3fc0e03522abbf15a1640, for GNU/Linux 4.4.0, stripped
+===JOURNAL_ESSENTIAL
+-- No entries --
+===JOURNAL_NIRI_TAIL
+Dec 19 19:44:57 mulios-vm niri[883]: 2026-12-19T19:44:57.856358Z  INFO niri: starting version 26.04 (unknown commit)
+Dec 19 19:44:57 mulios-vm niri[883]: 2026-12-19T19:44:57.858069Z DEBUG niri_config: loaded config from "/home/mulios/.config/niri/config.kdl"
+Dec 19 19:44:57 mulios-vm niri[883]: 2026-12-19T19:44:57.883936Z  INFO niri::backend::tty: using as the render node: "/dev/dri/renderD128"
+Dec 19 19:44:58 mulios-vm niri[883]: 2026-12-19T19:44:58.511429Z DEBUG niri::backend::tty: adding device: 57857 "/dev/dri/card1"
+Dec 19 19:44:58 mulios-vm niri[883]: 2026-12-19T19:44:58.511488Z DEBUG niri::backend::tty: this is the primary node
+Dec 19 19:44:58 mulios-vm niri[883]: 2026-12-19T19:44:58.994934Z DEBUG niri::backend::tty: got render node: renderD128
+Dec 19 19:44:58 mulios-vm niri[883]: 2026-12-19T19:44:58.994975Z DEBUG niri::backend::tty: initializing the primary renderer
+Dec 19 19:44:59 mulios-vm niri[883]: 2026-12-19T19:44:59.094813Z DEBUG niri::backend::tty: device changed: 57857
+Dec 19 19:44:59 mulios-vm niri[883]: 2026-12-19T19:44:59.095126Z DEBUG niri::backend::tty: new connector: Virtual-1 "Red Hat, Inc. QEMU Monitor Unknown"
+Dec 19 19:44:59 mulios-vm niri[883]: 2026-12-19T19:44:59.095160Z DEBUG niri::backend::tty: connecting connector: Virtual-1
+Dec 19 19:44:59 mulios-vm niri[883]: 2026-12-19T19:44:59.095171Z DEBUG niri::backend::tty: picking mode: Mode { name: "1280x800", clock: 107300, size: (1280, 800), hsync: (1600, 1638, 1728), vsync: (804, 808, 828), hskew: 0, vscan: 0, vrefresh: 75, mode_type: ModeTypeFlags(PREFERRED | DRIVER) }
+Dec 19 19:44:59 mulios-vm niri[883]: 2026-12-19T19:44:59.095202Z DEBUG niri::backend::tty: couldn't reset HDR properties: couldn't find property: "HDR_OUTPUT_METADATA"
+Dec 19 19:44:59 mulios-vm niri[883]: 2026-12-19T19:44:59.095221Z DEBUG niri::backend::tty: couldn't get gamma properties: missing GAMMA_LUT property
+Dec 19 19:44:59 mulios-vm niri[883]: 2026-12-19T19:44:59.095225Z DEBUG niri::backend::tty: couldn't reset gamma: setting gamma is not supported
+Dec 19 19:44:59 mulios-vm niri[883]: 2026-12-19T19:44:59.097465Z DEBUG niri::niri: putting output Virtual-1 at x=0 y=0
+Dec 19 19:44:59 mulios-vm niri[883]: 2026-12-19T19:44:59.097548Z  INFO niri: listening on Wayland socket: wayland-1
+Dec 19 19:44:59 mulios-vm niri[883]: 2026-12-19T19:44:59.097554Z  INFO niri: IPC listening on: /run/user/1000/niri.wayland-1.883.sock
+Dec 19 19:44:59 mulios-vm niri[883]: 2026-12-19T19:44:59.121873Z  INFO niri: listening on X11 socket: :0
+Dec 19 19:44:59 mulios-vm niri[883]: 2026-12-19T19:44:59.841288Z DEBUG niri::utils::xwayland::satellite: connection to X11 abstract socket; spawning xwayland-satellite
+Dec 19 19:49:42 mulios-vm niri[883]: 2026-12-19T19:49:42.854716Z DEBUG niri::backend::tty: device changed: 57857
+Dec 19 19:49:42 mulios-vm niri[883]: 2026-12-19T19:49:42.854830Z DEBUG niri::backend::tty: pausing session
+Dec 19 19:50:00 mulios-vm niri[883]: 2026-12-19T19:50:00.229015Z DEBUG niri::backend::tty: skipping UdevEvent::Changed as session is inactive
+Dec 19 19:50:00 mulios-vm niri[883]: 2026-12-19T19:50:00.415108Z DEBUG niri::backend::tty: resuming session
+Dec 19 19:50:00 mulios-vm niri[883]: 2026-12-19T19:50:00.425240Z DEBUG niri::backend::tty: device changed: 57857
+Dec 19 19:50:00 mulios-vm niri[883]: 2026-12-19T19:50:00.425522Z DEBUG niri::backend::tty: couldn't reset HDR properties: couldn't find property: "HDR_OUTPUT_METADATA"
+===JOURNAL_ERRORS
+Dec 19 19:43:48 mulios-vm kernel: virt/tdx: TDX not supported by the host platform
+Dec 19 19:43:48 mulios-vm systemd[1]: bpf-restrict-fs: Failed to load BPF object: No such process
+Dec 19 19:43:50 mulios-vm dbus-broker-launch[481]: Ignoring duplicate name 'org.freedesktop.FileManager1' in service file '/usr/share/dbus-1/services/org.xfce.Thunar.FileManager1.service'
+Dec 19 19:44:36 mulios-vm dbus-broker-launch[680]: Ignoring duplicate name 'org.freedesktop.FileManager1' in service file '/usr/share/dbus-1/services/org.xfce.Thunar.FileManager1.service'
+Dec 19 19:44:57 mulios-vm dbus-broker-launch[811]: Ignoring duplicate name 'org.freedesktop.FileManager1' in service file '/usr/share/dbus-1/services/org.xfce.Thunar.FileManager1.service'
+===SESSION_LOG
+2026-12-19T19:44:57Z [mulios-session] Starting MuliOS Essential session for mulios (uid 1000)
+[2m2026-12-19T19:44:57.770592Z[0m [34mDEBUG[0m [2mniri_config[0m[2m:[0m loaded config from "/home/mulios/.config/niri/config.kdl"
+[2m2026-12-19T19:44:57.770619Z[0m [32m INFO[0m [2mniri[0m[2m:[0m config is valid
+2026-12-19T19:44:57Z [mulios-session] Starting niri-session (config /home/mulios/.config/niri/config.kdl, runtime /run/user/1000, log /home/mulios/.local/state/mulios/session.log)
+===END_CORE
+

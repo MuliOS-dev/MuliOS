@@ -7,6 +7,7 @@ if [[ -z "$ROOT" ]]; then
     ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
 fi
 PROFILE="$ROOT/profile"
+AIROOTFS="$PROFILE/airootfs"
 
 usage() {
     cat <<'EOF'
@@ -16,6 +17,10 @@ Usage:
 
 Runs static MuliOS profile checks without building the ISO.
 --clean removes generated build output and temporary directories.
+
+The checks cover the KDE-free Essential-DE + niri + Aluminium stack, greetd
+boot/login configuration, the MuliOS installer/MUpdate integration and the
+installed desktop service contract.
 EOF
 }
 
@@ -32,139 +37,41 @@ fi
 
 fail=0
 
+ok() {
+    echo "[OK] $*"
+}
+
+bad() {
+    echo "[FAIL] $*"
+    fail=1
+}
+
 check_file() {
     local path="$1"
-    if [[ ! -e "$path" ]]; then
-        echo "[FAIL] Missing: $path"
-        fail=1
+    if [[ ! -e "$path" && ! -L "$path" ]]; then
+        bad "Missing: $path"
     else
-        echo "[OK] $path"
+        ok "$path"
+    fi
+}
+
+check_absent() {
+    local path="$1"
+    if [[ -e "$path" || -L "$path" ]]; then
+        bad "KDE artifact still present: $path"
+    else
+        ok "absent: $path"
     fi
 }
 
 check_executable() {
     local path="$1"
     if [[ ! -x "$path" ]]; then
-        echo "[FAIL] Not executable: $path"
-        fail=1
+        bad "Not executable: $path"
     else
-        echo "[OK] executable: $path"
+        ok "executable: $path"
     fi
 }
-
-echo "== MuliOS static profile checks =="
-
-for mupdate in \
-    "$PROFILE/airootfs/usr/local/bin/mupdate" \
-    "$PROFILE/airootfs/opt/mulios-installer/mupdate"
-do
-    if bash -n "$mupdate"; then
-        echo "[OK] shell syntax: $mupdate"
-    else
-        echo "[FAIL] shell syntax: $mupdate"
-        fail=1
-    fi
-done
-
-if cmp -s "$PROFILE/airootfs/usr/local/bin/mupdate" "$PROFILE/airootfs/opt/mulios-installer/mupdate"; then
-    echo "[OK] bundled and installed MUpdate copies are identical"
-else
-    echo "[FAIL] bundled and installed MUpdate copies differ"
-    fail=1
-fi
-
-for path in \
-    "$PROFILE/profiledef.sh" \
-    "$PROFILE/packages.x86_64" \
-    "$PROFILE/grub/grub.cfg" \
-    "$PROFILE/efiboot/loader" \
-    "$PROFILE/syslinux/syslinux.cfg" \
-    "$PROFILE/airootfs/usr/share/backgrounds/mulios/wallpaper.png" \
-    "$PROFILE/airootfs/usr/share/wallpapers/MuliOS/wallpaper.png" \
-    "$PROFILE/airootfs/etc/xdg/autostart/mulios-wallpaper.desktop" \
-    "$PROFILE/airootfs/usr/share/applications/taskmanager.desktop" \
-    "$PROFILE/airootfs/usr/share/applications/mulios-credits.desktop"
-do
-    check_file "$path"
-done
-
-for path in \
-    "$PROFILE/airootfs/usr/local/bin/mulios-installer" \
-    "$PROFILE/airootfs/usr/local/bin/mulios-taskmanager" \
-    "$PROFILE/airootfs/usr/local/bin/mulios-credits" \
-    "$PROFILE/airootfs/usr/local/bin/mulios-apply-wallpaper" \
-    "$PROFILE/airootfs/usr/local/bin/mulios-wallpaper-autostart"
-do
-    check_executable "$path"
-done
-
-if command -v bash >/dev/null 2>&1; then
-    while IFS= read -r -d '' file; do
-        if bash -n "$file"; then
-            echo "[OK] shell syntax: $file"
-        else
-            echo "[FAIL] shell syntax: $file"
-            fail=1
-        fi
-    done < <(find "$ROOT/scripts" "$PROFILE/airootfs/usr/local/bin" "$PROFILE/airootfs/root" -type f -name '*.sh' ! -path "$SCRIPT_DIR/test.sh" -print0)
-fi
-
-if command -v python3 >/dev/null 2>&1; then
-    while IFS= read -r -d '' file; do
-        if python3 -m py_compile "$file"; then
-            echo "[OK] python syntax: $file"
-        else
-            echo "[FAIL] python syntax: $file"
-            fail=1
-        fi
-    done < <(find "$PROFILE/airootfs/opt" -type f -name '*.py' -print0)
-fi
-
-if [[ -s "$PROFILE/airootfs/usr/bin/mulios-taskmanager" && -x "$PROFILE/airootfs/usr/bin/mulios-taskmanager" ]]; then
-    echo "[OK] compiled Rust task manager binary is installed"
-else
-    echo "[FAIL] compiled Rust task manager binary is missing or not executable"
-    fail=1
-fi
-
-if command -v desktop-file-validate >/dev/null 2>&1; then
-    while IFS= read -r -d '' file; do
-        if desktop-file-validate "$file"; then
-            echo "[OK] desktop entry: $file"
-        else
-            echo "[FAIL] desktop entry: $file"
-            fail=1
-        fi
-    done < <(find "$PROFILE/airootfs/usr/share/applications" "$PROFILE/airootfs/etc/xdg/autostart" "$PROFILE/airootfs/etc/skel/Desktop" -type f -name '*.desktop' -print0)
-fi
-
-if grep -RInE 'wallpaper\.(jpg|jpeg)' "$PROFILE/airootfs" "$ROOT/docs" >/dev/null 2>&1; then
-    echo "[FAIL] stale wallpaper.jpg reference found"
-    fail=1
-else
-    echo "[OK] no stale wallpaper.jpg references"
-fi
-
-if grep -RInE 'Exec=/usr/bin/python3 /opt/(taskmanager|credits)' "$PROFILE/airootfs/usr/share/applications" >/dev/null 2>&1; then
-    echo "[FAIL] application desktop entries bypass the MuliOS launch wrappers"
-    fail=1
-else
-    echo "[OK] application desktop entries use MuliOS launch wrappers"
-fi
-
-if ! grep -q '^webkit2gtk-4.1$' "$PROFILE/packages.x86_64"; then
-    echo "[FAIL] WebKitGTK runtime for the Rust task manager is missing from the live package set"
-    fail=1
-else
-    echo "[OK] WebKitGTK runtime is included"
-fi
-
-if ! grep -q '^kdialog$' "$PROFILE/packages.x86_64"; then
-    echo "[FAIL] kdialog is missing; application startup failures would be silent"
-    fail=1
-else
-    echo "[OK] kdialog is included for application startup diagnostics"
-fi
 
 check_desktop_launcher() {
     local desktop_file="$1"
@@ -172,182 +79,325 @@ check_desktop_launcher() {
     local exec_value tryexec_value
     exec_value="$(sed -n 's/^Exec=//p' "$desktop_file" | head -n 1)"
     tryexec_value="$(sed -n 's/^TryExec=//p' "$desktop_file" | head -n 1)"
-    if [[ "$exec_value" == "$expected" && "$tryexec_value" == "$expected" && -x "$PROFILE/airootfs$expected" ]]; then
-        echo "[OK] desktop entry launches its executable: $desktop_file"
+    if [[ "$exec_value" == "$expected" && "$tryexec_value" == "$expected" && -x "$AIROOTFS$expected" ]]; then
+        ok "desktop entry launches its executable: $desktop_file"
     else
-        echo "[FAIL] desktop entry does not point to its executable: $desktop_file"
-        fail=1
+        bad "desktop entry does not point to its executable: $desktop_file"
     fi
 }
 
-check_desktop_launcher "$PROFILE/airootfs/usr/share/applications/taskmanager.desktop" "/usr/bin/mulios-taskmanager"
-check_desktop_launcher "$PROFILE/airootfs/usr/share/applications/mulios-credits.desktop" "/usr/local/bin/mulios-credits"
+echo "== MuliOS static profile checks =="
 
+if ! command -v python3 >/dev/null 2>&1; then
+    bad "python3 is required for the static validation script"
+fi
+
+# ---------------------------------------------------------------------------
+# MUpdate syntax and bundled/installed copy parity
+# ---------------------------------------------------------------------------
+for mupdate in \
+    "$AIROOTFS/usr/local/bin/mupdate" \
+    "$AIROOTFS/opt/mulios-installer/mupdate"
+do
+    if bash -n "$mupdate"; then
+        ok "shell syntax: $mupdate"
+    else
+        bad "shell syntax: $mupdate"
+    fi
+done
+
+if cmp -s "$AIROOTFS/usr/local/bin/mupdate" "$AIROOTFS/opt/mulios-installer/mupdate"; then
+    ok "bundled and installed MUpdate copies are identical"
+else
+    bad "bundled and installed MUpdate copies differ"
+fi
+
+# ---------------------------------------------------------------------------
+# Required files (KDE-free Essential-DE stack)
+# ---------------------------------------------------------------------------
+for path in \
+    "$PROFILE/profiledef.sh" \
+    "$PROFILE/packages.x86_64" \
+    "$PROFILE/version" \
+    "$PROFILE/grub/grub.cfg" \
+    "$PROFILE/efiboot/loader" \
+    "$PROFILE/syslinux/syslinux.cfg" \
+    "$AIROOTFS/usr/share/backgrounds/mulios/wallpaper.png" \
+    "$AIROOTFS/usr/share/applications/taskmanager.desktop" \
+    "$AIROOTFS/usr/share/applications/mulios-credits.desktop" \
+    "$AIROOTFS/usr/share/applications/mulios-installer.desktop" \
+    "$AIROOTFS/etc/greetd/config.toml" \
+    "$AIROOTFS/etc/systemd/system/display-manager.service" \
+    "$AIROOTFS/usr/local/bin/mulios-session" \
+    "$AIROOTFS/usr/local/bin/mulios-polkit-agent" \
+    "$AIROOTFS/usr/local/bin/mulios-logout" \
+    "$AIROOTFS/usr/share/wayland-sessions/mulios-essential.desktop" \
+    "$AIROOTFS/etc/skel/.config/niri/config.kdl" \
+    "$AIROOTFS/etc/skel/.config/niri/essential-glass.kdl" \
+    "$AIROOTFS/usr/share/mulios/niri/config.kdl" \
+    "$AIROOTFS/etc/skel/.config/essential-de/layout.toml" \
+    "$AIROOTFS/etc/skel/.config/essential-de/appearance.toml" \
+    "$AIROOTFS/usr/share/essential-de/distros/mulios.png" \
+    "$AIROOTFS/etc/xdg/xdg-desktop-portal/portals.conf" \
+    "$AIROOTFS/usr/share/applications/essential-lock.desktop" \
+    "$AIROOTFS/usr/share/applications/essential-logout.desktop"
+do
+    check_file "$path"
+done
+
+for path in \
+    "$AIROOTFS/usr/local/bin/mulios-installer" \
+    "$AIROOTFS/usr/local/bin/mulios-taskmanager" \
+    "$AIROOTFS/usr/local/bin/mulios-credits" \
+    "$AIROOTFS/usr/local/bin/mulios-session" \
+    "$AIROOTFS/usr/local/bin/mulios-polkit-agent" \
+    "$AIROOTFS/usr/local/bin/mulios-logout"
+do
+    check_executable "$path"
+done
+
+# ---------------------------------------------------------------------------
+# KDE artifacts that must not remain in the overlay
+# ---------------------------------------------------------------------------
+for path in \
+    "$AIROOTFS/etc/sddm.conf" \
+    "$AIROOTFS/etc/sddm.conf.d" \
+    "$AIROOTFS/usr/share/sddm" \
+    "$AIROOTFS/usr/share/plasma" \
+    "$AIROOTFS/usr/share/kwin" \
+    "$AIROOTFS/usr/share/aurorae" \
+    "$AIROOTFS/usr/share/kstyle" \
+    "$AIROOTFS/usr/share/kservices6" \
+    "$AIROOTFS/usr/share/color-schemes" \
+    "$AIROOTFS/usr/share/wallpapers/MuliOS/metadata.json" \
+    "$AIROOTFS/usr/share/icons/WhiteSur" \
+    "$AIROOTFS/usr/share/icons/WhiteSur-dark" \
+    "$AIROOTFS/usr/share/icons/WhiteSur-light" \
+    "$AIROOTFS/usr/lib/qt6/plugins/kwin" \
+    "$AIROOTFS/usr/lib/qt6/plugins/kstyle_config" \
+    "$AIROOTFS/usr/lib/qt6/plugins/styles/darkly6.so" \
+    "$AIROOTFS/usr/lib/qt6/plugins/org.kde.kdecoration3" \
+    "$AIROOTFS/usr/lib/qt6/plugins/org.kde.kdecoration3.kcm" \
+    "$AIROOTFS/usr/lib/libbreezeenhancedcommon6.so.6" \
+    "$AIROOTFS/usr/lib/libbreezeenhancedcommon6.so.6.5.0" \
+    "$AIROOTFS/usr/lib/cmake/Darkly" \
+    "$AIROOTFS/usr/bin/darkly-settings6" \
+    "$AIROOTFS/usr/share/applications/darklystyleconfig.desktop" \
+    "$AIROOTFS/usr/share/applications/kcm_darklydecoration.desktop" \
+    "$AIROOTFS/usr/share/applications/kcm_breezeenhanced.desktop" \
+    "$AIROOTFS/etc/mulios/theme-variant" \
+    "$AIROOTFS/usr/local/bin/mulios-apply-wallpaper" \
+    "$AIROOTFS/usr/local/bin/mulios-wallpaper-autostart" \
+    "$AIROOTFS/etc/xdg/autostart/mulios-wallpaper.desktop" \
+    "$AIROOTFS/etc/xdg/kdeglobals" \
+    "$AIROOTFS/etc/xdg/kwinrc" \
+    "$AIROOTFS/etc/xdg/plasmarc" \
+    "$AIROOTFS/etc/xdg/ksplashrc" \
+    "$AIROOTFS/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc" \
+    "$AIROOTFS/etc/skel/.config/kdeglobals" \
+    "$AIROOTFS/etc/skel/.config/kwinrc" \
+    "$AIROOTFS/etc/skel/.config/plasmarc" \
+    "$AIROOTFS/etc/skel/.config/ksplashrc" \
+    "$AIROOTFS/etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc" \
+    "$AIROOTFS/etc/skel/.config/baloofilerc"
+do
+    check_absent "$path"
+done
+
+for legacy_script in \
+    "$ROOT/scripts/build-kwin-effects.sh" \
+    "$ROOT/scripts/glowbuild.sh" \
+    "$ROOT/scripts/liquidbuild.sh" \
+    "$ROOT/scripts/install-glow-material.sh" \
+    "$ROOT/scripts/install-liquid-glass-theme.sh" \
+    "$ROOT/scripts/install-rounded-theme.sh"
+do
+    check_absent "$legacy_script"
+done
+
+# ---------------------------------------------------------------------------
+# Shell syntax: every shell helper in scripts/ and the airootfs launchers
+# ---------------------------------------------------------------------------
+if command -v bash >/dev/null 2>&1; then
+    while IFS= read -r -d '' file; do
+        [[ "$file" == "$SCRIPT_DIR/test.sh" ]] && continue
+        first_line="$(head -n 1 "$file" 2>/dev/null || true)"
+        case "$first_line" in
+            '#!/usr/bin/env bash'*|'#!/bin/bash'*|'#!/bin/sh'*|'#!/usr/bin/env sh'*)
+                if bash -n "$file"; then
+                    ok "shell syntax: $file"
+                else
+                    bad "shell syntax: $file"
+                fi
+                ;;
+        esac
+    done < <(find "$ROOT/scripts" "$AIROOTFS/usr/local/bin" "$AIROOTFS/root" -type f -print0)
+fi
+
+# ---------------------------------------------------------------------------
+# Python syntax without writing __pycache__ into the profile
+# ---------------------------------------------------------------------------
+if command -v python3 >/dev/null 2>&1; then
+    while IFS= read -r -d '' file; do
+        if python3 -c 'import ast, sys; ast.parse(open(sys.argv[1], encoding="utf-8-sig").read(), filename=sys.argv[1])' "$file"; then
+            ok "python syntax: $file"
+        else
+            bad "python syntax: $file"
+        fi
+    done < <(find "$AIROOTFS/opt" -type f -name '*.py' -not -path '*/__pycache__/*' -print0)
+fi
+
+if [[ -s "$AIROOTFS/usr/bin/mulios-taskmanager" && -x "$AIROOTFS/usr/bin/mulios-taskmanager" ]]; then
+    ok "compiled Rust task manager binary is installed"
+else
+    bad "compiled Rust task manager binary is missing or not executable"
+fi
+
+# ---------------------------------------------------------------------------
+# Desktop entry validation
+# ---------------------------------------------------------------------------
+if command -v desktop-file-validate >/dev/null 2>&1; then
+    while IFS= read -r -d '' file; do
+        if desktop-file-validate "$file"; then
+            ok "desktop entry: $file"
+        else
+            bad "desktop entry: $file"
+        fi
+    done < <(find \
+        "$AIROOTFS/usr/share/applications" \
+        "$AIROOTFS/etc/xdg/autostart" \
+        "$AIROOTFS/etc/skel/Desktop" \
+        "$AIROOTFS/usr/share/wayland-sessions" \
+        -type f -name '*.desktop' -print0 2>/dev/null)
+fi
+
+# ---------------------------------------------------------------------------
+# Wallpaper and launcher invariants carried over from previous phases
+# ---------------------------------------------------------------------------
+if grep -RInE 'wallpaper\.(jpg|jpeg)' "$AIROOTFS" "$ROOT/docs" >/dev/null 2>&1; then
+    bad "stale wallpaper.jpg reference found"
+else
+    ok "no stale wallpaper.jpg references"
+fi
+
+if grep -RInE 'Exec=/usr/bin/python3 /opt/(taskmanager|credits)' "$AIROOTFS/usr/share/applications" >/dev/null 2>&1; then
+    bad "application desktop entries bypass the MuliOS launch wrappers"
+else
+    ok "application desktop entries use MuliOS launch wrappers"
+fi
+
+if grep -q '^webkit2gtk-4\.1$' "$PROFILE/packages.x86_64"; then
+    ok "WebKitGTK runtime for the Rust task manager is included"
+else
+    bad "WebKitGTK runtime for the Rust task manager is missing from the live package set"
+fi
+
+check_desktop_launcher "$AIROOTFS/usr/share/applications/taskmanager.desktop" "/usr/bin/mulios-taskmanager"
+check_desktop_launcher "$AIROOTFS/usr/share/applications/mulios-credits.desktop" "/usr/local/bin/mulios-credits"
+
+# ---------------------------------------------------------------------------
+# MUpdate invariants
+# ---------------------------------------------------------------------------
 capacity_fail=0
 for mupdate in \
-    "$PROFILE/airootfs/usr/local/bin/mupdate" \
-    "$PROFILE/airootfs/opt/mulios-installer/mupdate"
+    "$AIROOTFS/usr/local/bin/mupdate" \
+    "$AIROOTFS/opt/mulios-installer/mupdate"
 do
     if ! grep -q 'check_writable_capacity' "$mupdate" ||
        ! grep -q 'Failure writing output to destination' "$mupdate"; then
-        echo "[FAIL] MUpdate does not diagnose local storage write failures"
-        fail=1
+        bad "MUpdate does not diagnose local storage write failures"
         capacity_fail=1
         break
     fi
 done
 if [[ "$capacity_fail" -eq 0 ]]; then
-    echo "[OK] MUpdate checks storage capacity before profile installation"
+    ok "MUpdate checks storage capacity before profile installation"
 fi
 
-if ! grep -q 'local_storage_failure' "$PROFILE/airootfs/opt/mulios-installer/backend/native_installer_worker.py" ||
-   ! grep -q 'INSUFFICIENT SPACE' "$PROFILE/airootfs/opt/mulios-installer/backend/native_installer_worker.py"; then
-    echo "[FAIL] Installer does not distinguish local storage failures from mirror outages"
-    fail=1
+if ! grep -q 'geo.mirror.pkgbuild.com/\$repo/os/\$arch' "$AIROOTFS/etc/pacman.d/mirrorlist" ||
+   ! grep -q 'geo.mirror.pkgbuild.com/\$repo/os/\$arch' "$AIROOTFS/opt/mulios-installer/backend/native_installer_worker.py" ||
+   ! grep -q 'configure_arch_mirrors' "$AIROOTFS/usr/local/bin/mupdate" ||
+   ! grep -q 'configure_arch_mirrors' "$AIROOTFS/opt/mulios-installer/mupdate"; then
+    bad "Installer and MUpdate do not prefer official Arch mirrors"
 else
-    echo "[OK] Installer diagnoses local storage failures before pacman refresh"
+    ok "Installer and MUpdate configure official Arch mirrors with fallbacks"
 fi
 
-if ! grep -q 'geo.mirror.pkgbuild.com/\$repo/os/\$arch' "$PROFILE/airootfs/etc/pacman.d/mirrorlist" ||
-   ! grep -q 'geo.mirror.pkgbuild.com/\$repo/os/\$arch' "$PROFILE/airootfs/opt/mulios-installer/backend/native_installer_worker.py" ||
-   ! grep -q 'configure_arch_mirrors' "$PROFILE/airootfs/usr/local/bin/mupdate" ||
-   ! grep -q 'configure_arch_mirrors' "$PROFILE/airootfs/opt/mulios-installer/mupdate"; then
-    echo "[FAIL] Installer and MUpdate do not prefer official Arch mirrors"
-    fail=1
+if ! grep -q 'prepare_profile_kernel_conflicts' "$AIROOTFS/usr/local/bin/mupdate" ||
+   ! grep -q 'Refusing to move game-kernel header files' "$AIROOTFS/usr/local/bin/mupdate" ||
+   ! grep -q 'prepare_profile_kernel_conflicts' "$AIROOTFS/opt/mulios-installer/mupdate"; then
+    bad "MUpdate does not safely quarantine unowned game-kernel header conflicts"
 else
-    echo "[OK] Installer and MUpdate configure official Arch mirrors with fallbacks"
+    ok "MUpdate guards and quarantines stale unowned game-kernel header conflicts"
 fi
 
-# Pacman parallel-download setting is checked in the consolidated checks below.
-
-if ! grep -q 'prepare_profile_kernel_conflicts' "$PROFILE/airootfs/usr/local/bin/mupdate" ||
-   ! grep -q 'Refusing to move game-kernel header files' "$PROFILE/airootfs/usr/local/bin/mupdate" ||
-   ! grep -q 'prepare_profile_kernel_conflicts' "$PROFILE/airootfs/opt/mulios-installer/mupdate"; then
-    echo "[FAIL] MUpdate does not safely quarantine unowned game-kernel header conflicts"
-    fail=1
+if ! grep -q 'media.githubusercontent.com/media' "$AIROOTFS/usr/local/bin/mupdate" ||
+   ! grep -q 'Git LFS profile package integrity check failed' "$AIROOTFS/usr/local/bin/mupdate"; then
+    bad "MUpdate does not verify and retrieve Git LFS profile archives"
 else
-    echo "[OK] MUpdate guards and quarantines stale unowned game-kernel header conflicts"
+    ok "MUpdate verifies and retrieves Git LFS profile archive payloads"
 fi
 
-if ! grep -q 'See /var/log/mulios/install.log' "$PROFILE/airootfs/opt/mulios-installer/backend/native_installer_worker.py"; then
-    echo "[FAIL] Installer does not expose the underlying profile failure details"
-    fail=1
+if ! grep -Fq 'optional sh/packages.sh' "$AIROOTFS/usr/local/bin/mupdate" ||
+   ! grep -Fq 'No bundled Arch package files were found' "$AIROOTFS/usr/local/bin/mupdate" ||
+   ! grep -Fq 'continuing profile installation' "$AIROOTFS/usr/local/bin/mupdate"; then
+    bad "MUpdate must treat profile package archives and package-script failures as optional"
 else
-    echo "[OK] Installer profile errors include the underlying failure details"
+    ok "MUpdate continues when optional profile packages are missing or fail"
 fi
 
-if ! grep -q 'media.githubusercontent.com/media' "$PROFILE/airootfs/usr/local/bin/mupdate" ||
-   ! grep -q 'Git LFS profile package integrity check failed' "$PROFILE/airootfs/usr/local/bin/mupdate"; then
-    echo "[FAIL] MUpdate does not verify and retrieve Git LFS profile archives"
-    fail=1
+if ! grep -Fq 'cmd_profile' "$AIROOTFS/usr/local/bin/mupdate"; then
+    bad "MUpdate profile subcommand is missing"
 else
-    echo "[OK] MUpdate verifies Git LFS profile archive payloads"
+    ok "MUpdate keeps its profile subcommand"
 fi
 
-if ! grep -q 'BreezeDark' "$PROFILE/airootfs/opt/mulios-installer/backend/native_installer_worker.py" ||
-   ! grep -q 'org.kde.breeze' "$PROFILE/airootfs/opt/mulios-installer/backend/native_installer_worker.py"; then
-    echo "[FAIL] Custom blur effects do not select the Breeze appearance preset"
-    fail=1
+# ---------------------------------------------------------------------------
+# Installer invariants carried over from previous phases
+# ---------------------------------------------------------------------------
+WORKER="$AIROOTFS/opt/mulios-installer/backend/native_installer_worker.py"
+
+if ! grep -q 'local_storage_failure' "$WORKER" ||
+   ! grep -q 'INSUFFICIENT SPACE' "$WORKER"; then
+    bad "Installer does not distinguish local storage failures from mirror outages"
 else
-    echo "[OK] Custom blur effects select a Breeze appearance preset"
+    ok "Installer diagnoses local storage failures before pacman refresh"
 fi
 
-if ! grep -q 'mulios-state-' "$PROFILE/airootfs/usr/local/bin/mulios-credits"; then
-    echo "[FAIL] Credits launcher has no writable fallback for its log directory"
-    fail=1
+if ! grep -q 'See /var/log/mulios/install.log' "$WORKER"; then
+    bad "Installer does not expose the underlying profile failure details"
 else
-    echo "[OK] Credits launcher falls back when the user's state directory is not writable"
+    ok "Installer profile errors include the underlying failure details"
+fi
+
+if ! grep -q 'mulios-state-' "$AIROOTFS/usr/local/bin/mulios-credits"; then
+    bad "Credits launcher has no writable fallback for its log directory"
+else
+    ok "Credits launcher falls back when the user's state directory is not writable"
 fi
 
 if [[ -f "$ROOT/taskmanager/src-tauri/tauri.conf.json" &&
       -f "$ROOT/taskmanager/Cargo.lock" &&
-      ! -e "$PROFILE/airootfs/opt/taskmanager" ]]; then
-    echo "[OK] Rust task manager source is retained outside the ISO filesystem"
+      ! -e "$AIROOTFS/opt/taskmanager" ]]; then
+    ok "Rust task manager source is retained outside the ISO filesystem"
 else
-    echo "[FAIL] Rust task manager source is missing or is still included in the ISO filesystem"
-    fail=1
+    bad "Rust task manager source is missing or is still included in the ISO filesystem"
 fi
 
-if ! grep -Fq 'shutil.which("qdbus6") or shutil.which("qdbus")' "$PROFILE/airootfs/opt/mulios-installer/main.py"; then
-    echo "[FAIL] Desktop effect preview does not support qdbus6"
-    fail=1
+if grep -Fq '/usr/bin/python3' "$AIROOTFS/usr/local/bin/mulios-credits" &&
+   [[ -f "$AIROOTFS/opt/credits/main.py" ]]; then
+    ok "Credits launcher invokes its Python 3 interpreter explicitly"
 else
-    echo "[OK] Desktop effect preview supports qdbus6 and qdbus"
+    bad "Credits launcher does not invoke /usr/bin/python3 explicitly"
 fi
 
-PROFILE_PAGE="$PROFILE/airootfs/opt/mulios-installer/pages/profile_page.py"
-if ! grep -q 'https://api.github.com/repos/MuliOS-dev/update/git/trees/main?recursive=1' "$PROFILE_PAGE" ||
-   ! grep -q 'class _ProfileFetchWorker' "$PROFILE_PAGE" ||
-   ! grep -q 'thread.started.connect(worker.run)' "$PROFILE_PAGE"; then
-    echo "[FAIL] Profile refresh must use MuliOS-dev/update asynchronously"
-    fail=1
+if ! grep -Fq 'module_dir / "pkgbase"' "$WORKER" ||
+   ! grep -Fq 'package.startswith("linux-mulios")' "$WORKER" ||
+   ! grep -Fq 'self.kernel_image_name = f"vmlinuz-{self.kernel_package}"' "$WORKER" ||
+   ! grep -Fq 'ALL_kver="/boot/{kernel_name}"' "$WORKER"; then
+    bad "Installer does not detect the MuliOS kernel release/package dynamically"
 else
-    echo "[OK] Profile refresh uses the requested repository and runs asynchronously"
-fi
-
-INSTALLER_MAIN="$PROFILE/airootfs/opt/mulios-installer/main.py"
-if ! grep -q 'org.kde.kwin.Effects.loadEffect' "$INSTALLER_MAIN" ||
-   ! grep -q 'org.kde.kwin.Effects.isEffectLoaded' "$INSTALLER_MAIN"; then
-    echo "[FAIL] Desktop effect preview does not load and verify the effect through KWin D-Bus"
-    fail=1
-else
-    echo "[OK] Desktop effect preview loads and verifies KWin effects through D-Bus"
-fi
-
-if ! grep -q 'self.profile_refresh_button.setVisible(index == IDX_PROFILE)' "$INSTALLER_MAIN" ||
-   ! grep -q 'self.refresh_effects_button.setVisible(index == IDX_DESKTOP)' "$INSTALLER_MAIN"; then
-    echo "[FAIL] Profile and desktop refresh buttons are not placed in the navigation footer"
-    fail=1
-else
-    echo "[OK] Profile and desktop refresh buttons are shown in the navigation footer"
-fi
-
-KSPLASH="$PROFILE/airootfs/etc/skel/.config/ksplashrc"
-if ! grep -Fxq 'Engine=none' "$KSPLASH" || ! grep -Fxq 'Theme=None' "$KSPLASH"; then
-    echo "[FAIL] KDE splash animation is not disabled in the default user configuration"
-    fail=1
-else
-    echo "[OK] KDE splash animation defaults to None"
-fi
-
-if ! grep -Fq '"\n".join(lines) + "\n"' "$PROFILE/airootfs/opt/mulios-installer/backend/native_installer_worker.py"; then
-    echo "[FAIL] Installer worker does not join generated configuration lines with newline escapes"
-    fail=1
-else
-    echo "[OK] Installer worker joins generated configuration lines with newline escapes"
-fi
-
-if ! grep -q 'DBUS_SESSION_BUS_ADDRESS=unix:path=' "$PROFILE/airootfs/opt/mulios-installer/main.py" ||
-   ! grep -q 'runuser, "-u", desktop_user.pw_name' "$PROFILE/airootfs/opt/mulios-installer/main.py"; then
-    echo "[FAIL] KWin preview does not target the active desktop user's D-Bus session"
-    fail=1
-else
-    echo "[OK] KWin preview targets the active desktop user's D-Bus session"
-fi
-
-if ! head -n 1 "$PROFILE/airootfs/opt/credits/main.py" | grep -q '^#!/usr/bin/env python3$'; then
-    echo "[FAIL] Credits must declare its Python interpreter"
-    fail=1
-else
-    echo "[OK] Credits declares its Python interpreter"
-fi
-
-if ! grep -q 'def preview_desktop_effect' "$PROFILE/airootfs/opt/mulios-installer/main.py"; then
-    echo "[FAIL] Desktop effect preview handler is missing"
-    fail=1
-else
-    echo "[OK] Desktop effect preview handler exists"
-fi
-
-KERNEL_WORKER="$PROFILE/airootfs/opt/mulios-installer/backend/native_installer_worker.py"
-if ! grep -Fq 'module_dir / "pkgbase"' "$KERNEL_WORKER" ||
-   ! grep -Fq 'package.startswith("linux-mulios")' "$KERNEL_WORKER" ||
-   ! grep -Fq 'self.kernel_image_name = f"vmlinuz-{self.kernel_package}"' "$KERNEL_WORKER" ||
-   ! grep -Fq 'ALL_kver="/boot/{kernel_name}"' "$KERNEL_WORKER"; then
-    echo "[FAIL] Installer does not detect the MuliOS kernel release/package dynamically"
-    fail=1
-else
-    echo "[OK] Installer derives kernel image, release, and mkinitcpio preset from package metadata"
+    ok "Installer derives kernel image, release, and mkinitcpio preset from package metadata"
 fi
 
 for template in \
@@ -357,42 +407,24 @@ for template in \
     "$PROFILE/syslinux/archiso_sys-linux.cfg"
 do
     if grep -q '@MULIOS_VERSION@' "$template"; then
-        echo "[OK] version placeholder: $template"
+        ok "version placeholder: $template"
     else
-        echo "[FAIL] boot menu template lost its version placeholder: $template"
-        fail=1
+        bad "boot menu template lost its version placeholder: $template"
     fi
 done
-
-if ! grep -q 'xarblu/kwin-effects-better-blur-dx' "$ROOT/scripts/build-kwin-effects.sh" ||
-   ! grep -q 'Better Blur DX' "$PROFILE/airootfs/opt/mulios-installer/pages/desktop_page.py"; then
-    echo "[FAIL] Better Blur DX build or installer selection is missing"
-    fail=1
-else
-    echo "[OK] Better Blur DX build and installer selection are configured"
-fi
-
-if ! grep -q 'Continuing with the default desktop effects' "$PROFILE/airootfs/opt/mulios-installer/backend/native_installer_worker.py"; then
-    echo "[FAIL] Offline desktop effect fallback is missing"
-    fail=1
-else
-    echo "[OK] Offline desktop effect fallback exists"
-fi
 
 if ! grep -Fq 'pacman_conf="pacman.conf"' "$PROFILE/profiledef.sh" ||
    ! grep -Fq 'Server = @MULIOS_PACKAGE_REPO@' "$PROFILE/pacman.conf.in" ||
    [[ -e "$PROFILE/pacman.conf" ]]; then
-    echo "[FAIL] profile must provide only the pacman.conf.in template"
-    fail=1
+    bad "profile must provide only the pacman.conf.in template"
 else
-    echo "[OK] pacman.conf is generated from pacman.conf.in"
+    ok "pacman.conf is generated from pacman.conf.in"
 fi
 
-if ! grep -Eq '^ParallelDownloads[[:space:]]*=[[:space:]]*3$' "$PROFILE/airootfs/etc/pacman.conf"; then
-    echo "[FAIL] Pacman parallel downloads are not limited to a conservative value"
-    fail=1
+if ! grep -Eq '^ParallelDownloads[[:space:]]*=[[:space:]]*3$' "$AIROOTFS/etc/pacman.conf"; then
+    bad "Pacman parallel downloads are not limited to a conservative value"
 else
-    echo "[OK] Pacman uses conservative parallel downloads"
+    ok "Pacman uses conservative parallel downloads"
 fi
 
 for boot_config in \
@@ -402,110 +434,699 @@ for boot_config in \
     "$PROFILE/syslinux/archiso_sys-linux.cfg"
 do
     if ! grep -q 'cow_spacesize=4G' "$boot_config"; then
-        echo "[FAIL] Live ISO writable overlay is not configured to 4 GiB: $boot_config"
-        fail=1
+        bad "Live ISO writable overlay is not configured to 4 GiB: $boot_config"
     else
-        echo "[OK] Live ISO writable overlay is configured to 4 GiB: $boot_config"
+        ok "Live ISO writable overlay is configured to 4 GiB: $boot_config"
     fi
 done
 
-KERNEL_WORKER="$PROFILE/airootfs/opt/mulios-installer/backend/native_installer_worker.py"
-if ! python3 "$ROOT/scripts/check-installer-order.py" "$KERNEL_WORKER" install; then
-    echo "[FAIL] Installer must install the kernel image before copying the live airootfs"
-    fail=1
+if ! python3 "$ROOT/scripts/check-installer-order.py" "$WORKER" install; then
+    bad "Installer must install the kernel image before copying the live airootfs"
 else
-    echo "[OK] Installer installs the kernel image before copying the live airootfs"
+    ok "Installer installs the kernel image before copying the live airootfs"
 fi
 
-if ! grep -Fq 'source = Path("/usr/local/bin/mupdate")' "$PROFILE/airootfs/opt/mulios-installer/backend/native_installer_worker.py" ||
-   grep -Fq 'Path("/opt/mulios-installer/mupdate")' "$PROFILE/airootfs/opt/mulios-installer/backend/native_installer_worker.py" ||
-   ! grep -Fq '["/usr/local/bin/mupdate", "profile", profile]' "$PROFILE/airootfs/opt/mulios-installer/backend/native_installer_worker.py"; then
-    echo "[FAIL] Installer must invoke the canonical /usr/local/bin/mupdate profile command"
-    fail=1
+if ! grep -Fq 'source = Path("/usr/local/bin/mupdate")' "$WORKER" ||
+   grep -Fq 'Path("/opt/mulios-installer/mupdate")' "$WORKER"; then
+    bad "Installer must use the canonical /usr/local/bin/mupdate"
 else
-    echo "[OK] Installer invokes canonical MUpdate with the profile subcommand"
+    ok "Installer uses the canonical MUpdate executable"
 fi
 
-KERNEL_WORKER="$PROFILE/airootfs/opt/mulios-installer/backend/native_installer_worker.py"
-if ! grep -Fq 'package.startswith("linux-mulios")' "$KERNEL_WORKER" ||
-   ! grep -Fq 'def verify_selected_kernel' "$KERNEL_WORKER" ||
-   ! grep -Fq 'self.verify_selected_kernel()' "$KERNEL_WORKER"; then
-    echo "[FAIL] Installer must detect and verify the universal MuliOS kernel for every profile"
-    fail=1
+if ! grep -Fq 'package.startswith("linux-mulios")' "$WORKER" ||
+   ! grep -Fq 'def verify_selected_kernel' "$WORKER" ||
+   ! grep -Fq 'self.verify_selected_kernel()' "$WORKER"; then
+    bad "Installer must detect and verify the universal MuliOS kernel for every profile"
 else
-    echo "[OK] All profiles use and verify the detected universal MuliOS kernel"
+    ok "All profiles use and verify the detected universal MuliOS kernel"
 fi
 
-if ! python3 "$ROOT/scripts/check-installer-order.py" "$KERNEL_WORKER" profile; then
-    echo "[FAIL] Profile kernel must be installed before initramfs and GRUB generation"
-    fail=1
+if ! python3 "$ROOT/scripts/check-installer-order.py" "$WORKER" profile; then
+    bad "Profile kernel must be installed before initramfs and GRUB generation"
 else
-    echo "[OK] Profile kernel is installed before initramfs and GRUB generation"
+    ok "Profile kernel is installed before initramfs and GRUB generation"
 fi
 
-if ! grep -Fq 'optional sh/packages.sh' "$PROFILE/airootfs/usr/local/bin/mupdate" ||
-   ! grep -Fq 'No bundled Arch package files were found' "$PROFILE/airootfs/usr/local/bin/mupdate" ||
-   ! grep -Fq 'continuing profile installation' "$PROFILE/airootfs/usr/local/bin/mupdate"; then
-    echo "[FAIL] MUpdate must treat profile package archives and package-script failures as optional"
+# ---------------------------------------------------------------------------
+# KDE-free runtime overlay scan (active configs, launchers and desktop files)
+# ---------------------------------------------------------------------------
+KDE_RUNTIME_RE='plasma|sddm|KWin|kwin|kdialog|kbuildsycoca|qdbus|kwriteconfig|kdeglobals|kwinrc|plasmarc|ksplash|kscreenlocker|org\.kde|WhiteSur|darkly|systemsettings'
+if grep -RInE --binary-files=without-match "$KDE_RUNTIME_RE" \
+    "$AIROOTFS/etc" \
+    "$AIROOTFS/usr/local/bin" \
+    "$AIROOTFS/usr/share/applications" \
+    "$AIROOTFS/usr/share/wayland-sessions" \
+    --exclude='mupdate' \
+    >/tmp/mulios-kde-runtime-scan.$$ 2>/dev/null; then
+    bad "active MuliOS overlay files still reference KDE components:"
+    sed 's/^/    /' /tmp/mulios-kde-runtime-scan.$$
     fail=1
 else
-    echo "[OK] MUpdate continues when optional profile packages are missing or fail"
+    ok "no KDE component references in active overlay configs, launchers or desktop entries"
 fi
+rm -f /tmp/mulios-kde-runtime-scan.$$
 
-if [[ ! -x "$ROOT/scripts/glowbuild.sh" || ! -x "$ROOT/scripts/install-glow-material.sh" ]]; then
-    echo "[FAIL] Glow Material build scripts are missing or not executable"
-    fail=1
+if grep -RInE 'OnlyShowIn=.*KDE' "$AIROOTFS/etc" "$AIROOTFS/usr/share" >/dev/null 2>&1; then
+    bad "KDE-only desktop autostart entries remain"
 else
-    echo "[OK] Glow Material build scripts are executable"
+    ok "no KDE-only desktop autostart entries remain"
 fi
 
-if [[ ! -x "$ROOT/scripts/liquidbuild.sh" || ! -x "$ROOT/scripts/install-liquid-glass-theme.sh" ]]; then
-    echo "[FAIL] Liquid Glass build scripts are missing or not executable"
-    fail=1
+# ---------------------------------------------------------------------------
+# niri config validation when a niri binary is available
+# ---------------------------------------------------------------------------
+NIRI_BIN=""
+if [[ -n "${MULIOS_NIRI_BIN:-}" && -x "${MULIOS_NIRI_BIN}" ]]; then
+    NIRI_BIN="$MULIOS_NIRI_BIN"
+elif [[ -x /usr/local/bin/niri ]]; then
+    NIRI_BIN=/usr/local/bin/niri
+elif command -v niri >/dev/null 2>&1; then
+    NIRI_BIN="$(command -v niri)"
+fi
+
+if [[ -n "$NIRI_BIN" ]]; then
+    for cfg in \
+        "$AIROOTFS/etc/skel/.config/niri/config.kdl" \
+        "$AIROOTFS/usr/share/mulios/niri/config.kdl"
+    do
+        if [[ -f "$cfg" ]] && "$NIRI_BIN" validate --config "$cfg" >/dev/null 2>&1; then
+            ok "niri config validates: $cfg"
+        else
+            bad "niri config is missing or invalid: $cfg"
+        fi
+    done
 else
-    echo "[OK] Liquid Glass build scripts are executable"
+    ok "niri binary not available; skipped KDL validation"
 fi
 
-if ! grep -q '^Current=breeze$' "$PROFILE/airootfs/etc/sddm.conf" ||
-   [[ -d "$PROFILE/airootfs/usr/share/sddm/themes/mulios" ]]; then
-    echo "[FAIL] SDDM must use the packaged Breeze greeter, not the retired custom QML theme"
-    fail=1
-else
-    echo "[OK] SDDM uses the packaged Breeze greeter"
-fi
+# ---------------------------------------------------------------------------
+# Contract checks that are clearer and safer in Python (TOML, AST, symlinks)
+# ---------------------------------------------------------------------------
+if command -v python3 >/dev/null 2>&1; then
+    if ! MULIOS_TEST_ROOT="$ROOT" python3 - <<'PY'
+import ast
+import os
+import re
+import sys
+import tomllib
+from pathlib import Path
 
-THEME_VARIANT="${MULIOS_THEME_VARIANT:-rounded}"
-if [[ "$THEME_VARIANT" == "glow" ]]; then
-    if ! grep -q '__aurorae__svg__glow-material' "$PROFILE/airootfs/etc/xdg/kwinrc" ||
-       ! grep -q '^GLOW_MATERIAL_COMMIT="[0-9a-f]\{40\}"$' "$ROOT/scripts/install-glow-material.sh"; then
-        echo "[FAIL] Glow Material variant is missing its pinned installer or KWin selection"
+root = Path(os.environ["MULIOS_TEST_ROOT"])
+profile = root / "profile"
+ai = profile / "airootfs"
+errors = []
+
+
+def check(condition, ok_message, fail_message=None):
+    if condition:
+        print(f"[OK] {ok_message}")
+    else:
+        message = fail_message or ok_message
+        print(f"[FAIL] {message}")
+        errors.append(message)
+
+
+def text(path):
+    try:
+        return path.read_text(encoding="utf-8-sig")
+    except FileNotFoundError:
+        return ""
+
+
+def file_exists(path):
+    return path.is_file() or path.is_symlink()
+
+
+# --- package set -----------------------------------------------------------
+packages_text = text(profile / "packages.x86_64")
+packages = {
+    line.strip()
+    for line in packages_text.splitlines()
+    if line.strip() and not line.strip().startswith("#")
+}
+required_packages = [
+    "niri-mulios", "aluminium", "essential-de", "greetd", "greetd-tuigreet",
+    "thunar", "gvfs", "gvfs-mtp", "tumbler", "udisks2",
+    "bluez", "bluez-utils", "blueman",
+    "pipewire", "pipewire-pulse", "wireplumber",
+    "networkmanager", "upower", "power-profiles-daemon", "brightnessctl",
+    "mako", "swaylock", "swayidle", "polkit", "polkit-gnome",
+    "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-desktop-portal-gnome",
+    "gnome-keyring", "zenity", "xdg-utils", "xdg-terminal-exec",
+    "qt6-wayland", "pavucontrol", "wl-clipboard", "grim", "slurp",
+    "xwayland-satellite", "vulkan-swrast", "mesa", "webkit2gtk-4.1",
+]
+missing_packages = sorted(p for p in required_packages if p not in packages)
+check(
+    not missing_packages,
+    "Essential-DE, Aluminium, niri, greetd and required system integration packages are listed",
+    "missing required packages in packages.x86_64: " + ", ".join(missing_packages),
+)
+
+forbidden_pkg_re = re.compile(
+    r"^(?:plasma(?:$|-)|kwin(?:$|-)|sddm(?:$|-)|kde(?:$|-)|kf6(?:-|$)|"
+    r"polkit-kde(?:-|$)|dolphin$|kdialog$|kservice$|systemsettings$|"
+    r"breeze(?:$|-)|aurorae(?:$|-)|kdecoration(?:$|-)|darkly(?:$|-)|"
+    r"kio(?:$|-)|kconfig(?:$|-)|kcoreaddons(?:$|-)|ki18n(?:$|-)|"
+    r"kirigami(?:$|-)|kcmutils(?:$|-)|kscreen(?:$|-)|kwallet(?:$|-)|"
+    r"kpackage(?:$|-)|kwindowsystem(?:$|-)|kglobalaccel(?:$|-)|"
+    r"knotifications(?:$|-)|kcrash(?:$|-)|knewstuff$|baloo(?:$|-)|solid$)"
+)
+forbidden_packages = sorted(p for p in packages if forbidden_pkg_re.search(p))
+check(
+    not forbidden_packages,
+    "package list contains no KDE Plasma, KWin, SDDM or KDE framework packages",
+    "KDE packages still listed in packages.x86_64: " + ", ".join(forbidden_packages),
+)
+
+# --- profiledef file permissions and build script --------------------------
+profiledef = text(profile / "profiledef.sh")
+for permission_entry in (
+    '["/usr/local/bin/mulios-session"]="0:0:0755"',
+    '["/usr/local/bin/mulios-polkit-agent"]="0:0:0755"',
+    '["/usr/local/bin/mulios-logout"]="0:0:0755"',
+):
+    check(
+        permission_entry in profiledef,
+        f"profiledef.sh sets permissions for {permission_entry.split(']')[0].lstrip('[\"')}",
+        f"profiledef.sh is missing file_permissions entry: {permission_entry}",
+    )
+check(
+    "mulios-apply-wallpaper" not in profiledef and "mulios-wallpaper-autostart" not in profiledef,
+    "profiledef.sh has no retired KDE wallpaper helper permissions",
+    "profiledef.sh still references retired KDE wallpaper helpers",
+)
+
+build_sh = root / "scripts" / "build.sh"
+build_text = text(build_sh)
+check(
+    os.access(build_sh, os.X_OK),
+    "scripts/build.sh is executable",
+    "scripts/build.sh is not executable",
+)
+check(
+    "mkarchiso" in build_text and "refresh-local-repo" in build_text,
+    "scripts/build.sh runs local repository refresh and mkarchiso",
+    "scripts/build.sh no longer refreshes the local repository or invokes mkarchiso",
+)
+for forbidden_build_word in (
+    "MULIOS_THEME_VARIANT", "kwin", "KWin", "glowbuild", "liquidbuild",
+    "install-glow-material", "install-rounded-theme", "install-liquid-glass-theme",
+    "build-kwin-effects",
+):
+    check(
+        forbidden_build_word not in build_text,
+        f"scripts/build.sh no longer references KDE theme build input: {forbidden_build_word}",
+        f"scripts/build.sh still references KDE theme build input: {forbidden_build_word}",
+    )
+
+# --- greetd live session config --------------------------------------------
+greetd_path = ai / "etc/greetd/config.toml"
+try:
+    greetd = tomllib.loads(text(greetd_path))
+except Exception as exc:  # noqa: BLE001
+    greetd = {}
+    check(False, "greetd live config is valid TOML", f"greetd live config is invalid TOML: {exc}")
+
+default_session = greetd.get("default_session", {}) if isinstance(greetd, dict) else {}
+initial_session = greetd.get("initial_session", {}) if isinstance(greetd, dict) else {}
+default_command = str(default_session.get("command", ""))
+initial_command = str(initial_session.get("command", ""))
+check(
+    "tuigreet" in default_command and "/usr/local/bin/mulios-session" in default_command,
+    "greetd default_session runs tuigreet with /usr/local/bin/mulios-session",
+    f"greetd default_session is not set up for tuigreet + mulios-session: {default_command!r}",
+)
+check(
+    default_session.get("user") == "greeter",
+    "greetd default_session runs as the greeter user",
+    f"greetd default_session user is not greeter: {default_session.get('user')!r}",
+)
+check(
+    initial_session.get("user") == "liveuser"
+    and "/usr/local/bin/mulios-session" in initial_command
+    and "tuigreet" not in initial_command,
+    "greetd live initial_session autologs liveuser into mulios-session",
+    f"greetd initial_session is not the live autologin: user={initial_session.get('user')!r} command={initial_command!r}",
+)
+
+# --- display manager and enabled system services ---------------------------
+dm = ai / "etc/systemd/system/display-manager.service"
+dm_target = os.readlink(dm) if dm.is_symlink() else ""
+check(
+    dm.is_symlink() and Path(dm_target).name == "greetd.service",
+    "display-manager.service points to greetd.service",
+    f"display-manager.service must be a symlink to greetd.service (got {dm_target!r})",
+)
+
+for service in (
+    "NetworkManager.service", "bluetooth.service", "upower.service",
+    "power-profiles-daemon.service", "udisks2.service",
+):
+    link = ai / "etc/systemd/system/multi-user.target.wants" / service
+    target = os.readlink(link) if link.is_symlink() else ""
+    check(
+        link.is_symlink() and Path(target).name == service,
+        f"{service} is enabled for multi-user.target",
+        f"{service} enablement symlink is missing or wrong (got {target!r})",
+    )
+
+# --- portals ----------------------------------------------------------------
+portal_conf = ai / "etc/xdg/xdg-desktop-portal/portals.conf"
+portal_text = text(portal_conf)
+check(
+    portal_conf.is_file()
+    and "[preferred]" in portal_text
+    and "gnome" in portal_text
+    and "gtk" in portal_text
+    and "gnome-keyring" in portal_text,
+    "desktop portal configuration selects gnome, gtk and gnome-keyring backends",
+    "desktop portal configuration is missing or lacks gnome/gtk/gnome-keyring backends",
+)
+
+# --- session/niri/essential configuration ------------------------------------
+niri_cfg_path = ai / "etc/skel/.config/niri/config.kdl"
+niri_cfg = text(niri_cfg_path)
+niri_active = "\n".join(re.sub(r"//.*$", "", line) for line in niri_cfg.splitlines())
+niri_spawns = [
+    line.strip() for line in niri_active.splitlines()
+    if line.strip().startswith("spawn-at-startup")
+]
+check(
+    "include" in niri_active and "essential-glass.kdl" in niri_active,
+    "niri config includes essential-glass.kdl",
+    "niri config does not include essential-glass.kdl",
+)
+for spawn_token, label in (
+    ("essential-de", "Essential-DE shell"),
+    ("mako", "notification daemon"),
+    ("mulios-polkit-agent", "polkit authentication agent"),
+    ("swayidle", "idle/lock manager"),
+    ("blueman-applet", "Bluetooth tray applet"),
+):
+    check(
+        any(spawn_token in line for line in niri_spawns),
+        f"niri config starts {label} ({spawn_token})",
+        f"niri config has no spawn-at-startup entry for {spawn_token}",
+    )
+check(
+    "layer-rule" in niri_active
+    and "essential-panel" in niri_active
+    and "background-snapshot" in niri_active
+    and re.search(r"background-snapshot\s+true", niri_active),
+    "niri config enables background-snapshot for Essential-DE layer surfaces",
+    "niri config lacks the Essential-DE background-snapshot layer rule",
+)
+check(
+    "essential-settings" in niri_active
+    and "geometry-corner-radius" in niri_active
+    and "background-effect" in niri_active,
+    "niri config has the glass window rule for essential-settings",
+    "niri config lacks the essential-settings window rule",
+)
+check(
+    "Mod+Return" in niri_active and "kitty" in niri_active,
+    "niri config binds Mod+Return to kitty",
+    "niri config does not bind Mod+Return to kitty",
+)
+check(
+    "Mod+D" in niri_active and "essential-de" in niri_active and "--launcher" in niri_active,
+    "niri config binds the Essential-DE launcher",
+    "niri config does not bind the Essential-DE launcher",
+)
+check(
+    "swaylock" in niri_active and "quit" in niri_active,
+    "niri config provides lock and logout/quit binds",
+    "niri config lacks lock or quit binds",
+)
+
+glass_text = text(ai / "etc/skel/.config/niri/essential-glass.kdl")
+check(
+    "blur" in glass_text and "passes" in glass_text and "offset" in glass_text,
+    "essential-glass.kdl defines niri blur parameters",
+    "essential-glass.kdl is missing blur parameters",
+)
+
+fallback_cfg = ai / "usr/share/mulios/niri/config.kdl"
+fallback_text = text(fallback_cfg)
+check(
+    fallback_cfg.is_file() and "essential-de" in fallback_text,
+    "fallback niri config exists and starts Essential-DE",
+    "fallback niri config is missing or incomplete",
+)
+check(
+    "essential-glass.kdl" not in fallback_text
+    or (fallback_cfg.parent / "essential-glass.kdl").is_file(),
+    "fallback niri config resolves its glass include when present",
+    "fallback niri config includes essential-glass.kdl but the fallback directory lacks it",
+)
+
+session_script = text(ai / "usr/local/bin/mulios-session")
+check(
+    "niri-session" in session_script and "config.kdl" in session_script,
+    "mulios-session starts niri-session and references the niri config",
+    "mulios-session does not start niri-session or reference config.kdl",
+)
+check(
+    any(token in session_script for token in (
+        "niri validate", "config.kdl.broken", "/usr/share/mulios/niri/config.kdl",
+        "fallback", "Fallback",
+    )),
+    "mulios-session handles niri config startup/recovery",
+    "mulios-session lacks niri config startup/recovery handling",
+)
+
+for plymouth_unit in ("plymouth-quit.service", "plymouth-quit-wait.service"):
+    check(
+        not (ai / "etc/systemd/system" / plymouth_unit).is_symlink(),
+        f"profile does not mask {plymouth_unit}",
+        f"profile masks {plymouth_unit}; installed tuigreet cannot get tty input while plymouthd holds tty1",
+    )
+
+# --- Essential-DE default look and layout ----------------------------------
+appearance_path = ai / "etc/skel/.config/essential-de/appearance.toml"
+layout_path = ai / "etc/skel/.config/essential-de/layout.toml"
+try:
+    appearance = tomllib.loads(text(appearance_path))
+except Exception as exc:  # noqa: BLE001
+    appearance = {}
+    check(False, "Essential-DE default appearance.toml is valid TOML",
+          f"appearance.toml is invalid TOML: {exc}")
+check(
+    appearance.get("mode") == "dark",
+    "MuliOS defaults Essential-DE to the dark palette on the dark Liquid Glass wallpaper",
+    f"appearance.toml mode is {appearance.get('mode')!r}, expected 'dark'",
+)
+check(
+    appearance.get("material") == "liquid_glass",
+    "MuliOS defaults Essential-DE to the Liquid Glass material",
+    f"appearance.toml material is {appearance.get('material')!r}, expected 'liquid_glass'",
+)
+try:
+    blur_value = float(appearance.get("blur", -1.0))
+except (TypeError, ValueError):
+    blur_value = -1.0
+check(
+    0.0 <= blur_value <= 0.05,
+    "Liquid Glass default blur slider matches the Liquid Glass preset",
+    f"appearance.toml blur is {appearance.get('blur')!r}, expected 0.0",
+)
+try:
+    transparency_value = float(appearance.get("transparency", 0.0))
+except (TypeError, ValueError):
+    transparency_value = 0.0
+check(
+    transparency_value >= 0.85,
+    "Liquid Glass default transparency is clear-lens",
+    f"appearance.toml transparency is {appearance.get('transparency')!r}, expected >= 0.85",
+)
+check(
+    appearance.get("hardware_acceleration") is True
+    and appearance.get("reduced_effects") is False
+    and appearance.get("fallback") == "auto",
+    "Essential-DE defaults to hardware acceleration with automatic fallback",
+    "appearance.toml hardware acceleration/fallback defaults are wrong",
+)
+
+try:
+    layout = tomllib.loads(text(layout_path))
+except Exception as exc:  # noqa: BLE001
+    layout = {}
+    check(False, "Essential-DE default layout.toml is valid TOML",
+          f"layout.toml is invalid TOML: {exc}")
+check(
+    layout.get("wallpaper") == "/usr/share/backgrounds/mulios/wallpaper.png",
+    "Essential-DE default layout uses the MuliOS wallpaper",
+    f"layout.toml wallpaper is {layout.get('wallpaper')!r}",
+)
+check(
+    isinstance(layout.get("monitors"), dict),
+    "Essential-DE default layout defines the monitors table",
+    "layout.toml has no monitors table",
+)
+logo = ai / "usr/share/essential-de/distros/mulios.png"
+check(
+    logo.is_file() and logo.stat().st_size > 0,
+    "MuliOS distribution logo is installed for Essential Settings",
+    "MuliOS distribution logo for Essential Settings is missing or empty",
+)
+
+# --- system helper scripts and desktop entries -----------------------------
+polkit_agent = text(ai / "usr/local/bin/mulios-polkit-agent")
+check(
+    "polkit-gnome" in polkit_agent,
+    "mulios-polkit-agent launches polkit-gnome authentication",
+    "mulios-polkit-agent does not launch polkit-gnome authentication",
+)
+logout_script = text(ai / "usr/local/bin/mulios-logout")
+check(
+    "niri" in logout_script or "loginctl" in logout_script,
+    "mulios-logout implements niri/logind session termination",
+    "mulios-logout does not implement session termination",
+)
+
+lock_desktop = text(ai / "usr/share/applications/essential-lock.desktop")
+logout_desktop = text(ai / "usr/share/applications/essential-logout.desktop")
+wayland_desktop = text(ai / "usr/share/wayland-sessions/mulios-essential.desktop")
+check(
+    re.search(r"(?m)^Exec=.*swaylock", lock_desktop) is not None,
+    "essential-lock.desktop launches swaylock",
+    "essential-lock.desktop does not launch swaylock",
+)
+check(
+    re.search(r"(?m)^Exec=/usr/local/bin/mulios-logout(?:\s|$)", logout_desktop) is not None,
+    "essential-logout.desktop launches mulios-logout",
+    "essential-logout.desktop does not launch /usr/local/bin/mulios-logout",
+)
+check(
+    re.search(r"(?m)^Exec=/usr/local/bin/mulios-session(?:\s|$)", wayland_desktop) is not None,
+    "mulios-essential.desktop launches /usr/local/bin/mulios-session",
+    "mulios-essential.desktop does not launch /usr/local/bin/mulios-session",
+)
+
+credits_wrapper = text(ai / "usr/local/bin/mulios-credits")
+taskmanager_wrapper = text(ai / "usr/local/bin/mulios-taskmanager")
+check(
+    "kdialog" not in credits_wrapper and "zenity" in credits_wrapper,
+    "Credits launcher uses zenity instead of kdialog for diagnostics",
+    "Credits launcher still uses kdialog or lacks zenity fallback",
+)
+check(
+    "kdialog" not in taskmanager_wrapper and "zenity" in taskmanager_wrapper,
+    "Task Manager launcher uses zenity instead of kdialog for diagnostics",
+    "Task Manager launcher still uses kdialog or lacks zenity fallback",
+)
+
+# --- MUpdate KDE-free contract ---------------------------------------------
+mupdate_text = text(ai / "usr/local/bin/mupdate")
+check(
+    "profile/airootfs/etc/greetd/config.toml" in mupdate_text,
+    "MUpdate protects the live greetd autologin configuration",
+    "MUpdate does not protect profile/airootfs/etc/greetd/config.toml",
+)
+for forbidden_mupdate_token in (
+    "sync_glow_material", "migrate_rounded_user_configs", "install-glow-material",
+    "GLOW_MATERIAL_COMMIT", "kwinrc", "kdeglobals", "plasmarc", "aurorae",
+    "ROUNDED-DARK",
+):
+    check(
+        forbidden_mupdate_token not in mupdate_text,
+        f"MUpdate contains no KDE theme logic: {forbidden_mupdate_token}",
+        f"MUpdate still references KDE theme logic: {forbidden_mupdate_token}",
+    )
+
+# --- installer Python contract ---------------------------------------------
+installer_dir = ai / "opt/mulios-installer"
+main_py = text(installer_dir / "main.py")
+desktop_py = text(installer_dir / "pages/desktop_page.py")
+summary_py = text(installer_dir / "pages/summary_page.py")
+settings_py = text(installer_dir / "config/settings.py")
+profile_page_py = text(installer_dir / "pages/profile_page.py")
+worker_py = text(installer_dir / "backend/native_installer_worker.py")
+readme = text(installer_dir / "README.md")
+
+check(
+    re.search(r"Essential[- ]DE", desktop_py, re.IGNORECASE) is not None
+    and not re.search(r"KWin|kwin|Better Blur|refresh_effects", desktop_py),
+    "installer desktop page describes the fixed Essential-DE desktop with no KWin effects",
+    "installer desktop page still references KWin effects or lacks Essential-DE",
+)
+check(
+    "desktop_effect" not in summary_py and not re.search(r"KWin|kwin", summary_py),
+    "installer summary has no KDE desktop effect field",
+    "installer summary still contains desktop effect or KWin fields",
+)
+check(
+    re.search(r"Essential[- ]DE", readme, re.IGNORECASE) is not None and "niri" in readme.lower(),
+    "installer README describes the Essential-DE + niri installation",
+    "installer README was not updated for Essential-DE + niri",
+)
+
+try:
+    settings_tree = ast.parse(settings_py)
+    settings_value = None
+    for node in settings_tree.body:
+        if isinstance(node, ast.Assign) and any(
+            isinstance(target, ast.Name) and target.id == "DESKTOP_ENVIRONMENTS"
+            for target in node.targets
+        ):
+            settings_value = node.value
+            break
+    settings_repr = ast.unparse(settings_value) if settings_value is not None else ""
+    check(
+        bool(settings_repr) and "essential" in settings_repr.lower()
+        and "kde" not in settings_repr.lower() and "plasma" not in settings_repr.lower(),
+        "installer settings list Essential-DE as the only desktop environment",
+        f"DESKTOP_ENVIRONMENTS is not fixed to Essential-DE: {settings_repr!r}",
+    )
+except SyntaxError as exc:
+    check(False, "installer settings.py parses", f"installer settings.py syntax error: {exc}")
+
+for forbidden_ui_token in (
+    "preview_desktop_effect", "org.kde.kwin", "qdbus", "kwriteconfig",
+    "refresh_effects", "desktop_effect", "preview_button", "refresh_effects_button",
+):
+    check(
+        forbidden_ui_token not in main_py,
+        f"installer main.py no longer contains KWin preview code: {forbidden_ui_token}",
+        f"installer main.py still contains KWin preview code: {forbidden_ui_token}",
+    )
+check(
+    "self.profile_refresh_button.setVisible(index == IDX_PROFILE)" in main_py,
+    "installer main.py keeps the profile refresh button in the navigation footer",
+    "installer main.py lost the profile refresh footer button",
+)
+check(
+    "desktop_environment" in main_py and "selected_effect" not in main_py,
+    "installer main.py collects desktop_environment without a desktop_effect choice",
+    "installer main.py still collects desktop_effect or lacks desktop_environment",
+)
+check(
+    "_ProfileFetchWorker" in profile_page_py
+    and "thread.started.connect(worker.run)" in profile_page_py
+    and "mulios-profile" in profile_page_py
+    and not re.search(r"api\.github\.com|MuliOS-dev/update|urllib", profile_page_py),
+    "profile refresh runs mulios-profile list asynchronously without network access",
+    "profile refresh is not the asynchronous local mulios-profile implementation",
+)
+
+try:
+    worker_tree = ast.parse(worker_py)
+    worker_functions = {
+        node.name for node in ast.walk(worker_tree)
+        if isinstance(node, ast.FunctionDef)
+    }
+    required_worker_functions = [
+        "configure_installed_essential", "configure_desktop",
+        "remove_live_environment", "create_user", "enable_services", "finalize",
+    ]
+    missing_functions = [name for name in required_worker_functions if name not in worker_functions]
+    check(
+        not missing_functions,
+        "installer worker implements Essential-DE configuration methods",
+        "installer worker is missing methods: " + ", ".join(missing_functions),
+    )
+    for removed_function in (
+        "configure_installed_plasma", "install_desktop_effect", "configure_desktop_effect",
+    ):
+        check(
+            removed_function not in worker_functions,
+            f"installer worker removed KDE method: {removed_function}",
+            f"installer worker still defines KDE method: {removed_function}",
+        )
+
+    pacman_forbidden_packages = {
+        "plasma-desktop", "plasma-workspace", "plasma-nm", "sddm", "sddm-kcm",
+        "dolphin", "kdialog", "kservice", "kde-cli-tools", "systemsettings", "kwin",
+    }
+    pacman_bad_packages = set()
+    for node in ast.walk(worker_tree):
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "pacman_install"
+        ):
+            for child in ast.walk(node):
+                if isinstance(child, ast.Constant) and isinstance(child.value, str):
+                    if child.value in pacman_forbidden_packages:
+                        pacman_bad_packages.add(child.value)
+    check(
+        not pacman_bad_packages,
+        "installer worker pacman_install calls contain no KDE packages",
+        "installer worker pacman_install still requests KDE packages: "
+        + ", ".join(sorted(pacman_bad_packages)),
+    )
+    tuigreet_strings = [
+        node.value for node in ast.walk(worker_tree)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str)
+        and "tuigreet" in node.value
+    ]
+    check(
+        any("mulios-session" in value for value in tuigreet_strings),
+        "installer worker writes a tuigreet greeter command that starts mulios-session",
+        "installer worker has no tuigreet greeter command for mulios-session",
+    )
+    check(
+        all("initial_session" not in value for value in tuigreet_strings),
+        "installed greetd configuration has no live initial_session autologin",
+        "installed greetd configuration still includes initial_session autologin",
+    )
+    check(
+        "do-not-suspend.conf" in worker_py,
+        "installer removes the live-only logind do-not-suspend override",
+        "installer worker does not remove etc/systemd/logind.conf.d/do-not-suspend.conf",
+    )
+except SyntaxError as exc:
+    check(False, "installer worker parses", f"installer worker syntax error: {exc}")
+
+check(
+    "self.configure_installed_essential(" in worker_py,
+    "installer create_user applies the installed Essential-DE configuration",
+    "installer create_user does not call configure_installed_essential",
+)
+check(
+    "etc/greetd/config.toml" in worker_py,
+    "installer writes the installed greetd configuration",
+    "installer worker does not reference etc/greetd/config.toml",
+)
+check(
+    re.search(r"enable.{0,120}greetd", worker_py, re.DOTALL) is not None,
+    "installer enables greetd as the display manager",
+    "installer does not enable greetd",
+)
+for service_token in ("essential-de", "niri-mulios"):
+    check(
+        service_token in worker_py,
+        f"installer verifies required desktop package: {service_token}",
+        f"installer worker does not verify required desktop package: {service_token}",
+    )
+check(
+    "update-desktop-database" in worker_py and "kbuildsycoca" not in worker_py and "ksycoca" not in worker_py,
+    "installer finalize refreshes the desktop database without KDE caches",
+    "installer finalize still uses KDE caches or lacks update-desktop-database",
+)
+for forbidden_worker_token in (
+    "configure_installed_plasma", "install_desktop_effect", "configure_desktop_effect",
+    "kdeglobals", "kwinrc", "plasmarc", "ksplashrc", "kscreenlockerrc", "org.kde",
+    "BreezeDark", "kwin", "KWin",
+):
+    check(
+        forbidden_worker_token not in worker_py,
+        f"installer worker has no KDE/KWin reference: {forbidden_worker_token}",
+        f"installer worker still references KDE/KWin: {forbidden_worker_token}",
+    )
+
+if errors:
+    sys.exit(1)
+PY
+    then
         fail=1
-    else
-        echo "[OK] Glow Material is selected and its installer is pinned"
-    fi
-elif [[ "$THEME_VARIANT" == "rounded" ]]; then
-    if ! grep -q '__aurorae__svg__ROUNDED-DARK' "$PROFILE/airootfs/etc/xdg/kwinrc"; then
-        echo "[FAIL] ROUNDED build variant is missing its matching KWin selection"
-        fail=1
-    else
-        echo "[OK] ROUNDED build variant is selected"
-    fi
-elif [[ "$THEME_VARIANT" == "liquid-glass" ]]; then
-    if ! grep -q 'library=org.kde.breeze' "$PROFILE/airootfs/etc/xdg/kwinrc" ||
-       ! grep -q '^better_blur_dxEnabled=false$' "$PROFILE/airootfs/etc/xdg/kwinrc" ||
-       ! grep -q '^kwin4_effect_shapecornersEnabled=false$' "$PROFILE/airootfs/etc/xdg/kwinrc" ||
-       ! grep -q '^name=Layan$' "$PROFILE/airootfs/etc/xdg/plasmarc" ||
-       ! grep -q '^widgetStyle=Darkly$' "$PROFILE/airootfs/etc/xdg/kdeglobals" ||
-       ! grep -q '^Theme=WhiteSur-dark$' "$PROFILE/airootfs/etc/xdg/kdeglobals" ||
-       ! grep -q '^liquid-glass$' "$PROFILE/airootfs/etc/mulios/theme-variant" ||
-       ! grep -q '^LIQUID_GLASS_COMMIT="[0-9a-f]\{40\}"$' "$ROOT/scripts/install-liquid-glass-theme.sh"; then
-        echo "[FAIL] Liquid Glass safe-boot configuration or pinned installer is missing"
-        fail=1
-    else
-        echo "[OK] Liquid Glass safe-boot variant is selected with Layan, Darkly, WhiteSur and native Breeze"
     fi
 fi
 
+# ---------------------------------------------------------------------------
+# Flush scan, check result
+# ---------------------------------------------------------------------------
 if [[ "$fail" -ne 0 ]]; then
     echo "Static checks failed."
     exit 1

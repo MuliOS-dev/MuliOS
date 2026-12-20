@@ -296,8 +296,9 @@ by `mulios-profile`; the profile engine writes only the current profile keys,
 captures a safe baseline, and can restore or inspect state with
 `mulios-profile doctor`, `diff`, `reset`, `export`, and `import`.
 
-During installation, the profile is applied live with packages and services
-skipped, so the selected sysctl/sysfs state is copied into the target. After
+During installation, the profile is applied live with packages, services, and
+scheduler switching skipped, so the selected sysctl/sysfs state is copied into
+the target. After
 the system copy, the installer reads `mulios-profile preview <profile> --json`
 inside the live environment and installs repo packages in the target chroot
 only when the network is available. If the install is offline, it logs the
@@ -310,9 +311,19 @@ does not include per-profile software such as Steam, Docker, or ROCm/CUDA.
 installs repo packages with `pacman -S --needed --noconfirm`, warns instead of
 failing when offline, never removes packages from the previous profile, and
 disables services that belong only to the previous profile. `apply --boot`
-always skips package and service changes. MUpdate does not manage profile
-state or profile package manifests, and profile settings do not promise
-benchmarked performance improvements.
+always skips package and service changes.
+
+Profiles also select an optional sched_ext scheduler: Gaming requests
+`scx_lavd`, Code/AI/Study/Casual request `scx_bpfland`, and Privacy/Custom keep
+the kernel default EEVDF. The optional group `sched_ext` installs `scx-scheds`
+and `scx-tools` (`mulios-profile apply gaming --group sched_ext`). Without
+`scxctl` or when a switch fails, the engine warns and keeps the profile runtime
+settings with the kernel default scheduler. Gaming ships a GameMode
+`[custom]` start/end hook in `/usr/share/gamemode/gamemode.ini` (no process
+watcher); the hook uses `scxctl` best-effort and may require polkit
+authorization. Scheduler switching and GameMode hooks are UNTESTED on target
+hardware. MUpdate does not manage profile state or profile package manifests,
+and profile settings do not promise benchmarked performance improvements.
 
 The profile system is actively evolving.
 

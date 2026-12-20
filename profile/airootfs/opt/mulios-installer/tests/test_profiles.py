@@ -224,7 +224,7 @@ class FakeChrootTests(unittest.TestCase):
         self.worker("gaming").apply_live_profile()
         self.assertEqual(
             self.calls.read_text().strip(),
-            "apply gaming --no-packages --no-services",
+            "apply gaming --no-packages --no-services --no-scheduler",
         )
 
     def test_uses_sudo_when_present(self):
@@ -234,11 +234,11 @@ class FakeChrootTests(unittest.TestCase):
         self.worker("study").apply_live_profile()
         self.assertEqual(
             sudo_log.read_text().strip(),
-            "mulios-profile apply study --no-packages --no-services",
+            "mulios-profile apply study --no-packages --no-services --no-scheduler",
         )
         self.assertEqual(
             self.calls.read_text().strip(),
-            "apply study --no-packages --no-services",
+            "apply study --no-packages --no-services --no-scheduler",
         )
 
     def test_all_six_profiles_apply(self):
@@ -246,7 +246,7 @@ class FakeChrootTests(unittest.TestCase):
         for p in SIX:
             self.worker(p).apply_live_profile()
         self.assertEqual(self.calls.read_text().split("\n")[:6],
-                         [f"apply {p} --no-packages --no-services" for p in SIX])
+                         [f"apply {p} --no-packages --no-services --no-scheduler" for p in SIX])
 
     def test_missing_command(self):
         with self.assertRaises(nw.InstallError) as cm:
@@ -288,7 +288,7 @@ class FakeChrootTests(unittest.TestCase):
         w.apply_live_profile()
         self.assertEqual(
             self.calls.read_text().strip(),
-            "apply privacy --no-packages --no-services",
+            "apply privacy --no-packages --no-services --no-scheduler",
         )
 
     def test_kernel_independent_of_profile(self):

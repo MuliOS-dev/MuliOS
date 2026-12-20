@@ -2648,6 +2648,7 @@ default_image="/boot/{initramfs_name}"
                 profile,
                 "--no-packages",
                 "--no-services",
+                "--no-scheduler",
             ]
         )
         self.log(f"Applied MuliOS profile: {profile}")

@@ -274,19 +274,45 @@ KDE Plasma is not part of the desktop stack.
 
 ## Profiles
 
-MuliOS Arch is designed around configurable system profiles.
+MuliOS Arch uses one universal kernel with configurable runtime profiles. The
+installer offers six profiles:
 
-Current profile concepts include:
-
-* **Game Focused**
+* **Gaming**
 * **Code**
 * **AI**
 * **Study**
 * **Privacy**
 * **Casual**
 
-Profiles can influence installed software, system configuration, and
-performance-related settings.
+**Custom** is not shown in the installer. It is configured after installation with
+`sudo mulios-profile custom --set KEY=VALUE` and then applied with
+`sudo mulios-profile apply custom`.
+
+Profile definitions, validated runtime key ranges, repo packages, explicitly
+marked AUR packages, services, and optional groups live in the
+`linux-mulios-profiles` package schema
+(`/usr/share/mulios-profile/profile-schema.json`). Runtime settings are applied
+by `mulios-profile`; the profile engine writes only the current profile keys,
+captures a safe baseline, and can restore or inspect state with
+`mulios-profile doctor`, `diff`, `reset`, `export`, and `import`.
+
+During installation, the profile is applied live with packages and services
+skipped, so the selected sysctl/sysfs state is copied into the target. After
+the system copy, the installer reads `mulios-profile preview <profile> --json`
+inside the live environment and installs repo packages in the target chroot
+only when the network is available. If the install is offline, it logs the
+`pacman -S --needed ...` command to run after first boot. AUR packages (for
+example `protonup-qt` in Gaming) are never installed automatically and are
+listed for manual installation. The live ISO `packages.x86_64` stays lean and
+does not include per-profile software such as Steam, Docker, or ROCm/CUDA.
+
+`mulios-profile apply` (when run on an installed system without `--no-packages`)
+installs repo packages with `pacman -S --needed --noconfirm`, warns instead of
+failing when offline, never removes packages from the previous profile, and
+disables services that belong only to the previous profile. `apply --boot`
+always skips package and service changes. MUpdate does not manage profile
+state or profile package manifests, and profile settings do not promise
+benchmarked performance improvements.
 
 The profile system is actively evolving.
 

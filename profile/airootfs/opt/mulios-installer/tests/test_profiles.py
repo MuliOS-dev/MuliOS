@@ -2,12 +2,14 @@
 
 Run: python -m unittest discover tests
 """
+import json
 import os
 import sys
 import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -21,6 +23,7 @@ from config.settings import SUPPORTED_PROFILES  # noqa: E402
 from pages.desktop_page import DesktopPage  # noqa: E402
 from pages.profile_page import ProfilePage  # noqa: E402
 from pages.summary_page import SummaryPage  # noqa: E402
+from pages.welcome_page import WelcomePage  # noqa: E402
 
 APP = QApplication.instance() or QApplication([])
 SIX = ("gaming", "code", "ai", "study", "privacy", "casual")
@@ -102,6 +105,29 @@ class ProfilePageTests(unittest.TestCase):
         QTest.keyClick(self._card(page, "casual"), Qt.Key_Home)
         self.assertEqual(page.selected_profile(), "gaming")
 
+    def test_custom_profile_is_hidden_even_if_list_returns_it(self):
+        _write_executable(
+            self.bin / "mulios-profile",
+            'if [ "$1" = "list" ]; then printf "%s" "gaming code ai study privacy casual custom\\n"; exit 0; fi\n'
+            "exit 1\n",
+        )
+        page = self._page()
+        self.assertEqual(tuple(page.available_profiles()), SIX)
+        self.assertNotIn("custom", page.available_profiles())
+        self.assertNotIn("custom", [
+            slug for slug in page._slug_by_button.values()
+        ])
+        self.assertIn("Custom is configured after installation", page.subtitle.text())
+
+    def test_welcome_about_does_not_claim_mupdate_profile_setup(self):
+        page = WelcomePage()
+        self.addCleanup(page.deleteLater)
+        with mock.patch("pages.welcome_page.QMessageBox.information") as info:
+            page._show_about()
+        message = info.call_args.args[2]
+        self.assertNotIn("mupdate and update", message.lower())
+        self.assertIn("mulios-profile", message)
+
     def test_no_network_code(self):
         root = Path(__file__).resolve().parent.parent
         for rel in ("pages/profile_page.py", "backend/native_installer_worker.py",
@@ -131,6 +157,22 @@ class DesktopPageTests(unittest.TestCase):
         self.assertIn("Essential-DE (niri Wayland)", text)
         self.assertNotIn("Desktop effect", text)
         self.assertNotIn("KWin", text)
+
+    def test_summary_warns_that_offline_profile_packages_are_deferred(self):
+        page = SummaryPage()
+        self.addCleanup(page.deleteLater)
+        page.set_state(
+            {
+                "desktop_environment": "essential",
+                "disk": "/dev/vda",
+                "profile": "gaming",
+                "profile_name": "Gaming",
+            },
+            False,
+        )
+        text = page.summary_box.toPlainText()
+        self.assertIn("MuliOS profile:       Gaming", text)
+        self.assertIn("profile packages requiring the network", text)
 
 
 class FakeChrootTests(unittest.TestCase):
@@ -162,6 +204,16 @@ class FakeChrootTests(unittest.TestCase):
             + apply_body,
         )
 
+    def _profile_preview_command(self, preview, apply_body="exit 0\n"):
+        payload = json.dumps(preview)
+        _write_executable(
+            self.bin / "mulios-profile",
+            f'if [ "$1" = "list" ]; then printf "%s" "{LIST_OUTPUT}"; exit 0; fi\n'
+            f'if [ "$1" = "preview" ]; then echo preview >> {self.calls}; '
+            f"printf \"%s\" '{payload}'; exit 0; fi\n"
+            + apply_body,
+        )
+
     def worker(self, profile):
         w = nw.InstallWorker({"profile": profile})
         w.target = Path(self.tmp.name)
@@ -170,22 +222,31 @@ class FakeChrootTests(unittest.TestCase):
     def test_success_runs_apply_with_exact_argv(self):
         self._profile_command(f'echo "$@" > {self.calls}\n')
         self.worker("gaming").apply_live_profile()
-        self.assertEqual(self.calls.read_text().strip(), "apply gaming")
+        self.assertEqual(
+            self.calls.read_text().strip(),
+            "apply gaming --no-packages --no-services",
+        )
 
     def test_uses_sudo_when_present(self):
         sudo_log = Path(self.tmp.name) / "sudo_calls"
         self._exe("sudo", f'echo "$@" > {sudo_log}\nexec "$@"\n')
         self._profile_command(f'echo "$@" > {self.calls}\n')
         self.worker("study").apply_live_profile()
-        self.assertEqual(sudo_log.read_text().strip(), "mulios-profile apply study")
-        self.assertEqual(self.calls.read_text().strip(), "apply study")
+        self.assertEqual(
+            sudo_log.read_text().strip(),
+            "mulios-profile apply study --no-packages --no-services",
+        )
+        self.assertEqual(
+            self.calls.read_text().strip(),
+            "apply study --no-packages --no-services",
+        )
 
     def test_all_six_profiles_apply(self):
         self._profile_command(f'echo "$@" >> {self.calls}\n')
         for p in SIX:
             self.worker(p).apply_live_profile()
         self.assertEqual(self.calls.read_text().split("\n")[:6],
-                         [f"apply {p}" for p in SIX])
+                         [f"apply {p} --no-packages --no-services" for p in SIX])
 
     def test_missing_command(self):
         with self.assertRaises(nw.InstallError) as cm:
@@ -225,7 +286,10 @@ class FakeChrootTests(unittest.TestCase):
         w.state["skip_mupdate"] = True
         w.configure_mupdate()
         w.apply_live_profile()
-        self.assertEqual(self.calls.read_text().strip(), "apply privacy")
+        self.assertEqual(
+            self.calls.read_text().strip(),
+            "apply privacy --no-packages --no-services",
+        )
 
     def test_kernel_independent_of_profile(self):
         for p in SIX:
@@ -243,6 +307,125 @@ class FakeChrootTests(unittest.TestCase):
         with self.assertRaises(nw.InstallError) as cm:
             self.worker("ai").apply_live_profile()
         self.assertIn("not available", str(cm.exception))
+
+    def test_profile_preview_is_parsed_and_cached(self):
+        self._profile_preview_command(
+            {"packages": {"repo": ["base-devel", "git"], "aur": []}}
+        )
+        worker = self.worker("code")
+        self.assertEqual(
+            worker.profile_preview("code")["packages"]["repo"],
+            ["base-devel", "git"],
+        )
+        worker.profile_preview("code")
+        self.assertEqual(self.calls.read_text().splitlines(), ["preview"])
+
+    def test_install_profile_packages_online_and_aur_note(self):
+        self._profile_preview_command(
+            {
+                "packages": {
+                    "repo": ["steam", "gamemode"],
+                    "aur": ["protonup-qt"],
+                }
+            }
+        )
+        worker = self.worker("gaming")
+        worker.network_available = True
+        with mock.patch.object(worker, "pacman_install") as pacman_install:
+            worker.install_profile_packages()
+        pacman_install.assert_called_once_with(["steam", "gamemode"])
+        log = nw.LOG_PATH.read_text(encoding="utf-8")
+        self.assertIn("AUR packages are not installed automatically", log)
+        self.assertIn("protonup-qt", log)
+        self.assertIn("Installing profile packages: steam gamemode", log)
+
+    def test_install_profile_packages_offline_is_clear_and_not_fatal(self):
+        self._profile_preview_command(
+            {"packages": {"repo": ["steam", "gamemode"], "aur": []}}
+        )
+        worker = self.worker("gaming")
+        worker.network_available = False
+        with mock.patch.object(worker, "pacman_install") as pacman_install:
+            worker.install_profile_packages()
+        pacman_install.assert_not_called()
+        log = nw.LOG_PATH.read_text(encoding="utf-8")
+        self.assertIn("Offline mode: profile packages are not installed now", log)
+        self.assertIn("pacman -S --needed steam gamemode", log)
+
+    def test_install_profile_packages_failure_is_a_warning(self):
+        self._profile_preview_command(
+            {"packages": {"repo": ["base-devel", "git", "docker"], "aur": []}}
+        )
+        worker = self.worker("code")
+        worker.network_available = True
+        with mock.patch.object(
+            worker, "pacman_install", side_effect=nw.InstallError("network broke")
+        ):
+            worker.install_profile_packages()
+        log = nw.LOG_PATH.read_text(encoding="utf-8")
+        self.assertIn("Profile packages could not be installed: network broke", log)
+        self.assertIn("pacman -S --needed base-devel git docker", log)
+
+    def test_install_profile_packages_handles_missing_preview_command(self):
+        _write_executable(self.bin / "mulios-profile", "exit 1\n")
+        worker = self.worker("gaming")
+        worker.network_available = True
+        with mock.patch.object(worker, "pacman_install") as pacman_install:
+            worker.install_profile_packages()
+        pacman_install.assert_not_called()
+
+    def test_enable_profile_services_in_target_chroot(self):
+        services_log = Path(self.tmp.name) / "services_calls"
+        self._exe("systemctl", f'echo "$@" >> {services_log}\nexit 0\n')
+        self._profile_preview_command(
+            {"services": {"enable": ["docker.service"], "disable": []}}
+        )
+        worker = self.worker("code")
+        worker.enable_profile_services()
+        self.assertEqual(
+            services_log.read_text().strip(), "enable docker.service"
+        )
+        log = nw.LOG_PATH.read_text(encoding="utf-8")
+        self.assertIn("Enabled profile services: docker.service", log)
+
+    def test_enable_profile_services_failure_is_a_warning(self):
+        self._exe("systemctl", "echo failed >&2; exit 1\n")
+        self._profile_preview_command(
+            {"services": {"enable": ["docker.service"], "disable": []}}
+        )
+        worker = self.worker("code")
+        worker.enable_profile_services()
+        log = nw.LOG_PATH.read_text(encoding="utf-8")
+        self.assertIn("Could not enable profile services", log)
+
+    def test_live_iso_packages_stay_lean(self):
+        repo_root = Path(__file__).resolve().parents[4]
+        packages = {
+            line.strip()
+            for line in (repo_root / "packages.x86_64").read_text(
+                encoding="utf-8"
+            ).splitlines()
+            if line.strip() and not line.startswith("#")
+        }
+        self.assertIn("linux-mulios-profiles", packages)
+        for forbidden in (
+            "steam",
+            "gamemode",
+            "mangohud",
+            "lutris",
+            "wine",
+            "vulkan-tools",
+            "base-devel",
+            "docker",
+            "libreoffice-fresh",
+            "zotero",
+            "firewalld",
+            "dnscrypt-proxy",
+            "rocm-hip-sdk",
+            "cuda",
+            "scx-scheds",
+        ):
+            self.assertNotIn(forbidden, packages)
 
 
 if __name__ == "__main__":

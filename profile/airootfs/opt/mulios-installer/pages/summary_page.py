@@ -57,14 +57,15 @@ class SummaryPage(QWidget):
             f"Multilib:             {'Enabled' if state.get('enable_multilib') else 'Disabled'}",
             f"Extra packages:       {' '.join(state.get('extra_packages', [])) or '(none)'}",
             f"Internet:             {'Connected' if internet_connected else 'Not connected'}",
-            f"MuliOS profile:       {state.get('profile_name', state.get('profile', 'generic'))}",
+            f"MuliOS profile:       {state.get('profile_name', state.get('profile', 'Casual'))}",
         ]
 
         if not internet_connected:
             lines.append(
                 "\nNote: installation will use the packages already available "
                 "in the MuliOS installation environment. Additional packages "
-                "requiring the network may need to be installed after first boot."
+                "and profile packages requiring the network may need to be "
+                "installed after first boot."
             )
 
         self.summary_box.setPlainText("\n".join(lines))

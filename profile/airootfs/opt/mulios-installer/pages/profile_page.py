@@ -56,7 +56,10 @@ class ProfilePage(QWidget):
         title.setWordWrap(True)
         layout.addWidget(title)
 
-        self.subtitle = QLabel("Available profiles are read from mulios-profile.")
+        self.subtitle = QLabel(
+            "Available profiles are read from mulios-profile. "
+            "Custom is configured after installation with mulios-profile."
+        )
         self.subtitle.setObjectName("SubtitleLabel")
         self.subtitle.setWordWrap(True)
         layout.addWidget(self.subtitle)
@@ -150,7 +153,10 @@ class ProfilePage(QWidget):
 
     def _profiles_loaded(self, discovered):
         self._render_profiles(discovered)
-        self.subtitle.setText(f"Loaded {len(discovered)} profiles from mulios-profile.")
+        self.subtitle.setText(
+            f"Loaded {len(discovered)} profiles from mulios-profile. "
+            "Custom is configured after installation with mulios-profile."
+        )
         self.refresh_button.setText("Refresh profiles")
         self.refresh_button.setEnabled(True)
 

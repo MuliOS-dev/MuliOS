@@ -45,6 +45,7 @@ class InstallWorker(QThread):
         self.kernel_package = "linux-mulios"
         self.kernel_release = None
         self.kernel_image_name = None
+        self._profile_preview_cache = {}
         self.install_started_at = None
         self.install_finished_at = None
 
@@ -2639,8 +2640,138 @@ default_image="/boot/{initramfs_name}"
             )
 
         self.log(f"Applying selected MuliOS profile before copying: {profile}")
-        self.run_command(["sudo", "mulios-profile", "apply", profile])
+        self.run_command(
+            [
+                "sudo",
+                "mulios-profile",
+                "apply",
+                profile,
+                "--no-packages",
+                "--no-services",
+            ]
+        )
         self.log(f"Applied MuliOS profile: {profile}")
+
+    def profile_preview(self, profile):
+        profile = str(profile).strip().lower()
+        allowed = {"gaming", "code", "ai", "study", "privacy", "casual"}
+        if profile not in allowed:
+            raise InstallError(f"Unknown MuliOS profile: {profile}")
+        if profile in self._profile_preview_cache:
+            return self._profile_preview_cache[profile]
+        output = self.run_command(
+            ["mulios-profile", "preview", profile, "--json"],
+            check=False,
+        )
+        try:
+            data = json.loads(output)
+        except (TypeError, ValueError) as exc:
+            self.log(
+                f"WARNING: Could not parse mulios-profile preview for {profile}: {exc}"
+            )
+            data = None
+        else:
+            if not isinstance(data, dict):
+                self.log(
+                    f"WARNING: mulios-profile preview for {profile} was not a JSON object."
+                )
+                data = None
+        self._profile_preview_cache[profile] = data
+        return data
+
+    def install_profile_packages(self):
+        profile = str(self.state.get("profile", "casual")).strip().lower()
+        if profile not in {"gaming", "code", "ai", "study", "privacy", "casual"}:
+            return
+        try:
+            preview = self.profile_preview(profile)
+        except Exception as exc:
+            self.log(
+                f"WARNING: Profile package preview unavailable: {exc}; "
+                "profile packages were skipped."
+            )
+            return
+        if preview is None:
+            self.log(
+                "WARNING: Profile package preview unavailable; profile packages were skipped."
+            )
+            return
+        packages_block = preview.get("packages") or {}
+        repo_packages = [
+            str(package)
+            for package in packages_block.get("repo", [])
+            if str(package).strip()
+        ]
+        aur_packages = [
+            str(package)
+            for package in packages_block.get("aur", [])
+            if str(package).strip()
+        ]
+        if aur_packages:
+            self.log(
+                "AUR packages are not installed automatically; install manually "
+                "after first boot: " + " ".join(aur_packages)
+            )
+        if not repo_packages:
+            self.log("Profile manifest has no repo packages to install.")
+            return
+        install_command = "pacman -S --needed " + " ".join(repo_packages)
+        if not self.network_available:
+            self.log(
+                "Offline mode: profile packages are not installed now: "
+                + " ".join(repo_packages)
+                + ". Install after first boot with: "
+                + install_command
+            )
+            return
+        self.log("Installing profile packages: " + " ".join(repo_packages))
+        try:
+            self.pacman_install(repo_packages)
+        except Exception as exc:
+            self.log(
+                f"WARNING: Profile packages could not be installed: {exc}; "
+                "install after first boot with: "
+                + install_command
+            )
+            return
+        self.log("Profile package installation finished: " + " ".join(repo_packages))
+
+    def enable_profile_services(self):
+        profile = str(self.state.get("profile", "casual")).strip().lower()
+        if profile not in {"gaming", "code", "ai", "study", "privacy", "casual"}:
+            return
+        try:
+            preview = self.profile_preview(profile)
+        except Exception as exc:
+            self.log(
+                f"WARNING: Profile service preview unavailable: {exc}; "
+                "profile services were skipped."
+            )
+            return
+        if preview is None:
+            self.log(
+                "WARNING: Profile service preview unavailable; profile services were skipped."
+            )
+            return
+        services_block = preview.get("services") or {}
+        services = [
+            str(service)
+            for service in services_block.get("enable", [])
+            if str(service).strip()
+        ]
+        if not services:
+            return
+        self.log("Enabling profile services: " + " ".join(services))
+        try:
+            self.chroot(["systemctl", "enable", *services])
+        except Exception as exc:
+            self.log(
+                f"WARNING: Could not enable profile services: {exc}; "
+                "enable them after first boot: systemctl enable "
+                + " ".join(services)
+            )
+            return
+        self.log("Enabled profile services: " + " ".join(services))
 
     # ------------------------------------------------------------------
     # MUpdate
@@ -3618,6 +3749,7 @@ default_image="/boot/{initramfs_name}"
             self.progress.emit(73)
 
             self.install_extra_packages()
+            self.install_profile_packages()
             self.progress.emit(77)
 
             self.progress.emit(81)
@@ -3629,6 +3761,7 @@ default_image="/boot/{initramfs_name}"
             self.progress.emit(86)
 
             self.enable_services()
+            self.enable_profile_services()
             self.progress.emit(93)
 
             # Generate initramfs for the profile-installed kernel before

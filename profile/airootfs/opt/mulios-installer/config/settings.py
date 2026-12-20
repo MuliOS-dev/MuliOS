@@ -23,12 +23,14 @@ RELEASE_NOTES_URL = "https://github.com/MuliOS-dev"
 PROFILE_DESCRIPTIONS = {
     "ai": ("AI", "For AI development and machine-learning workloads."),
     "code": ("Code", "For programming, software development, and build tools."),
-    "gaming": ("Gaming", "For gaming workloads and gaming-focused kernel packages."),
+    "gaming": ("Gaming", "For low-latency gaming, graphics, and streaming workloads."),
     "study": ("Study", "For studying, learning, and everyday schoolwork."),
     "privacy": ("Privacy", "For users who prioritize privacy-focused configuration."),
     "casual": ("Casual", "For everyday computing, browsing, and general use."),
 }
 
+# Custom is configured after installation with mulios-profile and is never
+# offered by the installer.
 SUPPORTED_PROFILES = ("gaming", "code", "ai", "study", "privacy", "casual")
 
 PROFILES = [

@@ -56,7 +56,8 @@ class WelcomePage(QWidget):
             f"{APP_NAME}\n{VERSION_STRING}\n\n"
             f"{DISTRO_NAME} is built on Arch Linux. This installer is a "
             "native installer for MuliOS - it does not reimplement Arch "
-            "installation logic. Post-install profile setup is handled "
-            "by mupdate and update.",
+            "installation logic. The selected workload profile is applied by "
+            "the installer and can later be changed with mulios-profile or "
+            "MuliOS Settings.",
         )
 

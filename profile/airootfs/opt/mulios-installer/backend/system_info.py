@@ -8,6 +8,40 @@ timezones and networking).
 import json
 import subprocess
 
+try:
+    from backend import disk_plan
+except ImportError:  # pragma: no cover - direct tool use
+    import disk_plan  # type: ignore
+
+
+def disk_layout(disk_path: str) -> dict:
+    """Return partitions and unallocated free regions for one whole disk."""
+    layout = {"disk": disk_path, "size": 0, "partitions": [], "free_regions": []}
+    try:
+        out = subprocess.run(
+            [
+                "lsblk", "-J", "-b",
+                "-o",
+                "NAME,PATH,SIZE,TYPE,FSTYPE,PARTTYPE,PARTTYPENAME,PARTLABEL,LABEL,MOUNTPOINTS",
+                disk_path,
+            ],
+            capture_output=True, text=True, check=True, timeout=15,
+        )
+        layout = disk_plan.layout_from_lsblk(disk_path, out.stdout)
+    except Exception:
+        return layout
+
+    try:
+        parted_out = subprocess.run(
+            ["parted", "-s", "-m", disk_path, "unit", "B", "print", "free"],
+            capture_output=True, text=True, check=False, timeout=15,
+        )
+        if parted_out.stdout:
+            layout["free_regions"] = disk_plan.parse_parted_free(parted_out.stdout)
+    except Exception:
+        pass
+    return layout
+
 
 def list_disks() -> list[dict]:
     """Return whole disks with enough metadata for safe selection."""
@@ -27,16 +61,22 @@ def list_disks() -> list[dict]:
     for dev in data.get("blockdevices", []):
         if dev.get("type") != "disk":
             continue
+        path = f"/dev/{dev['name']}"
         mountpoints = [
             point for point in (dev.get("mountpoints") or []) if point
         ]
+        layout = disk_layout(path)
+        free_bytes = sum(int(region.get("size") or 0) for region in layout["free_regions"])
         disks.append({
-            "path": f"/dev/{dev['name']}",
+            "path": path,
             "size": dev.get("size", ""),
             "model": dev.get("model") or "Unknown",
             "removable": bool(dev.get("rm", False)),
             "transport": dev.get("tran") or "",
             "mountpoints": mountpoints,
+            "partitions": layout["partitions"],
+            "free_bytes": free_bytes,
+            "layout": layout,
         })
     return disks
 

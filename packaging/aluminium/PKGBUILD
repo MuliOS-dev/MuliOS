@@ -31,29 +31,16 @@ prepare() {
 }
 
 build() {
+    # Runtime glass code is linked into Essential-DE and Vitrine. Keep the
+    # package lightweight; do not build the QA example or install docs.
     cd "$srcdir/aluminium"
-    export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
-    cargo build --release --locked --example phase6_visual_qa
 }
 
 package() {
     cd "$srcdir/aluminium"
 
-    install -Dm755 target/release/examples/phase6_visual_qa \
-        "$pkgdir/usr/bin/aluminium-phase6-qa"
-
     install -d "$pkgdir/usr/share/aluminium/shaders" \
-        "$pkgdir/usr/share/aluminium/protocols" \
-        "$pkgdir/usr/share/aluminium/docs"
+        "$pkgdir/usr/share/aluminium/protocols"
     cp -a shaders/. "$pkgdir/usr/share/aluminium/shaders/"
     cp -a protocols/. "$pkgdir/usr/share/aluminium/protocols/"
-
-    if [[ -f README.md ]]; then
-        install -Dm644 README.md "$pkgdir/usr/share/aluminium/docs/README.md"
-    fi
-    if [[ -d docs ]]; then
-        while IFS= read -r -d '' doc; do
-            install -Dm644 "$doc" "$pkgdir/usr/share/aluminium/docs/$(basename "$doc")"
-        done < <(find docs -maxdepth 1 -type f -name '*.md' -print0)
-    fi
 }

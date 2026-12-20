@@ -8,12 +8,19 @@ fi
 
 passwd -d liveuser
 
-# greetd runs its greeter as the unprivileged greeter user. The package ships a
-# sysusers.d entry; create it explicitly so offline builds stay deterministic.
+# greetd runs its graphical greeter as the unprivileged greeter user. The
+# package ships a sysusers.d entry; create it explicitly so offline builds stay
+# deterministic.
 if ! id greeter >/dev/null 2>&1; then
     useradd -r -d /var/lib/greetd -s /bin/bash greeter
 fi
 install -d -o greeter -g greeter -m 0700 /var/lib/greetd
+install -d -o greeter -g greeter -m 0755 /var/lib/regreet /var/log/regreet
+for group in video render input; do
+    if getent group "$group" >/dev/null 2>&1; then
+        usermod -aG "$group" greeter 2>/dev/null || true
+    fi
+done
 
 # Ensure core home & XDG directories exist with liveuser ownership before
 # copying skeleton files.
@@ -69,7 +76,9 @@ for launcher in \
     /usr/local/bin/mulios-credits \
     /usr/local/bin/mulios-session \
     /usr/local/bin/mulios-polkit-agent \
-    /usr/local/bin/mulios-logout
+    /usr/local/bin/mulios-logout \
+    /usr/local/bin/mulios-first-pacman-sync \
+    /etc/NetworkManager/dispatcher.d/90-mulios-first-sync
 do
     if [ -f "$launcher" ]; then
         chmod 0755 "$launcher"
@@ -83,3 +92,7 @@ chmod 0755 /home/liveuser/Desktop/*.desktop /etc/skel/Desktop/*.desktop 2>/dev/n
 if [ -f /usr/bin/mulios-taskmanager ]; then
     chmod 0755 /usr/bin/mulios-taskmanager
 fi
+
+# Keep the NetworkManager dispatcher running so the first-Internet pacman
+# database sync fires immediately after a connection becomes active.
+systemctl enable NetworkManager-dispatcher.service 2>/dev/null || true

@@ -9,14 +9,19 @@ spawn-at-startup "/usr/local/bin/mulios-polkit-agent"
 spawn-at-startup "essential-idle"
 spawn-at-startup "sh" "-c" "sleep 2; exec blueman-applet"
 
+environment {
+    GTK_THEME "Adwaita:dark"
+    QT_QPA_PLATFORM "wayland"
+}
+
 // Blur settings written by Essential Settings.
 include "essential-glass.kdl"
 
-// Let the panel and launcher sample the live desktop through Aluminium's
-// ext-background-snapshot-v1 protocol. xray false keeps the compositor blur
-// fallback over windows too.
+// Let the panel, launcher and widgets sample the live desktop through
+// Aluminium's ext-background-snapshot-v1 protocol. xray false keeps the
+// compositor blur fallback over windows too.
 layer-rule {
-    match namespace="^(essential-panel|essential-menu)$"
+    match namespace="^(essential-panel|essential-menu|essential-widgets)$"
     background-snapshot true
     background-effect {
         xray false
@@ -48,12 +53,26 @@ window-rule {
     }
 }
 
+// Polkit authentication dialogs match the desktop glass style.
+window-rule {
+    match app-id=r#"^polkit-gnome"#
+    open-floating true
+    geometry-corner-radius 22
+    clip-to-geometry true
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
 hotkey-overlay {
     skip-at-startup
 }
 
+// Every window keeps the same rounded corners as Essential Settings and Vitrine.
 window-rule {
-    open-floating true
+    geometry-corner-radius 22
+    clip-to-geometry true
 }
 
 binds {

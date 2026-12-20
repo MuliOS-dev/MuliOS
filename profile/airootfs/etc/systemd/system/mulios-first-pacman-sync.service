@@ -1,0 +1,9 @@
+[Unit]
+Description=Sync pacman databases after the first successful Internet connection
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=!/var/lib/mulios/first-pacman-sync.done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/mulios-first-pacman-sync

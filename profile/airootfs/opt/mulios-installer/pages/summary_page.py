@@ -16,7 +16,7 @@ class SummaryPage(QWidget):
         layout.addWidget(title)
 
         warning = QLabel(
-            "Review your choices below. Clicking Install erases the selected "
+            "Review your choices below. Clicking Install modifies the selected "
             "disk and cannot be undone."
         )
         warning.setObjectName("SubtitleLabel")
@@ -39,8 +39,15 @@ class SummaryPage(QWidget):
         desktop_label = {
             "essential": "Essential-DE (niri Wayland)",
         }.get(desktop, desktop or "None / minimal")
+        mode = str(state.get("install_mode", "erase"))
+        mode_label = state.get("install_mode_summary") or (
+            "Install alongside existing systems (dual-boot)"
+            if mode == "alongside"
+            else "Erase disk"
+        )
         lines = [
-            f"Disk to erase:        {state.get('disk', '(none)')}",
+            f"Disk:                 {state.get('disk', '(none)')}",
+            f"Install mode:         {mode_label}",
             f"Filesystem:           {state.get('filesystem', 'ext4')}",
             f"Encryption:           {'Enabled' if state.get('encrypt_disk') else 'Disabled'}",
             f"Swap:                 {'Enabled' if state.get('enable_swap') else 'Disabled'}",
@@ -59,6 +66,18 @@ class SummaryPage(QWidget):
             f"Internet:             {'Connected' if internet_connected else 'Not connected'}",
             f"MuliOS profile:       {state.get('profile_name', state.get('profile', 'Casual'))}",
         ]
+
+        if mode == "alongside":
+            lines.append(
+                "\nDual-boot mode keeps existing partitions and reuses the "
+                "existing EFI System Partition. MuliOS is installed on a new "
+                "root partition in unallocated space, and GRUB detects other "
+                "operating systems."
+            )
+        else:
+            lines.append(
+                "\nWARNING: Erase-disk mode destroys all data on the disk."
+            )
 
         if not internet_connected:
             lines.append(

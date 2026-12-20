@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# NetworkManager runs this as root for interface events. Trigger the first
+# package database sync without blocking the connection event.
+set -uo pipefail
+
+action="${2:-}"
+case "$action" in
+    up|dhcp4-change|dhcp6-change|connectivity-change|vpn-up) ;;
+    *) exit 0 ;;
+esac
+
+if [ -e /var/lib/mulios/first-pacman-sync.done ]; then
+    exit 0
+fi
+
+if command -v systemctl >/dev/null 2>&1; then
+    systemctl start --no-block mulios-first-pacman-sync.service >/dev/null 2>&1 || true
+fi
+exit 0

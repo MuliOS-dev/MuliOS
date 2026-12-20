@@ -39,6 +39,7 @@ thunar
 
 # Hardware
 alsa-utils
+alsa-ucm-conf
 sof-firmware
 usbutils
 pciutils
@@ -56,12 +57,14 @@ bluez
 bluez-utils
 blueman
 
-# Graphics
+# Graphics and hardware drivers
 mesa
 vulkan-radeon
 vulkan-intel
 vulkan-swrast
 libva
+libva-intel-driver
+intel-media-driver
 xwayland-satellite
 xorg-xwayland
 
@@ -71,7 +74,8 @@ aluminium
 essential-de
 vitrine
 greetd
-greetd-tuigreet
+greetd-regreet
+cage
 
 # Desktop applications and system integration
 zenity
@@ -87,14 +91,13 @@ gst-plugins-bad
 gst-plugins-ugly
 gst-libav
 gst-plugin-va
-pavucontrol
 wl-clipboard
 grim
 slurp
 adwaita-icon-theme
 desktop-file-utils
 webkit2gtk-4.1
-radeontop
+os-prober
 
 # Portals
 xdg-desktop-portal
@@ -133,11 +136,9 @@ livecd-sounds
 python
 python-psutil
 pyside6
-qt6-webengine
-qt6-tools
 jq
 unzip
-p7zip
+7zip
 linux-mulios-profiles
 plymouth
 linux-firmware-nvidia

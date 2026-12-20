@@ -12,10 +12,78 @@ from pathlib import Path
 
 from PySide6.QtCore import QThread, Signal
 
+try:
+    from backend import disk_plan
+except ImportError:  # pragma: no cover
+    import disk_plan  # type: ignore
+
 
 LOG_PATH = Path("/var/log/mulios/install.log")
 TARGET = Path("/mnt")
 SWAP_SIZE = "4G"
+
+REGREET_CONFIG_TOML = """[background]
+path = "/usr/share/backgrounds/mulios/wallpaper.png"
+fit = "Cover"
+
+[GTK]
+application_prefer_dark_theme = true
+cursor_theme_name = "Adwaita"
+font_name = "DejaVu Sans 14"
+icon_theme_name = "Adwaita"
+theme_name = "Adwaita-dark"
+
+[commands]
+reboot = ["systemctl", "reboot"]
+poweroff = ["systemctl", "poweroff"]
+"""
+
+
+def driver_packages_for_lspci(lspci_text: str) -> list[str]:
+    """Map detected PCI hardware to Arch driver/firmware packages.
+
+    Pure helper so the mapping can be tested without touching the host.
+    """
+    packages: list[str] = []
+
+    def add(name: str) -> None:
+        if name not in packages:
+            packages.append(name)
+
+    for raw_line in (lspci_text or "").splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        lower = line.lower()
+        is_display = any(
+            token in lower
+            for token in (
+                "vga compatible controller",
+                "3d controller",
+                "display controller",
+            )
+        )
+        is_wireless = any(
+            token in lower
+            for token in ("network controller", "wireless", "wi-fi", "802.11")
+        )
+        is_audio = "audio device" in lower or "multimedia audio controller" in lower
+
+        if is_display and ("[8086:" in line or "intel" in lower):
+            add("vulkan-intel")
+            add("intel-media-driver")
+            add("libva-intel-driver")
+        if is_display and ("[1002:" in line or "advanced micro devices" in lower or "amd/ati" in lower):
+            add("vulkan-radeon")
+        if is_display and ("[10de:" in line or "nvidia" in lower):
+            add("nvidia-open-dkms")
+            add("nvidia-utils")
+        if is_wireless and ("[14e4:" in line or "broadcom" in lower):
+            add("broadcom-wl-dkms")
+        if is_audio:
+            add("alsa-ucm-conf")
+            add("sof-firmware")
+    return packages
 
 
 class InstallError(RuntimeError):
@@ -42,6 +110,7 @@ class InstallWorker(QThread):
         self.boot_partition = None
         self.root_partition = None
         self.root_device = None
+        self.esp_shared = False
         self.kernel_package = "linux-mulios"
         self.kernel_release = None
         self.kernel_image_name = None
@@ -362,11 +431,16 @@ class InstallWorker(QThread):
                     mountpoint
                 )
 
-        if mounted_paths:
+        if mounted_paths and self.install_mode() != "alongside":
             raise InstallError(
                 "The selected disk has mounted filesystems and "
                 "cannot be erased: " +
                 ", ".join(mounted_paths)
+            )
+        if mounted_paths:
+            self.log(
+                "Existing mounted partitions will be left untouched: "
+                + ", ".join(mounted_paths)
             )
 
         # Require enough space for the 1 GiB EFI partition,
@@ -536,9 +610,135 @@ class InstallWorker(QThread):
             disk + "2",
         )
 
+    def install_mode(self) -> str:
+        mode = str(self.state.get("install_mode", "erase")).strip().lower()
+        if mode not in {"erase", "alongside"}:
+            raise InstallError(f"Unsupported install mode: {mode}")
+        return mode
+
     # ------------------------------------------------------------------
     # Disk preparation
     # ------------------------------------------------------------------
+
+    def read_disk_layout(self, disk: str) -> dict:
+        lsblk_result = subprocess.run(
+            [
+                "lsblk",
+                "-J",
+                "-b",
+                "-o",
+                "NAME,PATH,SIZE,TYPE,FSTYPE,PARTTYPE,PARTTYPENAME,PARTLABEL,LABEL,MOUNTPOINTS",
+                disk,
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        parted_result = subprocess.run(
+            ["parted", "-s", "-m", disk, "unit", "B", "print", "free"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if lsblk_result.returncode != 0 or not lsblk_result.stdout.strip():
+            raise InstallError(f"Could not read disk layout for {disk}.")
+        return disk_plan.layout_from_commands(
+            disk,
+            lsblk_result.stdout,
+            parted_result.stdout if parted_result.returncode == 0 else "",
+        )
+
+    def partition_disk_alongside(self):
+        disk = self.disk()
+        layout = self.read_disk_layout(disk)
+        plan = disk_plan.plan_alongside_install(layout)
+        if not plan.get("ok"):
+            raise InstallError(plan.get("error", "Dual-boot layout is not possible."))
+
+        esp = plan["esp"]["path"]
+        existing_paths = [item["path"] for item in layout.get("partitions", [])]
+        self.boot_partition = esp
+        self.esp_shared = True
+
+        self.log(
+            f"Dual-boot mode: keeping {len(existing_paths)} existing partition(s) "
+            f"and reusing EFI System Partition {esp}."
+        )
+        self.log(
+            f"Creating MuliOS root partition in unallocated space: "
+            f"{plan['root_start']}..{plan['root_end']} bytes "
+            f"({plan['root_size'] / (1024 ** 3):.1f} GiB)."
+        )
+        self.progress.emit(4)
+
+        start = str(plan["root_start"])
+        end = str(plan["root_end"])
+        try:
+            self.run_command(
+                [
+                    "parted",
+                    "-s",
+                    "-a",
+                    "none",
+                    disk,
+                    "unit",
+                    "B",
+                    "mkpart",
+                    "MuliOS Root",
+                    f"{start}B",
+                    f"{end}B",
+                ]
+            )
+        except InstallError:
+            # Fallback for disks where parted's byte syntax is rejected.
+            sector_size = 512
+            size_result = subprocess.run(
+                ["blockdev", "--getss", disk],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if size_result.returncode == 0 and size_result.stdout.strip().isdigit():
+                sector_size = int(size_result.stdout.strip())
+            start_sector = (int(start) + sector_size - 1) // sector_size
+            end_sector = int(end) // sector_size
+            size_sectors = max(0, end_sector - start_sector)
+            if size_sectors <= 0:
+                raise
+            script = (
+                f"start={start_sector}, size={size_sectors}, "
+                'type=linux, name="MuliOS Root"\n'
+            )
+            self.run_command(
+                ["sfdisk", "--append", "--no-reread", disk],
+                input_text=script,
+            )
+
+        self.run_command(["partprobe", disk], check=False)
+        self.run_command(["udevadm", "settle"])
+
+        new_layout = self.read_disk_layout(disk)
+        new_partitions = [
+            item
+            for item in new_layout.get("partitions", [])
+            if item["path"] not in existing_paths
+        ]
+        if not new_partitions:
+            raise InstallError(
+                "The new MuliOS root partition was not created in the free space."
+            )
+        root = new_partitions[-1]["path"]
+        self.root_partition = root
+        self.root_device = root
+        self.log(f"Existing EFI System Partition: {esp}")
+        self.log(f"New MuliOS root partition: {root}")
+        self.progress.emit(8)
+        return esp, root
+
+    def partition_disk(self):
+        if self.install_mode() == "alongside":
+            return self.partition_disk_alongside()
+        return self.partition_disk_erase()
 
     def unmount_disk_partitions(
         self,
@@ -584,7 +784,7 @@ class InstallWorker(QThread):
                 check=False,
             )
 
-    def partition_disk(self):
+    def partition_disk_erase(self):
         disk = self.disk()
 
         boot, root = self.partition_names(
@@ -833,20 +1033,25 @@ class InstallWorker(QThread):
                 f"Unsupported filesystem: {filesystem}"
             )
 
-        self.log(
-            "Formatting EFI system partition..."
-        )
+        if self.install_mode() == "alongside":
+            self.log(
+                f"Keeping existing EFI System Partition {boot} (shared with other systems)."
+            )
+        else:
+            self.log(
+                "Formatting EFI system partition..."
+            )
 
-        self.run_command(
-            [
-                "mkfs.fat",
-                "-F",
-                "32",
-                "-n",
-                "MULIOS_EFI",
-                boot,
-            ]
-        )
+            self.run_command(
+                [
+                    "mkfs.fat",
+                    "-F",
+                    "32",
+                    "-n",
+                    "MULIOS_EFI",
+                    boot,
+                ]
+            )
 
         self.log(
             f"Formatting root filesystem as {filesystem}..."
@@ -2510,7 +2715,8 @@ default_image="/boot/{initramfs_name}"
             "aluminium",
             "vitrine",
             "greetd",
-            "greetd-tuigreet",
+            "greetd-regreet",
+            "cage",
             "thunar",
             "xdg-desktop-portal",
             "xdg-desktop-portal-gtk",
@@ -2571,7 +2777,7 @@ default_image="/boot/{initramfs_name}"
         for manager in ("sddm", "lightdm", "gdm"):
             self.chroot(["systemctl", "disable", manager], check=False)
 
-        # Installed systems use the tuigreet greeter for interactive login.
+        # Installed systems use the graphical ReGreet greeter under Cage.
         # The live ISO's [initial_session] liveuser autologin is intentionally
         # not copied into this configuration.
         greetd_config = self.target / "etc/greetd/config.toml"
@@ -2581,14 +2787,40 @@ default_image="/boot/{initramfs_name}"
             "vt = 1\n"
             "\n"
             "[default_session]\n"
-            "command = \"/usr/bin/tuigreet --time --remember --cmd "
-            "/usr/local/bin/mulios-session\"\n"
+            "command = \"dbus-run-session cage -s -mlast -- regreet\"\n"
             "user = \"greeter\"\n",
             mode=0o644,
         )
+        self.write_file(
+            self.target / "etc/greetd/regreet.toml",
+            REGREET_CONFIG_TOML,
+            mode=0o644,
+        )
+        self.chroot(
+            [
+                "bash", "-c",
+                "id greeter >/dev/null 2>&1 || "
+                "useradd -r -d /var/lib/greetd -s /bin/bash greeter",
+            ],
+            check=False,
+        )
+        for directory, mode in (
+            ("/var/lib/greetd", "0700"),
+            ("/var/lib/regreet", "0755"),
+            ("/var/log/regreet", "0755"),
+        ):
+            self.chroot(
+                [
+                    "install", "-d", "-o", "greeter", "-g", "greeter",
+                    "-m", mode, directory,
+                ],
+                check=False,
+            )
+        for group in ("video", "render", "input"):
+            self.chroot(["usermod", "-aG", group, "greeter"], check=False)
         self.log(
-            "Configured greetd login manager for Essential-DE "
-            "(no live autologin)."
+            "Configured graphical greetd login (cage + ReGreet) for "
+            "Essential-DE (no live autologin)."
         )
 
         # systemctl enable greetd creates the display-manager.service alias.
@@ -2597,6 +2829,30 @@ default_image="/boot/{initramfs_name}"
             display_manager.unlink()
         self.chroot(["systemctl", "enable", "greetd"])
         self.progress.emit(70)
+
+    def install_hardware_drivers(self):
+        """Install drivers for the hardware detected in the live environment."""
+        lspci = self.run_command(["lspci", "-nn"], check=False)
+        packages = driver_packages_for_lspci(lspci)
+        if not packages:
+            self.log("No additional hardware driver packages were detected.")
+            return
+        self.log("Hardware driver packages: " + " ".join(packages))
+        try:
+            self.pacman_install(packages)
+        except InstallError as exc:
+            self.log(
+                "Batch driver install failed; trying packages individually: "
+                f"{exc}"
+            )
+            for package in packages:
+                try:
+                    self.pacman_install([package])
+                except InstallError as package_error:
+                    self.log(
+                        f"WARNING: Could not install driver package {package}: "
+                        f"{package_error}"
+                    )
 
     # ------------------------------------------------------------------
     # Extra packages
@@ -3080,6 +3336,7 @@ default_image="/boot/{initramfs_name}"
         self.pacman_install([
             "grub",
             "efibootmgr",
+            "os-prober",
         ])
 
         # UEFI NVRAM is a property of the running firmware session, not the
@@ -3225,17 +3482,30 @@ default_image="/boot/{initramfs_name}"
                 "/boot/EFI/MuliOS/grubx64.efi."
             )
 
-        # Also install the standard removable-media fallback. This keeps the
-        # system bootable on firmware that ignores or loses NVRAM entries.
-        fallback = self.target / "boot/EFI/BOOT/BOOTX64.EFI"
-        fallback.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(loader, fallback)
+        esp_partition = str(
+            disk_plan.partition_number(
+                self.boot_partition or "",
+                self.selected_disk or self.disk(),
+            )
+        )
 
-        if not fallback.is_file() or fallback.stat().st_size == 0:
-            raise InstallError(
-                "GRUB fallback EFI loader was not installed at "
+        # Also install the standard removable-media fallback. In dual-boot
+        # mode never overwrite an existing fallback loader owned by another OS.
+        fallback = self.target / "boot/EFI/BOOT/BOOTX64.EFI"
+        if self.install_mode() == "alongside" and fallback.exists():
+            self.log(
+                "Dual-boot mode: keeping existing fallback loader "
                 "/boot/EFI/BOOT/BOOTX64.EFI."
             )
+        else:
+            fallback.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(loader, fallback)
+
+            if not fallback.is_file() or fallback.stat().st_size == 0:
+                raise InstallError(
+                    "GRUB fallback EFI loader was not installed at "
+                    "/boot/EFI/BOOT/BOOTX64.EFI."
+                )
 
         # Create the firmware boot entry explicitly. NVRAM failures must not
         # abort an otherwise bootable installation: the fallback loader is
@@ -3260,7 +3530,7 @@ default_image="/boot/{initramfs_name}"
                         "--disk",
                         self.selected_disk,
                         "--part",
-                        "1",
+                        esp_partition,
                         "--label",
                         "MuliOS",
                         "--loader",
@@ -3352,12 +3622,30 @@ default_image="/boot/{initramfs_name}"
             if not re.search(r'(?m)^GRUB_CMDLINE_LINUX_DEFAULT=', text):
                 text += f'\n{line}\n'
 
+            # Detect other installed operating systems for dual-boot menus.
+            text = re.sub(
+                r'(?m)^#?\s*GRUB_DISABLE_OS_PROBER=.*$',
+                'GRUB_DISABLE_OS_PROBER=false',
+                text,
+            )
+            if not re.search(r'(?m)^GRUB_DISABLE_OS_PROBER=', text):
+                text += '\nGRUB_DISABLE_OS_PROBER=false\n'
+
             grub_default.write_text(text, encoding="utf-8")
 
+        # Make os-prober executable so GRUB lists other installed systems.
+        grub_scripts = self.target / "etc/grub.d"
+        if grub_scripts.is_dir():
+            for script in grub_scripts.glob("*os-prober*"):
+                if script.is_file():
+                    try:
+                        script.chmod(script.stat().st_mode | 0o111)
+                    except OSError:
+                        pass
+
         # Generate GRUB configuration. A stale executable in /etc/grub.d can
-        # return 127 and abort an otherwise valid installation. MuliOS does
-        # not ship os-prober, so disable a stale 30_os-prober script and retry
-        # if one was copied into the target from the live environment.
+        # return 127 and abort an otherwise valid installation; retry once
+        # after disabling the offending os-prober script.
         self.chroot([
             "sh",
             "-c",
@@ -3496,6 +3784,7 @@ default_image="/boot/{initramfs_name}"
             "upower",
             "power-profiles-daemon",
             "udisks2",
+            "NetworkManager-dispatcher",
             "greetd",
         ):
             self.chroot(
@@ -3751,6 +4040,7 @@ default_image="/boot/{initramfs_name}"
 
             self.install_extra_packages()
             self.install_profile_packages()
+            self.install_hardware_drivers()
             self.progress.emit(77)
 
             self.progress.emit(81)

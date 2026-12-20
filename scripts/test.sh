@@ -127,7 +127,13 @@ for path in \
     "$AIROOTFS/usr/share/applications/mulios-credits.desktop" \
     "$AIROOTFS/usr/share/applications/mulios-installer.desktop" \
     "$AIROOTFS/etc/greetd/config.toml" \
+    "$AIROOTFS/etc/greetd/regreet.toml" \
     "$AIROOTFS/etc/systemd/system/display-manager.service" \
+    "$AIROOTFS/etc/systemd/system/mulios-first-pacman-sync.service" \
+    "$AIROOTFS/etc/NetworkManager/dispatcher.d/90-mulios-first-sync" \
+    "$AIROOTFS/etc/gtk-3.0/gtk.css" \
+    "$AIROOTFS/etc/skel/.config/gtk-3.0/gtk.css" \
+    "$AIROOTFS/usr/local/bin/mulios-first-pacman-sync" \
     "$AIROOTFS/usr/local/bin/mulios-session" \
     "$AIROOTFS/usr/local/bin/mulios-polkit-agent" \
     "$AIROOTFS/usr/local/bin/mulios-logout" \
@@ -153,7 +159,9 @@ for path in \
     "$AIROOTFS/usr/local/bin/mulios-credits" \
     "$AIROOTFS/usr/local/bin/mulios-session" \
     "$AIROOTFS/usr/local/bin/mulios-polkit-agent" \
-    "$AIROOTFS/usr/local/bin/mulios-logout"
+    "$AIROOTFS/usr/local/bin/mulios-logout" \
+    "$AIROOTFS/usr/local/bin/mulios-first-pacman-sync" \
+    "$AIROOTFS/etc/NetworkManager/dispatcher.d/90-mulios-first-sync"
 do
     check_executable "$path"
 done
@@ -567,8 +575,9 @@ packages = {
     if line.strip() and not line.strip().startswith("#")
 }
 required_packages = [
-    "niri-mulios", "aluminium", "essential-de", "greetd", "greetd-tuigreet",
-    "thunar", "gvfs", "gvfs-mtp", "tumbler", "udisks2",
+    "niri-mulios", "aluminium", "essential-de", "greetd", "greetd-regreet", "cage",
+    "thunar", "gvfs", "gvfs-mtp", "tumbler", "udisks2", "os-prober",
+    "intel-media-driver", "libva-intel-driver", "alsa-ucm-conf",
     "bluez", "bluez-utils", "blueman",
     "pipewire", "pipewire-pulse", "wireplumber",
     "networkmanager", "upower", "power-profiles-daemon", "brightnessctl",
@@ -577,7 +586,7 @@ required_packages = [
     "polkit", "polkit-gnome",
     "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-desktop-portal-gnome",
     "gnome-keyring", "zenity", "xdg-utils", "xdg-terminal-exec",
-    "qt6-wayland", "pavucontrol", "wl-clipboard", "grim", "slurp",
+    "qt6-wayland", "wl-clipboard", "grim", "slurp",
     "xwayland-satellite", "vulkan-swrast", "mesa", "webkit2gtk-4.1",
 ]
 missing_packages = sorted(p for p in required_packages if p not in packages)
@@ -609,6 +618,8 @@ for permission_entry in (
     '["/usr/local/bin/mulios-session"]="0:0:0755"',
     '["/usr/local/bin/mulios-polkit-agent"]="0:0:0755"',
     '["/usr/local/bin/mulios-logout"]="0:0:0755"',
+    '["/usr/local/bin/mulios-first-pacman-sync"]="0:0:0755"',
+    '["/etc/NetworkManager/dispatcher.d/90-mulios-first-sync"]="0:0:0755"',
 ):
     check(
         permission_entry in profiledef,
@@ -680,9 +691,11 @@ initial_session = greetd.get("initial_session", {}) if isinstance(greetd, dict) 
 default_command = str(default_session.get("command", ""))
 initial_command = str(initial_session.get("command", ""))
 check(
-    "tuigreet" in default_command and "/usr/local/bin/mulios-session" in default_command,
-    "greetd default_session runs tuigreet with /usr/local/bin/mulios-session",
-    f"greetd default_session is not set up for tuigreet + mulios-session: {default_command!r}",
+    "regreet" in default_command
+    and "cage" in default_command
+    and "tuigreet" not in default_command,
+    "greetd default_session runs graphical ReGreet under Cage",
+    f"greetd default_session is not set up for cage + regreet: {default_command!r}",
 )
 check(
     default_session.get("user") == "greeter",
@@ -692,9 +705,16 @@ check(
 check(
     initial_session.get("user") == "liveuser"
     and "/usr/local/bin/mulios-session" in initial_command
-    and "tuigreet" not in initial_command,
+    and "tuigreet" not in initial_command
+    and "regreet" not in initial_command,
     "greetd live initial_session autologs liveuser into mulios-session",
     f"greetd initial_session is not the live autologin: user={initial_session.get('user')!r} command={initial_command!r}",
+)
+check(
+    (ai / "etc/greetd/regreet.toml").is_file()
+    and "/usr/share/backgrounds/mulios/wallpaper.png" in text(ai / "etc/greetd/regreet.toml"),
+    "ReGreet graphical greeter configuration is shipped",
+    "ReGreet configuration is missing or incomplete",
 )
 
 # --- display manager and enabled system services ---------------------------
@@ -704,6 +724,15 @@ check(
     dm.is_symlink() and Path(dm_target).name == "greetd.service",
     "display-manager.service points to greetd.service",
     f"display-manager.service must be a symlink to greetd.service (got {dm_target!r})",
+)
+
+check(
+    (ai / "etc/NetworkManager/dispatcher.d/90-mulios-first-sync").is_file()
+    and (ai / "usr/local/bin/mulios-first-pacman-sync").is_file()
+    and "pacman -Sy" in text(ai / "usr/local/bin/mulios-first-pacman-sync")
+    and "mulios-first-pacman-sync.service" in text(ai / "etc/NetworkManager/dispatcher.d/90-mulios-first-sync"),
+    "first Internet connection triggers pacman -Sy through NetworkManager dispatcher",
+    "first-Internet pacman sync hook is missing or incomplete",
 )
 
 for service in (
@@ -779,6 +808,12 @@ check(
     "niri config lacks the essential-settings window rule",
 )
 check(
+    niri_active.count("geometry-corner-radius 22") >= 4
+    and "essential-widgets" in niri_active,
+    "niri config rounds all windows with the shared 22px radius and includes widgets",
+    "niri config lacks global window rounding or the widgets layer rule",
+)
+check(
     "Mod+Return" in niri_active and "kitty" in niri_active,
     "niri config binds Mod+Return to kitty",
     "niri config does not bind Mod+Return to kitty",
@@ -834,7 +869,7 @@ for plymouth_unit in ("plymouth-quit.service", "plymouth-quit-wait.service"):
     check(
         not (ai / "etc/systemd/system" / plymouth_unit).is_symlink(),
         f"profile does not mask {plymouth_unit}",
-        f"profile masks {plymouth_unit}; installed tuigreet cannot get tty input while plymouthd holds tty1",
+        f"profile masks {plymouth_unit}; installed graphical greeter cannot start while plymouthd holds tty1",
     )
 
 # --- Essential-DE default look and layout ----------------------------------
@@ -1119,20 +1154,40 @@ try:
         "installer worker pacman_install still requests KDE packages: "
         + ", ".join(sorted(pacman_bad_packages)),
     )
-    tuigreet_strings = [
+    greeter_strings = [
         node.value for node in ast.walk(worker_tree)
         if isinstance(node, ast.Constant) and isinstance(node.value, str)
-        and "tuigreet" in node.value
+        and ("regreet" in node.value or "cage" in node.value)
     ]
     check(
-        any("mulios-session" in value for value in tuigreet_strings),
-        "installer worker writes a tuigreet greeter command that starts mulios-session",
-        "installer worker has no tuigreet greeter command for mulios-session",
+        any("cage" in value and "regreet" in value and "tuigreet" not in value
+            for value in greeter_strings),
+        "installer worker writes a graphical cage + ReGreet greeter command",
+        "installer worker has no graphical cage + ReGreet greeter command",
     )
     check(
-        all("initial_session" not in value for value in tuigreet_strings),
+        all("initial_session" not in value for value in greeter_strings),
         "installed greetd configuration has no live initial_session autologin",
         "installed greetd configuration still includes initial_session autologin",
+    )
+    check(
+        "driver_packages_for_lspci" in worker_py
+        and "install_hardware_drivers" in worker_py,
+        "installer detects and installs hardware drivers",
+        "installer worker lacks hardware driver installation",
+    )
+    check(
+        "install_mode" in worker_py
+        and "partition_disk_alongside" in worker_py
+        and "GRUB_DISABLE_OS_PROBER=false" in worker_py,
+        "installer worker supports dual-boot installs and other OS detection",
+        "installer worker lacks dual-boot support",
+    )
+    check(
+        "plan_alongside_install" in worker_py
+        and "plan_alongside_install" in text(installer_dir / "pages/disk_page.py"),
+        "installer disk page offers dual-boot planning",
+        "installer disk page lacks dual-boot planning",
     )
     check(
         "do-not-suspend.conf" in worker_py,

@@ -18,8 +18,10 @@ class PartitioningPage(QWidget):
         layout.addWidget(title)
 
         subtitle = QLabel(
-            "MuliOS automatically creates an EFI system partition plus a single root partition "
-            "on the whole disk using the selected filesystem."
+            "MuliOS formats its new root partition with the selected filesystem. "
+            "In erase-disk mode it also creates a new 1 GiB EFI system partition; "
+            "in dual-boot mode it reuses the existing EFI system partition and "
+            "keeps all other systems untouched."
         )
         subtitle.setObjectName("SubtitleLabel")
         subtitle.setWordWrap(True)
@@ -85,5 +87,3 @@ class PartitioningPage(QWidget):
         if self.encrypt_enabled() and len(self.encryption_password()) < 4:
             return False, "Enter an encryption passphrase (at least 4 characters)."
         return True, ""
-
-

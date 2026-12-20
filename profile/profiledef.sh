@@ -53,5 +53,7 @@ file_permissions=(
   ["/usr/local/bin/mulios-session"]="0:0:0755"
   ["/usr/local/bin/mulios-polkit-agent"]="0:0:0755"
   ["/usr/local/bin/mulios-logout"]="0:0:0755"
+  ["/usr/local/bin/mulios-first-pacman-sync"]="0:0:0755"
+  ["/etc/NetworkManager/dispatcher.d/90-mulios-first-sync"]="0:0:0755"
   ["/usr/share/backgrounds/mulios"]="0:0:0755"
 )

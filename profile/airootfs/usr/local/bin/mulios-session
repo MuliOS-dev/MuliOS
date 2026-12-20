@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # MuliOS Essential session launcher.
 #
-# Started by greetd (autologin for the live ISO, tuigreet on installed
+# Started by greetd (autologin for the live ISO, graphical greeter on installed
 # systems). It prepares the per-user niri configuration, validates it with a
 # known-good fallback, then starts niri through niri-session so the systemd
 # user manager, D-Bus activation environment and XDG desktop autostart work.

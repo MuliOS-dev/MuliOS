@@ -246,6 +246,10 @@ class MuliOSInstaller(QMainWindow):
                     "Please select a disk to continue.",
                 )
                 return
+            ok, msg = self.disk_page.validate()
+            if not ok:
+                QMessageBox.warning(self, "Check disk options", msg)
+                return
 
         elif idx == IDX_PARTITION:
             ok, msg = self.partitioning_page.validate()
@@ -279,6 +283,8 @@ class MuliOSInstaller(QMainWindow):
             "timezone": self.timezone_page.selected_timezone(),
             "network_mode": self.network_page.network_mode(),
             "disk": self.disk_page.selected_disk(),
+            "install_mode": self.disk_page.selected_mode(),
+            "install_mode_summary": self.disk_page.mode_summary(),
             "filesystem": self.partitioning_page.selected_filesystem(),
             "encrypt_disk": self.partitioning_page.encrypt_enabled(),
             "encryption_password": self.partitioning_page.encryption_password(),
@@ -298,11 +304,22 @@ class MuliOSInstaller(QMainWindow):
 
     def _confirm_and_install(self):
         disk = self.disk_page.selected_disk()
+        if self.disk_page.selected_mode() == "alongside":
+            message = (
+                f"MuliOS will be installed alongside the existing systems on {disk}.\n\n"
+                "Existing partitions are kept, the existing EFI System Partition "
+                "is reused, and a new root partition is created in unallocated "
+                "space. Creating the new partition cannot be undone. Continue?"
+            )
+        else:
+            message = (
+                f"This will ERASE ALL DATA on {disk}.\n\n"
+                "This action cannot be undone. Continue?"
+            )
         reply = QMessageBox.warning(
             self,
             "Confirm installation",
-            f"This will ERASE ALL DATA on {disk}.\n\n"
-            "This action cannot be undone. Continue?",
+            message,
             QMessageBox.Yes | QMessageBox.No,
             QMessageBox.No,
         )

@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Runs once after the first successful Internet connection. It waits briefly
+# for DNS and HTTPS to work, then refreshes the pacman databases.
+set -uo pipefail
+
+MARKER="/var/lib/mulios/first-pacman-sync.done"
+LOG_DIR="/var/log/mulios"
+LOG_FILE="$LOG_DIR/first-pacman-sync.log"
+
+mkdir -p "$LOG_DIR" "$(dirname "$MARKER")" 2>/dev/null || true
+
+log() {
+    printf '%s %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*" >>"$LOG_FILE" 2>/dev/null || true
+}
+
+if [ -e "$MARKER" ]; then
+    exit 0
+fi
+
+online=0
+for _attempt in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+    if getent hosts archlinux.org >/dev/null 2>&1 &&
+        curl -fsS --connect-timeout 4 --max-time 8 https://archlinux.org/ >/dev/null 2>&1; then
+        online=1
+        break
+    fi
+    sleep 1
+done
+
+if [ "$online" -ne 1 ]; then
+    log "Internet connectivity was not verified; will retry on the next connection event."
+    exit 0
+fi
+
+log "First successful Internet connection verified; running pacman -Sy."
+if /usr/bin/pacman -Sy --noconfirm >>"$LOG_FILE" 2>&1; then
+    date -u '+%Y-%m-%dT%H:%M:%SZ' >"$MARKER"
+    chmod 0644 "$MARKER" 2>/dev/null || true
+    log "pacman -Sy completed; marker written."
+    exit 0
+fi
+
+log "pacman -Sy failed; marker not written, a later connection event can retry."
+exit 1

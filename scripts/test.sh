@@ -138,6 +138,7 @@ for path in \
     "$AIROOTFS/etc/skel/.config/essential-de/layout.toml" \
     "$AIROOTFS/etc/skel/.config/essential-de/appearance.toml" \
     "$AIROOTFS/etc/skel/.config/essential-de/wallpaper.toml" \
+    "$AIROOTFS/etc/skel/.config/essential-de/widgets.toml" \
     "$AIROOTFS/usr/share/essential-de/distros/mulios.png" \
     "$AIROOTFS/etc/xdg/xdg-desktop-portal/portals.conf" \
     "$AIROOTFS/usr/share/applications/essential-lock.desktop" \
@@ -909,6 +910,22 @@ check(
     and wallpaper_cfg.get("image") == "/usr/share/backgrounds/mulios/wallpaper.png",
     "MuliOS defaults Essential-DE wallpaper settings",
     f"wallpaper.toml defaults are wrong: {wallpaper_cfg!r}",
+)
+widgets_path = ai / "etc/skel/.config/essential-de/widgets.toml"
+try:
+    widgets_cfg = tomllib.loads(text(widgets_path))
+except Exception as exc:  # noqa: BLE001
+    widgets_cfg = {}
+    check(False, "Essential-DE default widgets.toml is valid TOML",
+          f"widgets.toml is invalid TOML: {exc}")
+widgets = widgets_cfg.get("widgets", [])
+widget_kinds = {item.get("kind") for item in widgets if isinstance(item, dict)}
+check(
+    len(widgets) >= 2
+    and "clock" in widget_kinds
+    and "system_monitor" in widget_kinds,
+    "MuliOS defaults Essential-DE widgets (clock and system monitor)",
+    f"widgets.toml defaults are wrong: {widgets_cfg!r}",
 )
 logo = ai / "usr/share/essential-de/distros/mulios.png"
 check(

@@ -1,0 +1,19 @@
+[[widgets]]
+id = "clock-1"
+kind = "clock"
+x = 360
+y = 48
+width = 300
+height = 190
+monitor = "default"
+z = 1
+
+[[widgets]]
+id = "monitor-1"
+kind = "system_monitor"
+x = 360
+y = 250
+width = 340
+height = 190
+monitor = "default"
+z = 2

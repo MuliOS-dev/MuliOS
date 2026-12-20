@@ -3,7 +3,7 @@
 # Aluminium (aluminium/patches/niri-v26.04-background-snapshot.patch).
 pkgname=niri-mulios
 pkgver=26.04
-pkgrel=1
+pkgrel=2
 pkgdesc='Scrollable-tiling Wayland compositor with Aluminium background snapshots'
 arch=('x86_64')
 url='https://github.com/YaLTeR/niri'
@@ -33,8 +33,8 @@ makedepends=(
     'wayland-protocols'
 )
 options=('!debug' '!lto')
-source=()
-sha256sums=()
+source=('niri-libdisplay-info-0.4.patch')
+sha256sums=('b49a5de6b81152ca3f333f9f4fd8d67212e81a88023bbfd8faba3cfa5c710188')
 
 prepare() {
     local src="${MULIOS_NIRI_SRC:-}"
@@ -54,6 +54,12 @@ prepare() {
     if ! grep -q 'background_snapshot' "$srcdir/niri/niri-config/src/layer_rule.rs"; then
         echo "niri source is missing the Aluminium background-snapshot patch" >&2
         return 1
+    fi
+
+    # Backport upstream niri PR #4916 (commit 0cc53dd): use the
+    # libdisplay-info-rs fork that supports libdisplay-info 0.4.
+    if ! grep -q 'PolyMeilex/libdisplay-info-rs' "$srcdir/niri/Cargo.toml"; then
+        patch -d "$srcdir/niri" -p1 < "$srcdir/niri-libdisplay-info-0.4.patch"
     fi
 }
 

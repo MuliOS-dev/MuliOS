@@ -80,7 +80,7 @@ build_packages() {
     for package in aluminium essential-de niri-mulios vitrine; do
         rm -rf "$package_root/$package"
         mkdir -p "$package_root/$package"
-        install -m644 "$ROOT/packaging/$package/PKGBUILD" "$package_root/$package/PKGBUILD"
+        cp -a "$ROOT/packaging/$package/." "$package_root/$package/"
     done
 
     if [[ "$run_as" == root ]]; then

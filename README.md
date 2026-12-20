@@ -298,7 +298,11 @@ captures a safe baseline, and can restore or inspect state with
 
 During installation, the profile is applied live with packages, services, and
 scheduler switching skipped, so the selected sysctl/sysfs state is copied into
-the target. After
+the target. The installer profile page reads `mulios-profile list`,
+`mulios-profile preview <profile> --json`, and `mulios-profile status --json`
+to show profile names, descriptions, packages, services, scheduler, warnings,
+and current status; it has no duplicated local profile description map and
+still hides custom. After
 the system copy, the installer reads `mulios-profile preview <profile> --json`
 inside the live environment and installs repo packages in the target chroot
 only when the network is available. If the install is offline, it logs the

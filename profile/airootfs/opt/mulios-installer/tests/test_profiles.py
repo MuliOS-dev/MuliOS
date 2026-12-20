@@ -36,17 +36,65 @@ def _write_executable(path: Path, body: str, mode=0o755):
 
 
 class ProfilePageTests(unittest.TestCase):
+    def _write_profile_tool(self, active="none", list_output=LIST_OUTPUT, fail_previews=()):
+        previews = {}
+        for slug in SIX:
+            previews[slug] = {
+                "profile": slug,
+                "name": "AI" if slug == "ai" else slug.capitalize(),
+                "description": f"Preview description for {slug}.",
+                "packages": {
+                    "repo": [f"repo-{slug}"],
+                    "aur": ["aur-gaming"] if slug == "gaming" else [],
+                    "optional_groups": {},
+                },
+                "services": {
+                    "enable": ["docker.service"] if slug == "code" else [],
+                    "disable": [],
+                },
+                "scheduler": {
+                    "profile": (
+                        "scx_lavd"
+                        if slug == "gaming"
+                        else (None if slug == "privacy" else "scx_bpfland")
+                    ),
+                    "command": (
+                        ["scxctl", "switch", "--sched", "lavd", "--mode", "gaming"]
+                        if slug == "gaming"
+                        else None
+                    ),
+                },
+                "warnings": [f"Warning for {slug}"] if slug == "gaming" else [],
+            }
+        status = {
+            "active_profile": active,
+            "kernel_release": "7.2.3-MULIOS",
+            "scheduler": {
+                "active": None,
+                "profile": None,
+                "scxctl_available": False,
+            },
+            "unavailable_keys": [],
+            "conflicts": {},
+        }
+        body = f'printf "%s\\n" "$*" >> {self.calls}\n'
+        body += f'if [ "$1" = "list" ]; then printf "%s" "{list_output}"; exit 0; fi\n'
+        body += f"if [ \"$1\" = \"status\" ]; then printf '%s' '{json.dumps(status)}'; exit 0; fi\n"
+        body += 'if [ "$1" = "preview" ]; then\n  case "$2" in\n'
+        for slug, preview in previews.items():
+            if slug in fail_previews:
+                continue
+            body += f"    {slug}) printf '%s' '{json.dumps(preview)}'; exit 0 ;;\n"
+        body += '  esac\nfi\nexit 1\n'
+        _write_executable(self.bin / "mulios-profile", body)
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.bin = Path(self.tmp.name) / "bin"
         self.bin.mkdir()
-        _write_executable(
-            self.bin / "mulios-profile",
-            f'if [ "$1" = "list" ]; then printf "%s" "{LIST_OUTPUT}"; exit 0; fi\n'
-            "exit 1\n",
-        )
         self.calls = Path(self.tmp.name) / "calls"
+        self._write_profile_tool()
         self.old_path = os.environ["PATH"]
         os.environ["PATH"] = f"{self.bin}:{self.old_path}"
         self.addCleanup(lambda: os.environ.__setitem__("PATH", self.old_path))
@@ -106,10 +154,8 @@ class ProfilePageTests(unittest.TestCase):
         self.assertEqual(page.selected_profile(), "gaming")
 
     def test_custom_profile_is_hidden_even_if_list_returns_it(self):
-        _write_executable(
-            self.bin / "mulios-profile",
-            'if [ "$1" = "list" ]; then printf "%s" "gaming code ai study privacy casual custom\\n"; exit 0; fi\n'
-            "exit 1\n",
+        self._write_profile_tool(
+            list_output="gaming code ai study privacy casual custom\n"
         )
         page = self._page()
         self.assertEqual(tuple(page.available_profiles()), SIX)
@@ -118,6 +164,56 @@ class ProfilePageTests(unittest.TestCase):
             slug for slug in page._slug_by_button.values()
         ])
         self.assertIn("Custom is configured after installation", page.subtitle.text())
+
+    def test_cards_use_preview_json_and_status_json(self):
+        page = self._page()
+        self.assertEqual(page.selected_profile_name(), "Casual")
+        casual_text = "\n".join(
+            label.text()
+            for label in self._card(page, "casual").findChildren(QLabel)
+        )
+        self.assertIn("Preview description for casual.", casual_text)
+        self.assertNotIn("For everyday computing", casual_text)
+        self.assertIn("Packages: repo-casual", page.preview_label.text())
+        self.assertIn("Scheduler: scx_bpfland", page.preview_label.text())
+        self.assertIn("No profile active yet", page.preview_label.text())
+        self._card(page, "gaming").click()
+        APP.processEvents()
+        self.assertEqual(page.selected_profile(), "gaming")
+        preview_text = page.preview_label.text()
+        self.assertIn("Packages: repo-gaming", preview_text)
+        self.assertIn("AUR (manual): aur-gaming", preview_text)
+        self.assertIn(
+            "Scheduler: scx_lavd (scxctl switch --sched lavd --mode gaming)",
+            preview_text,
+        )
+        self.assertIn("Warning: Warning for gaming", preview_text)
+        calls = self.calls.read_text(encoding="utf-8").splitlines()
+        self.assertIn("preview gaming --json", calls)
+        self.assertIn("preview casual --json", calls)
+        self.assertIn("status --json", calls)
+        self.assertFalse(any("preview custom" in call for call in calls))
+        code_preview = page._preview_by_slug["code"]
+        self.assertEqual(code_preview["services"]["enable"], ["docker.service"])
+
+    def test_preview_failure_has_no_local_description_fallback(self):
+        self._write_profile_tool(fail_previews=("gaming",))
+        page = self._page()
+        gaming_text = "\n".join(
+            label.text()
+            for label in self._card(page, "gaming").findChildren(QLabel)
+        )
+        self.assertIn("Profile preview is unavailable from mulios-profile.", gaming_text)
+        self.assertNotIn("low-latency gaming", gaming_text)
+        self._card(page, "gaming").click()
+        APP.processEvents()
+        self.assertIn("Preview unavailable for Gaming", page.preview_label.text())
+
+    def test_status_active_profile_selects_initial_profile(self):
+        self._write_profile_tool(active="gaming")
+        page = self._page()
+        self.assertEqual(page.selected_profile(), "gaming")
+        self.assertIn("Active profile: gaming", page.preview_label.text())
 
     def test_welcome_about_does_not_claim_mupdate_profile_setup(self):
         page = WelcomePage()

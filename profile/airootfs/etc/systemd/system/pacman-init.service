@@ -1,13 +1,17 @@
 [Unit]
 Description=Initializes Pacman keyring
 Requires=etc-pacman.d-gnupg.mount
-After=etc-pacman.d-gnupg.mount time-sync.target
+# Do not wait for time-sync.target: on live systems without time sync the
+# target may never be reached and the keyring stays uninitialized, which makes
+# pacman fail with "keyring is not writable" and "required key missing".
+After=etc-pacman.d-gnupg.mount
 BindsTo=etc-pacman.d-gnupg.mount
-Before=archlinux-keyring-wkd-sync.service
+Before=archlinux-keyring-wkd-sync.service greetd.service
 
 [Service]
 Type=oneshot
 RemainAfterExit=yes
+TimeoutStartSec=180
 ExecStart=/usr/bin/pacman-key --init
 ExecStart=/usr/bin/pacman-key --populate
 

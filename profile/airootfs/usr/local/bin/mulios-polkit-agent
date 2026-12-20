@@ -8,7 +8,9 @@ for candidate in \
     /usr/libexec/polkit-gnome-authentication-agent-1
 do
     if [[ -x "$candidate" ]]; then
-        exec "$candidate" "$@"
+        # Only the polkit prompt uses the MuliOS glass theme. Other GTK apps
+        # (blueman, etc.) keep the normal Adwaita theme and layout.
+        exec env GTK_THEME=Mulios-Polkit "$candidate" "$@"
     fi
 done
 

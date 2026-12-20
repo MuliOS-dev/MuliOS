@@ -1,5 +1,9 @@
-/* MuliOS GTK3 theme for system dialogs such as the polkit prompt. */
-@define-color theme_bg_color rgba(16, 20, 37, 0.92);
+/* MuliOS polkit-only GTK3 theme.
+ * Only mulios-polkit-agent sets GTK_THEME=Mulios-Polkit, so blueman and other
+ * GTK applications keep the normal Adwaita theme and layout. */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+
+@define-color theme_bg_color rgba(16, 20, 37, 0.88);
 @define-color theme_fg_color #f3f5ff;
 @define-color theme_selected_bg_color #0a84ff;
 @define-color theme_selected_fg_color #ffffff;
@@ -7,7 +11,7 @@
 window,
 dialog,
 .background {
-    background-color: rgba(16, 20, 37, 0.92);
+    background-color: rgba(16, 20, 37, 0.88);
     color: #f3f5ff;
     border-radius: 22px;
     font-family: "Inter", "DejaVu Sans", sans-serif;

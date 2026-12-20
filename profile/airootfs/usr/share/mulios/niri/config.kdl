@@ -69,8 +69,10 @@ hotkey-overlay {
     skip-at-startup
 }
 
-// Every window keeps the same rounded corners as Essential Settings and Vitrine.
+// Every window opens floating with the same rounded corners as Essential
+// Settings and Vitrine, so it can be moved freely anywhere on screen.
 window-rule {
+    open-floating true
     geometry-corner-radius 22
     clip-to-geometry true
 }

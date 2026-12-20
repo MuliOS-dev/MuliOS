@@ -131,8 +131,8 @@ for path in \
     "$AIROOTFS/etc/systemd/system/display-manager.service" \
     "$AIROOTFS/etc/systemd/system/mulios-first-pacman-sync.service" \
     "$AIROOTFS/etc/NetworkManager/dispatcher.d/90-mulios-first-sync" \
-    "$AIROOTFS/etc/gtk-3.0/gtk.css" \
-    "$AIROOTFS/etc/skel/.config/gtk-3.0/gtk.css" \
+    "$AIROOTFS/usr/share/themes/Mulios-Polkit/index.theme" \
+    "$AIROOTFS/usr/share/themes/Mulios-Polkit/gtk-3.0/gtk.css" \
     "$AIROOTFS/usr/local/bin/mulios-first-pacman-sync" \
     "$AIROOTFS/usr/local/bin/mulios-session" \
     "$AIROOTFS/usr/local/bin/mulios-polkit-agent" \
@@ -809,9 +809,10 @@ check(
 )
 check(
     niri_active.count("geometry-corner-radius 22") >= 4
+    and niri_active.count("open-floating true") >= 4
     and "essential-widgets" in niri_active,
-    "niri config rounds all windows with the shared 22px radius and includes widgets",
-    "niri config lacks global window rounding or the widgets layer rule",
+    "niri config rounds all windows with the shared 22px radius, opens them floating and includes widgets",
+    "niri config lacks global window rounding, floating windows or the widgets layer rule",
 )
 check(
     "Mod+Return" in niri_active and "kitty" in niri_active,
@@ -975,6 +976,30 @@ check(
     "polkit-gnome" in polkit_agent,
     "mulios-polkit-agent launches polkit-gnome authentication",
     "mulios-polkit-agent does not launch polkit-gnome authentication",
+)
+polkit_theme = text(ai / "usr/share/themes/Mulios-Polkit/gtk-3.0/gtk.css")
+check(
+    "GTK_THEME=Mulios-Polkit" in polkit_agent,
+    "mulios-polkit-agent applies the polkit-only GTK theme",
+    "mulios-polkit-agent does not apply the polkit-only GTK theme",
+)
+check(
+    "gtk-contained-dark.css" in polkit_theme and "window" in polkit_theme,
+    "polkit theme inherits Adwaita dark and styles the prompt",
+    "polkit theme does not inherit Adwaita dark",
+)
+check(
+    not (ai / "etc/gtk-3.0/gtk.css").exists()
+    and not (ai / "etc/skel/.config/gtk-3.0/gtk.css").exists(),
+    "global GTK CSS overrides are removed so blueman and other apps keep their UI",
+    "global GTK CSS overrides still affect every GTK application",
+)
+pacman_init = text(ai / "etc/systemd/system/pacman-init.service")
+check(
+    re.search(r"(?m)^After=.*time-sync\.target", pacman_init) is None
+    and re.search(r"(?m)^Before=.*greetd\.service", pacman_init) is not None,
+    "pacman-init does not wait for time sync and finishes before the live session",
+    "pacman-init can stall on time-sync.target or race the live session",
 )
 logout_script = text(ai / "usr/local/bin/mulios-logout")
 check(

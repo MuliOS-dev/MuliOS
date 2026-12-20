@@ -85,12 +85,21 @@ Before publishing, review and update documentation as needed:
 
 ## 4. Release Notes
 
-Prepare release notes summarizing the release. Release notes should typically include:
+Prepare release notes summarizing the release in `docs/release-notes/` and copy
+them to the GitHub release. Every bullet must map to a file, package, or command
+that exists in this repository, the kernel repository, or MuliOS Settings; do not
+repeat claims for removed features (per-profile kernels, SELinux integration, or
+MUpdate-managed profiles). Release notes should include:
 
 - **Summary** — a short overview of what this release represents.
-- **Changes** — a list of notable changes since the previous release, grouped where helpful (for example ISO/build changes, desktop changes, installer changes, MuliOS tools changes).
-- **Known issues** — any known limitations or issues that were not resolved before release, including hardware that was not tested.
-- **Upgrade/installation notes** — anything users should be aware of when installing this release, particularly if the installation flow or partitioning behavior has changed.
+- **Changes** — notable changes since the previous release, each mapped to a file or command.
+- **Known limitations** — unresolved limitations and hardware that was not tested. Include at least: NVIDIA Pascal requires a legacy proprietary driver branch; `nvidia-open` requires Turing or newer; APU/handheld devices are UNTESTED; mark any uncompiled or hardware-dependent item as UNTESTED.
+- **Upgrade/installation notes** — installation/upgrade steps, profile migration, offline profile-package handling, and rollback guidance.
+
+See [`release-notes/26.12.06-stable.md`](release-notes/26.12.06-stable.md)
+(corrected historical notes) and
+[`release-notes/26.12.20-stable.md`](release-notes/26.12.20-stable.md) (next
+release).
 
 ## 5. Publishing Process
 
@@ -106,5 +115,7 @@ After publishing, monitor incoming issue reports closely for the first period fo
 ## Related Documentation
 
 - [`building.md`](building.md) — building the ISO that will become the release candidate.
+- [`architecture.md`](architecture.md) — current architecture, profiles, and security boundaries.
+- [`release-notes/`](release-notes/26.12.20-stable.md) — release notes mapped to files and commands.
 - [`contributing.md`](contributing.md) — how contributions leading up to a release are submitted and reviewed.
 - [`troubleshooting.md`](troubleshooting.md) — resolving issues found during the testing phase.

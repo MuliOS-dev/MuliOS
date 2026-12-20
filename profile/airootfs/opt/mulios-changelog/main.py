@@ -29,7 +29,7 @@ from steps import STEPS
 BASE_DIR = Path(__file__).resolve().parent
 ASSETS = BASE_DIR / "assets"
 
-VERSION = "26.12.06 stable"
+VERSION = "26.12.20 stable"
 PANEL_X = 470
 
 CLEANUP_SCRIPT = """

@@ -56,7 +56,7 @@ install_dependencies() {
 # the pacman.conf copy. A leftover work directory therefore replays old config.
 remove_work_directory() {
     [[ -e "$WORK" ]] || return 0
-    if findmnt -rn -o TARGET | grep -q "^$WORK/"; then
+    if findmnt -rn -o TARGET | grep "^$WORK/" >/dev/null; then
         die "filesystems are still mounted under $WORK. Reboot or unmount them, then retry"
     fi
     info "removing previous work directory $WORK"

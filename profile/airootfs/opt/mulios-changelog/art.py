@@ -147,7 +147,7 @@ def glyph(p, kind, cx, cy, color):
 def welcome(p, logo):
     arcs(p, 350, 290, 160, 52, 5, alpha(SKY, 55))
     p.drawPixmap(QRectF(205, 145, 290, 290), logo, QRectF(logo.rect()))
-    centered(p, 470, 80, "26.12.06", 66, "#ffffff", serif=True, bold=True)
+    centered(p, 470, 80, "26.12.20", 66, "#ffffff", serif=True, bold=True)
     centered(p, 552, 30, "stable release", 19, MIST)
 
 

@@ -470,8 +470,10 @@ profile_name_from_path() {
 profile_zip_is_direct_child() {
     local path="$1"
     local profile="$2"
-    local candidate_profile="$(printf '%s' "$path" | cut -d/ -f2)"
-    local remainder="$(printf '%s' "$path" | cut -d/ -f3-)"
+    local candidate_profile
+    local remainder
+    candidate_profile="$(printf '%s' "$path" | cut -d/ -f2)"
+    remainder="$(printf '%s' "$path" | cut -d/ -f3-)"
 
     [[ "$candidate_profile" == "$profile" ]] || return 1
     [[ "$path" == "$PROFILE_ROOT/"* ]] || return 1

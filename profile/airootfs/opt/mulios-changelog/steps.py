@@ -3,48 +3,48 @@ STEPS = [
         "scene": "welcome",
         "title": "Welcome to MuliOS",
         "description": [
-            "This is release 26.12.06 stable.",
-            "A short tour of what changed since A26.07.03S. It takes about a minute.",
+            "This is release 26.12.20 stable.",
+            "A short tour of what changed since 26.12.06 stable. Details and known limitations are in docs/release-notes/.",
         ],
     },
     {
         "scene": "installer",
-        "title": "A sturdier installer",
+        "title": "Profiles with previews",
         "description": [
-            "The installer was rewritten under the hood, and the pages around it were reworked. Choosing a desktop is clearer now.",
-            "Gaming, Code, AI, Study, Privacy and Casual profiles all install through one tested path, and the installer works hand in hand with MUpdate so a new system starts in sync.",
+            "Gaming, Code, AI, Study, Privacy and Casual remain one installer path. The profile page now reads mulios-profile preview and status JSON, so package, service, and scheduler details come from the schema.",
+            "Custom is configured after installation with mulios-profile custom, not in the installer.",
         ],
     },
     {
         "scene": "update",
-        "title": "MUpdate checks before it changes anything",
+        "title": "MUpdate stays focused on system files",
         "description": [
-            "MUpdate now verifies its Git source first, takes a backup, and keeps away from protected system paths.",
-            "It can also update itself.",
+            "MUpdate verifies its source, keeps a backup, and updates repository-owned files. It does not manage profile state or profile packages.",
+            "Profile packages are installed with mulios-profile apply inside the target system when online; offline installs log the command to run after first boot.",
         ],
     },
     {
-        "scene": "look",
-        "title": "A calmer start-up",
+        "scene": "scheduler",
+        "title": "sched_ext and GameMode hooks",
         "description": [
-            "A boot splash now covers the wait while the system loads, and the login screen was redone to match.",
-            "Essential Settings provides appearance, display and desktop controls in one place, with a calmer desktop startup.",
+            "Gaming can select scx_lavd and desktop profiles can select scx_bpfland through scxctl when the optional sched_ext group is installed. Missing scxctl keeps the kernel default EEVDF scheduler.",
+            "Gaming ships a GameMode start/end hook for scheduler switching; it uses best-effort scxctl and may ask for polkit authorization. Hardware behavior is UNTESTED.",
         ],
     },
     {
-        "scene": "taskmanager",
-        "title": "Task Manager has a launcher",
+        "scene": "security",
+        "title": "Clearer security reporting",
         "description": [
-            "It finally has its own launcher in the app menu.",
-            "It asks for administrator rights only when it needs them, and the old bundled Node.js files are gone.",
+            "MShield remains compiled into the universal kernel and is selected by CONFIG_LSM. mulios-profile doctor reports its compiled scope floor, effective scope, and ignored below-floor boot requests.",
+            "SELinux is compiled but not selected and no SELinux policy ships; it is not an integrated feature. MShield is an experimental ptrace-control LSM, not a general MAC or antivirus.",
         ],
     },
     {
         "scene": "kernel",
-        "title": "Under the hood",
+        "title": "One universal kernel",
         "description": [
-            "The kernel preset is now simply linux-mulios. It replaces linux-mulios-generic.",
-            "The boot splash is built into the initramfs, and every change to the project is validated automatically before an ISO is built.",
+            "The kernel preset remains linux-mulios with release 7.2.3-MULIOS. Workload profiles change validated runtime sysctl/sysfs settings and optional package/service manifests; they do not replace the kernel.",
+            "Release notes map each change to a file or command and list known limitations, including NVIDIA Pascal legacy drivers, nvidia-open Turing+ support, and untested APU/handheld hardware.",
         ],
     },
     {

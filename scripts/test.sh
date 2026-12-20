@@ -316,8 +316,8 @@ if [[ "$capacity_fail" -eq 0 ]]; then
     ok "MUpdate checks storage capacity before profile installation"
 fi
 
-if ! grep -q 'geo.mirror.pkgbuild.com/\$repo/os/\$arch' "$AIROOTFS/etc/pacman.d/mirrorlist" ||
-   ! grep -q 'geo.mirror.pkgbuild.com/\$repo/os/\$arch' "$AIROOTFS/opt/mulios-installer/backend/native_installer_worker.py" ||
+if ! grep -q "geo.mirror.pkgbuild.com/\$repo/os/\$arch" "$AIROOTFS/etc/pacman.d/mirrorlist" ||
+   ! grep -q "geo.mirror.pkgbuild.com/\$repo/os/\$arch" "$AIROOTFS/opt/mulios-installer/backend/native_installer_worker.py" ||
    ! grep -q 'configure_arch_mirrors' "$AIROOTFS/usr/local/bin/mupdate" ||
    ! grep -q 'configure_arch_mirrors' "$AIROOTFS/opt/mulios-installer/mupdate"; then
     bad "Installer and MUpdate do not prefer official Arch mirrors"

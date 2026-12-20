@@ -48,12 +48,15 @@ packages built from source:
 * **`aluminium`** — native Rust graphics engine, shaders, protocols and QA helper from the Aluminium source tree.
 * **`essential-de`** — Essential-DE shell, panel, launcher and settings binaries from the Essential-DE source tree, linked against Aluminium.
 * **`niri-mulios`** — niri v26.04 built with the Aluminium `ext-background-snapshot-v1` patch; it provides and conflicts with `niri`.
-* **`linux-mulios*`** — MuliOS kernel packages already present in the local repository.
+* **`linux-mulios*`** — universal MuliOS kernel packages (`linux-mulios`, `linux-mulios-headers`, `linux-mulios-profiles`) already present in the local repository. The profiles package provides `mulios-profile`, its schema, the systemd service, and the GameMode hook configuration.
 
-Package recipes live under `packaging/`. `scripts/build-packages.sh` builds the
-three desktop packages from their source checkouts, copies the archives into
+Package recipes live under `packaging/` (desktop packages) and in the companion
+kernel repository (universal kernel and profiles). `scripts/build-packages.sh`
+builds the desktop packages from their source checkouts, copies the archives into
 `profile/packages/` and refreshes `mulios.db` with `scripts/refresh-local-repo.sh`.
-The archives and local database are build inputs and are ignored by Git.
+The archives and local database are build inputs and are ignored by Git. Local
+components are built from the recipes listed above; `niri-mulios` applies the
+Aluminium `ext-background-snapshot-v1` patch.
 
 ## ArchISO Profile
 
@@ -117,12 +120,55 @@ configuration and GRUB bootloader setup. Desktop and bootloader choices are
 fixed to Essential-DE + niri + Aluminium and GRUB. The legacy live installer and
 desktop shortcut are removed from the installed system.
 
+## Profiles, Package Manifests, and Previews
+
+MuliOS uses one universal kernel (`7.2.3-MULIOS`) and selects runtime workload
+behavior through profiles. `mulios-profile` reads the versioned schema at
+`/usr/share/mulios-profile/profile-schema.json` and applies validated sysctl and
+sysfs settings only; it never builds or swaps kernels. Profiles are Gaming, Code,
+AI, Study, Privacy, Casual, and Custom. The schema also declares repo packages,
+manual AUR packages, system services, and optional package groups.
+
+`mulios-profile preview <profile> --json` and `mulios-profile status --json` are
+the machine-readable interfaces. The installer profile page reads both
+(`profile/airootfs/opt/mulios-installer/pages/profile_page.py`) and hides Custom,
+which is configured after install with `mulios-profile custom`. During install,
+the live profile is applied with package, service, and scheduler steps skipped;
+repo packages and service enablement run in the target chroot after copy when
+online (`backend/native_installer_worker.py`). `apply` never silently removes
+packages; services from the previous profile are disabled. `apply --boot` skips
+package and service changes and reapplies the scheduler selection best-effort.
+
+MuliOS Settings (`muliOS-settings`) reads the same preview/status JSON for its
+Profiles and About pages. Scheduler selection uses `scxctl`/`scx_loader` when the
+optional `sched_ext` group (`scx-scheds`, `scx-tools`) is installed, with the
+kernel default EEVDF as fallback; Gaming also ships a GameMode `[custom]`
+start/end hook. Scheduler and GameMode runtime behavior is **UNTESTED** on target
+hardware, and the C++/QML Settings build is **UNTESTED** in this phase.
+
+## Security Boundaries
+
+The kernel is built with MShield compiled and selected by `CONFIG_LSM` in the
+kernel repository's `config.x86_64`; verify `/sys/kernel/security/lsm` at
+runtime. `mulios-profile doctor` reports MShield activation, compiled floor,
+effective scope, ignored below-floor boot parameters, and LSM precedence. The
+vendored MShield audit and threat model live in the kernel repository
+(`vendor/mshield/AUDIT.md`, `vendor/mshield/docs/THREAT_MODEL.md`); MShield is an
+experimental ptrace-control LSM, not a general MAC policy or antivirus, and
+QEMU/target runtime checks are **UNTESTED** until a kernel is compiled.
+
+SELinux is compiled in the kernel configuration but is not selected by
+`CONFIG_LSM`, and MuliOS ships no SELinux policy; SELinux integration is not
+claimed. Privacy profile settings are runtime sysctl/sysfs restrictions only and
+are not a substitute for a full MAC policy.
+
 ## MuliOS Tools and Components
 
-* **`/usr/local/bin/mupdate`** (and installer copy) synchronizes MuliOS-owned files from the repository to an installed system, with protection for machine-specific and live-only files.
+* **`/usr/local/bin/mupdate`** (and installer copy) synchronizes MuliOS-owned files from the repository to an installed system, with protection for machine-specific and live-only files. It does not manage profile state or profile package manifests (`docs/mupdate.md`).
+* **`mulios-profile`** — schema-driven runtime profile engine from the kernel profiles package; manages apply, preview, status, doctor, baseline capture, custom settings, and state import/export.
 * **Task Manager** — built from `taskmanager/`, included in the live image via the local repository.
 * **MuliOS Credits** — launcher and Python UI using standard GTK/zenity dialogs rather than KDE tools.
-* **MuliOS Welcome / changelog** — local Qt application launched at first login.
+* **MuliOS Welcome / changelog** — local Qt application launched at first login; content is aligned with `docs/release-notes/`.
 * **Fastfetch** — MuliOS terminal system banner configuration.
 
 ## Custom Branding
@@ -144,5 +190,7 @@ Branding is applied across the profile and overlay:
 4. Write `profile/version` and stage a copy of `profile/` into `.build/profile`, rendering the local repository URL, version tokens and `os-release`.
 5. Run `mkarchiso` with the staged profile into `temp/`, producing the ISO in `output/`.
 
-See [`building.md`](building.md) for practical build steps and
-[`development.md`](development.md) for the day-to-day workflow.
+See [`building.md`](building.md) for practical build steps,
+[`development.md`](development.md) for the day-to-day workflow, and
+[`release-notes/`](release-notes/26.12.20-stable.md) for release notes mapped to
+files and commands.

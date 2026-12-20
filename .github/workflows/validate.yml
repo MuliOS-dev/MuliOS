@@ -14,16 +14,21 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: Install desktop entry validator
+      - name: Install desktop entry validator and shellcheck
         run: |
           sudo apt-get update
-          sudo apt-get install -y desktop-file-utils
+          sudo apt-get install -y desktop-file-utils shellcheck
       - name: Validate shell scripts
         run: |
           bash -n scripts/*.sh
           bash -n profile/airootfs/usr/local/bin/mupdate
           bash -n profile/airootfs/opt/mulios-installer/mupdate
+          shellcheck scripts/*.sh \
+            profile/airootfs/usr/local/bin/mupdate \
+            profile/airootfs/opt/mulios-installer/mupdate
       - name: Validate Python sources
-        run: python -m compileall -q profile/airootfs/opt/mulios-installer
+        run: python -m compileall -q profile/airootfs/opt/mulios-installer profile/airootfs/opt/mulios-changelog
+      - name: Check Markdown links
+        run: python3 scripts/check-markdown-links.py .
       - name: Run MuliOS static checks
         run: bash scripts/test.sh

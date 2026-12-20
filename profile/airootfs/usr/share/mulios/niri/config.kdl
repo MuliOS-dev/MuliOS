@@ -18,8 +18,11 @@ environment {
 include "essential-glass.kdl"
 
 // Let the panel, launcher and widgets sample the live desktop through
-// Aluminium's ext-background-snapshot-v1 protocol. xray false keeps the
-// compositor blur fallback over windows too.
+// Aluminium's ext-background-snapshot-v1 protocol. The shell also sets an
+// exact rounded ext-background-effect-v1 blur region for each panel and
+// menu, so niri blurs real windows behind the taskbar without blurring
+// the full-screen transparent layer surface. xray false keeps that blur
+// over windows too.
 layer-rule {
     match namespace="^(essential-panel|essential-menu|essential-widgets)$"
     background-snapshot true

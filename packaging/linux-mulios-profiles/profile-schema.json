@@ -1,0 +1,378 @@
+{
+  "schema_version": 1,
+  "engine": "mulios-profile",
+  "profile_order": [
+    "gaming",
+    "code",
+    "ai",
+    "study",
+    "privacy",
+    "casual",
+    "custom"
+  ],
+  "settings": {
+    "vm.swappiness": {
+      "min": 0,
+      "max": 200,
+      "description": "How aggressively the kernel moves memory pages to swap."
+    },
+    "vm.dirty_background_ratio": {
+      "min": 0,
+      "max": 100,
+      "description": "Background writeback starts at this percentage of dirty memory."
+    },
+    "vm.dirty_ratio": {
+      "min": 0,
+      "max": 100,
+      "description": "Processes start writing back dirty memory at this percentage."
+    },
+    "vm.vfs_cache_pressure": {
+      "min": 0,
+      "max": 1000,
+      "description": "How strongly the kernel reclaims dentry and inode caches."
+    },
+    "kernel.dmesg_restrict": {
+      "min": 0,
+      "max": 1,
+      "description": "Restrict access to the kernel log buffer."
+    },
+    "kernel.kptr_restrict": {
+      "min": 0,
+      "max": 2,
+      "description": "Hide kernel pointers from unprivileged users."
+    },
+    "kernel.perf_event_paranoid": {
+      "min": -1,
+      "max": 4,
+      "description": "Restrict access to kernel performance events."
+    },
+    "kernel.yama.ptrace_scope": {
+      "min": 0,
+      "max": 3,
+      "description": "Restrict which processes can be traced with ptrace."
+    }
+  },
+  "groups": {
+    "streaming": {
+      "description": "Screen recording and voice chat tools.",
+      "repo": [
+        "obs-studio",
+        "discord"
+      ]
+    },
+    "32bit": {
+      "description": "32-bit graphics and audio libraries for older games.",
+      "repo": [
+        "lib32-mesa",
+        "lib32-vulkan-intel",
+        "lib32-vulkan-radeon",
+        "lib32-pipewire"
+      ]
+    },
+    "containers": {
+      "description": "Container management tools that complement Docker.",
+      "repo": [
+        "docker-compose",
+        "podman"
+      ]
+    },
+    "amd": {
+      "description": "AMD Vulkan, video acceleration and ROCm compute packages.",
+      "repo": [
+        "vulkan-radeon",
+        "libva-mesa-driver",
+        "rocm-hip-sdk",
+        "rocm-opencl-runtime"
+      ]
+    },
+    "nvidia": {
+      "description": "Open NVIDIA kernel driver and user-space tools.",
+      "repo": [
+        "nvidia-open",
+        "nvidia-utils",
+        "nvidia-settings"
+      ]
+    },
+    "jupyter": {
+      "description": "Notebook and JupyterLab packages for AI and data work.",
+      "repo": [
+        "jupyterlab",
+        "jupyter-notebook"
+      ]
+    },
+    "tor": {
+      "description": "Tor daemon and Tor Browser launcher.",
+      "repo": [
+        "tor",
+        "torbrowser-launcher"
+      ]
+    },
+    "sched_ext": {
+      "description": "Optional sched_ext schedulers and scxctl tools.",
+      "repo": [
+        "scx-scheds",
+        "scx-tools"
+      ]
+    }
+  },
+  "profiles": {
+    "gaming": {
+      "name": "Gaming",
+      "description": "Favors lower swap pressure and faster writeback thresholds for interactive, latency-sensitive workloads.",
+      "settings": {
+        "vm.swappiness": 10,
+        "vm.dirty_background_ratio": 5,
+        "vm.dirty_ratio": 15,
+        "vm.vfs_cache_pressure": 50
+      },
+      "packages": {
+        "repo": [
+          "steam",
+          "gamemode",
+          "mangohud",
+          "lutris",
+          "wine",
+          "vulkan-tools"
+        ],
+        "aur": [
+          "protonup-qt"
+        ]
+      },
+      "groups": [
+        "streaming",
+        "32bit",
+        "amd",
+        "nvidia",
+        "sched_ext"
+      ],
+      "services": {
+        "enable": [],
+        "disable": []
+      },
+      "scheduler": {
+        "profile": "scx_lavd",
+        "command": [
+          "scxctl",
+          "switch",
+          "--sched",
+          "lavd",
+          "--mode",
+          "gaming"
+        ]
+      },
+      "warnings": [
+        "AUR packages are listed for manual installation and are not installed automatically.",
+        "Scheduler switching requires scxctl from the optional sched_ext group; without it the kernel keeps EEVDF."
+      ]
+    },
+    "code": {
+      "name": "Code",
+      "description": "Balances memory reclaim and writeback for development tools, builds, and virtual machines.",
+      "settings": {
+        "vm.swappiness": 30,
+        "vm.dirty_background_ratio": 10,
+        "vm.dirty_ratio": 20,
+        "vm.vfs_cache_pressure": 100
+      },
+      "packages": {
+        "repo": [
+          "base-devel",
+          "git",
+          "docker"
+        ],
+        "aur": []
+      },
+      "groups": [
+        "containers",
+        "sched_ext"
+      ],
+      "services": {
+        "enable": [
+          "docker.service"
+        ],
+        "disable": []
+      },
+      "scheduler": {
+        "profile": "scx_bpfland",
+        "command": [
+          "scxctl",
+          "switch",
+          "--sched",
+          "bpfland",
+          "--mode",
+          "auto"
+        ]
+      },
+      "warnings": [
+        "Scheduler switching requires scxctl from the optional sched_ext group; without it the kernel keeps EEVDF."
+      ]
+    },
+    "ai": {
+      "name": "AI",
+      "description": "Keeps swap pressure low while using balanced cache reclaim for compute and data workloads.",
+      "settings": {
+        "vm.swappiness": 10,
+        "vm.dirty_background_ratio": 5,
+        "vm.dirty_ratio": 15,
+        "vm.vfs_cache_pressure": 100
+      },
+      "packages": {
+        "repo": [
+          "python-pip",
+          "python-numpy",
+          "python-scipy"
+        ],
+        "aur": []
+      },
+      "groups": [
+        "jupyter",
+        "amd",
+        "nvidia",
+        "sched_ext"
+      ],
+      "services": {
+        "enable": [],
+        "disable": []
+      },
+      "scheduler": {
+        "profile": "scx_bpfland",
+        "command": [
+          "scxctl",
+          "switch",
+          "--sched",
+          "bpfland",
+          "--mode",
+          "auto"
+        ]
+      },
+      "warnings": [
+        "Scheduler switching requires scxctl from the optional sched_ext group; without it the kernel keeps EEVDF."
+      ]
+    },
+    "study": {
+      "name": "Study",
+      "description": "Uses balanced memory reclaim and writeback behavior for browsing, documents, and laptop use.",
+      "settings": {
+        "vm.swappiness": 60,
+        "vm.dirty_background_ratio": 10,
+        "vm.dirty_ratio": 20,
+        "vm.vfs_cache_pressure": 100
+      },
+      "packages": {
+        "repo": [
+          "libreoffice-fresh",
+          "zotero"
+        ],
+        "aur": []
+      },
+      "groups": [
+        "sched_ext"
+      ],
+      "services": {
+        "enable": [],
+        "disable": []
+      },
+      "scheduler": {
+        "profile": "scx_bpfland",
+        "command": [
+          "scxctl",
+          "switch",
+          "--sched",
+          "bpfland",
+          "--mode",
+          "auto"
+        ]
+      },
+      "warnings": [
+        "Scheduler switching requires scxctl from the optional sched_ext group; without it the kernel keeps EEVDF."
+      ]
+    },
+    "privacy": {
+      "name": "Privacy",
+      "description": "Restricts kernel log, address, performance-counter, and cross-process inspection access where supported.",
+      "settings": {
+        "vm.swappiness": 60,
+        "kernel.dmesg_restrict": 1,
+        "kernel.kptr_restrict": 2,
+        "kernel.perf_event_paranoid": 3,
+        "kernel.yama.ptrace_scope": 1
+      },
+      "packages": {
+        "repo": [
+          "firewalld",
+          "dnscrypt-proxy"
+        ],
+        "aur": []
+      },
+      "groups": [
+        "tor"
+      ],
+      "services": {
+        "enable": [
+          "firewalld.service",
+          "dnscrypt-proxy.service"
+        ],
+        "disable": []
+      },
+      "scheduler": {
+        "profile": null,
+        "command": null
+      },
+      "warnings": []
+    },
+    "casual": {
+      "name": "Casual",
+      "description": "Uses balanced memory reclaim, writeback, and cache pressure for everyday workloads.",
+      "settings": {
+        "vm.swappiness": 60,
+        "vm.dirty_background_ratio": 10,
+        "vm.dirty_ratio": 20,
+        "vm.vfs_cache_pressure": 100
+      },
+      "packages": {
+        "repo": [],
+        "aur": []
+      },
+      "groups": [
+        "sched_ext"
+      ],
+      "services": {
+        "enable": [],
+        "disable": []
+      },
+      "scheduler": {
+        "profile": "scx_bpfland",
+        "command": [
+          "scxctl",
+          "switch",
+          "--sched",
+          "bpfland",
+          "--mode",
+          "auto"
+        ]
+      },
+      "warnings": [
+        "Scheduler switching requires scxctl from the optional sched_ext group; without it the kernel keeps EEVDF."
+      ]
+    },
+    "custom": {
+      "name": "Custom",
+      "description": "Applies the validated runtime sysctl values stored in the custom profile.",
+      "settings": {},
+      "packages": {
+        "repo": [],
+        "aur": []
+      },
+      "groups": [],
+      "services": {
+        "enable": [],
+        "disable": []
+      },
+      "scheduler": {
+        "profile": null,
+        "command": null
+      },
+      "warnings": []
+    }
+  }
+}

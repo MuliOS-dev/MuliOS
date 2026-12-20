@@ -1,0 +1,30 @@
+# Maintainer: MuliOS Developers
+# Runtime workload profile engine package for MuliOS.
+pkgbase=linux-mulios
+pkgname=linux-mulios-profiles
+pkgver=7.2.3.arch1
+pkgrel=10
+pkgdesc='Runtime workload profiles for the MuliOS universal kernel'
+url='https://github.com/MuliOS-dev/kernel'
+arch=('x86_64')
+license=('GPL-2.0-only')
+depends=('python' 'systemd')
+options=('!debug' '!strip')
+source=()
+sha256sums=()
+
+package() {
+    install -Dm755 "$startdir/mulios-profile.py" "$pkgdir/usr/bin/mulios-profile"
+    install -Dm644 "$startdir/profile-schema.json" \
+        "$pkgdir/usr/share/mulios-profile/profile-schema.json"
+
+    install -d "$pkgdir/usr/share/mulios-kernel-builder"
+    cp -a "$startdir/builder/." "$pkgdir/usr/share/mulios-kernel-builder/"
+    install -Dm644 "$startdir/mulios-profile.py" \
+        "$pkgdir/usr/share/mulios-kernel-builder/mulios-profile.py"
+    install -Dm644 "$startdir/builder/systemd/mulios-profile.service" \
+        "$pkgdir/usr/lib/systemd/system/mulios-profile.service"
+
+    install -Dm755 "$startdir/gamemode-hook" "$pkgdir/usr/lib/mulios/gamemode-hook"
+    install -Dm644 "$startdir/gamemode.ini" "$pkgdir/usr/share/gamemode/gamemode.ini"
+}

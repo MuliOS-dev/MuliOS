@@ -73,10 +73,10 @@ if [ ! -e "$GLASS_CONFIG" ]; then
     elif ! printf '%s\n' \
         '// Written by Essential Settings. Do not edit.' \
         'blur {' \
-        '    passes 1' \
-        '    offset 1' \
-        '    noise 0.02' \
-        '    saturation 1.00' \
+        '    passes 4' \
+        '    offset 3' \
+        '    noise 0.015' \
+        '    saturation 1.10' \
         '}' >"$GLASS_CONFIG"; then
         fail "Cannot create default essential-glass.kdl at $GLASS_CONFIG"
     fi

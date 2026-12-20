@@ -1,0 +1,300 @@
+== MuliOS static profile checks ==
+[OK] shell syntax: /root/MuliOS-Arch/profile/airootfs/usr/local/bin/mupdate
+[OK] shell syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/mupdate
+[OK] bundled and installed MUpdate copies are identical
+[OK] /root/MuliOS-Arch/profile/profiledef.sh
+[OK] /root/MuliOS-Arch/profile/packages.x86_64
+[OK] /root/MuliOS-Arch/profile/version
+[OK] /root/MuliOS-Arch/profile/grub/grub.cfg
+[OK] /root/MuliOS-Arch/profile/efiboot/loader
+[OK] /root/MuliOS-Arch/profile/syslinux/syslinux.cfg
+[OK] /root/MuliOS-Arch/profile/airootfs/usr/share/backgrounds/mulios/wallpaper.png
+[OK] /root/MuliOS-Arch/profile/airootfs/usr/share/applications/taskmanager.desktop
+[OK] /root/MuliOS-Arch/profile/airootfs/usr/share/applications/mulios-credits.desktop
+[OK] /root/MuliOS-Arch/profile/airootfs/usr/share/applications/mulios-installer.desktop
+[OK] /root/MuliOS-Arch/profile/airootfs/etc/greetd/config.toml
+[OK] /root/MuliOS-Arch/profile/airootfs/etc/systemd/system/display-manager.service
+[OK] /root/MuliOS-Arch/profile/airootfs/usr/local/bin/mulios-session
+[OK] /root/MuliOS-Arch/profile/airootfs/usr/local/bin/mulios-polkit-agent
+[OK] /root/MuliOS-Arch/profile/airootfs/usr/local/bin/mulios-logout
+[OK] /root/MuliOS-Arch/profile/airootfs/usr/share/wayland-sessions/mulios-essential.desktop
+[OK] /root/MuliOS-Arch/profile/airootfs/etc/skel/.config/niri/config.kdl
+[OK] /root/MuliOS-Arch/profile/airootfs/etc/skel/.config/niri/essential-glass.kdl
+[OK] /root/MuliOS-Arch/profile/airootfs/usr/share/mulios/niri/config.kdl
+[OK] /root/MuliOS-Arch/profile/airootfs/etc/skel/.config/essential-de/layout.toml
+[OK] /root/MuliOS-Arch/profile/airootfs/etc/skel/.config/essential-de/appearance.toml
+[OK] /root/MuliOS-Arch/profile/airootfs/etc/skel/.config/essential-de/wallpaper.toml
+[OK] /root/MuliOS-Arch/profile/airootfs/usr/share/essential-de/distros/mulios.png
+[OK] /root/MuliOS-Arch/profile/airootfs/etc/xdg/xdg-desktop-portal/portals.conf
+[OK] /root/MuliOS-Arch/profile/airootfs/usr/share/applications/essential-lock.desktop
+[OK] /root/MuliOS-Arch/profile/airootfs/usr/share/applications/essential-logout.desktop
+[OK] executable: /root/MuliOS-Arch/profile/airootfs/usr/local/bin/mulios-installer
+[OK] executable: /root/MuliOS-Arch/profile/airootfs/usr/local/bin/mulios-taskmanager
+[OK] executable: /root/MuliOS-Arch/profile/airootfs/usr/local/bin/mulios-credits
+[OK] executable: /root/MuliOS-Arch/profile/airootfs/usr/local/bin/mulios-session
+[OK] executable: /root/MuliOS-Arch/profile/airootfs/usr/local/bin/mulios-polkit-agent
+[OK] executable: /root/MuliOS-Arch/profile/airootfs/usr/local/bin/mulios-logout
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/etc/sddm.conf
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/etc/sddm.conf.d
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/usr/share/sddm
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/usr/share/plasma
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/usr/share/kwin
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/usr/share/aurorae
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/usr/share/kstyle
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/usr/share/kservices6
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/usr/share/color-schemes
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/usr/share/wallpapers/MuliOS/metadata.json
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/usr/share/icons/WhiteSur
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/usr/share/icons/WhiteSur-dark
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/usr/share/icons/WhiteSur-light
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/usr/lib/qt6/plugins/kwin
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/usr/lib/qt6/plugins/kstyle_config
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/usr/lib/qt6/plugins/styles/darkly6.so
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/usr/lib/qt6/plugins/org.kde.kdecoration3
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/usr/lib/qt6/plugins/org.kde.kdecoration3.kcm
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/usr/lib/libbreezeenhancedcommon6.so.6
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/usr/lib/libbreezeenhancedcommon6.so.6.5.0
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/usr/lib/cmake/Darkly
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/usr/bin/darkly-settings6
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/usr/share/applications/darklystyleconfig.desktop
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/usr/share/applications/kcm_darklydecoration.desktop
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/usr/share/applications/kcm_breezeenhanced.desktop
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/etc/mulios/theme-variant
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/usr/local/bin/mulios-apply-wallpaper
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/usr/local/bin/mulios-wallpaper-autostart
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/etc/xdg/autostart/mulios-wallpaper.desktop
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/etc/xdg/kdeglobals
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/etc/xdg/kwinrc
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/etc/xdg/plasmarc
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/etc/xdg/ksplashrc
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/etc/skel/.config/kdeglobals
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/etc/skel/.config/kwinrc
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/etc/skel/.config/plasmarc
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/etc/skel/.config/ksplashrc
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc
+[OK] absent: /root/MuliOS-Arch/profile/airootfs/etc/skel/.config/baloofilerc
+[OK] absent: /root/MuliOS-Arch/scripts/build-kwin-effects.sh
+[OK] absent: /root/MuliOS-Arch/scripts/glowbuild.sh
+[OK] absent: /root/MuliOS-Arch/scripts/liquidbuild.sh
+[OK] absent: /root/MuliOS-Arch/scripts/install-glow-material.sh
+[OK] absent: /root/MuliOS-Arch/scripts/install-liquid-glass-theme.sh
+[OK] absent: /root/MuliOS-Arch/scripts/install-rounded-theme.sh
+[OK] shell syntax: /root/MuliOS-Arch/scripts/refresh-local-repo.sh
+[OK] shell syntax: /root/MuliOS-Arch/scripts/build.sh
+[OK] shell syntax: /root/MuliOS-Arch/scripts/prepare.sh
+[OK] shell syntax: /root/MuliOS-Arch/scripts/build-packages.sh
+[OK] shell syntax: /root/MuliOS-Arch/profile/airootfs/usr/local/bin/mulios-installer
+[OK] shell syntax: /root/MuliOS-Arch/profile/airootfs/usr/local/bin/mupdate
+[OK] shell syntax: /root/MuliOS-Arch/profile/airootfs/usr/local/bin/fastfetch
+[OK] shell syntax: /root/MuliOS-Arch/profile/airootfs/usr/local/bin/mulios-credits
+[OK] shell syntax: /root/MuliOS-Arch/profile/airootfs/usr/local/bin/mulios-session
+[OK] shell syntax: /root/MuliOS-Arch/profile/airootfs/usr/local/bin/mulios-logout
+[OK] shell syntax: /root/MuliOS-Arch/profile/airootfs/usr/local/bin/mulios-polkit-agent
+[OK] shell syntax: /root/MuliOS-Arch/profile/airootfs/usr/local/bin/mulios-taskmanager
+[OK] shell syntax: /root/MuliOS-Arch/profile/airootfs/usr/local/bin/livecd-sound
+[OK] shell syntax: /root/MuliOS-Arch/profile/airootfs/root/customize_airootfs.sh
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/pages/profile_page.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/pages/keyboard_page.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/pages/account_page.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/pages/language_page.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/pages/desktop_page.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/pages/disk_page.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/pages/timezone_page.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/pages/bootloader_page.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/pages/network_page.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/pages/advanced_page.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/pages/partitioning_page.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/pages/welcome_page.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/pages/packages_page.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/pages/__init__.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/pages/finished_page.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/pages/install_page.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/pages/summary_page.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/backend/native_installer_worker.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/backend/system_info.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/backend/__init__.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/theme.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/utils/validators.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/utils/__init__.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/widgets/select_card.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/widgets/toggle_switch.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/widgets/searchable_picker.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/widgets/__init__.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/main.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/tests/test_profiles.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/config/settings.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-installer/config/__init__.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/credits/main.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-changelog/art.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-changelog/steps.py
+[OK] python syntax: /root/MuliOS-Arch/profile/airootfs/opt/mulios-changelog/main.py
+[OK] compiled Rust task manager binary is installed
+[OK] desktop entry: /root/MuliOS-Arch/profile/airootfs/usr/share/applications/essential-logout.desktop
+[OK] desktop entry: /root/MuliOS-Arch/profile/airootfs/usr/share/applications/taskmanager.desktop
+[OK] desktop entry: /root/MuliOS-Arch/profile/airootfs/usr/share/applications/essential-lock.desktop
+/root/MuliOS-Arch/profile/airootfs/usr/share/applications/mulios-credits.desktop: hint: value "System;Utility;" for key "Categories" in group "Desktop Entry" contains more than one main category; application might appear more than once in the application menu
+[OK] desktop entry: /root/MuliOS-Arch/profile/airootfs/usr/share/applications/mulios-credits.desktop
+[OK] desktop entry: /root/MuliOS-Arch/profile/airootfs/usr/share/applications/mulios-installer.desktop
+[OK] desktop entry: /root/MuliOS-Arch/profile/airootfs/etc/xdg/autostart/mulios-welcome.desktop
+[OK] desktop entry: /root/MuliOS-Arch/profile/airootfs/etc/skel/Desktop/taskmanager.desktop
+[OK] desktop entry: /root/MuliOS-Arch/profile/airootfs/etc/skel/Desktop/mulios-installer.desktop
+[OK] desktop entry: /root/MuliOS-Arch/profile/airootfs/usr/share/wayland-sessions/mulios-essential.desktop
+[OK] no stale wallpaper.jpg references
+[OK] application desktop entries use MuliOS launch wrappers
+[OK] WebKitGTK runtime for the Rust task manager is included
+[OK] desktop entry launches its executable: /root/MuliOS-Arch/profile/airootfs/usr/share/applications/taskmanager.desktop
+[OK] desktop entry launches its executable: /root/MuliOS-Arch/profile/airootfs/usr/share/applications/mulios-credits.desktop
+[OK] MUpdate checks storage capacity before profile installation
+[OK] Installer and MUpdate configure official Arch mirrors with fallbacks
+[OK] MUpdate guards and quarantines stale unowned game-kernel header conflicts
+[OK] MUpdate verifies and retrieves Git LFS profile archive payloads
+[OK] MUpdate continues when optional profile packages are missing or fail
+[OK] MUpdate keeps its profile subcommand
+[OK] Installer diagnoses local storage failures before pacman refresh
+[OK] Installer profile errors include the underlying failure details
+[OK] Credits launcher falls back when the user's state directory is not writable
+[OK] Rust task manager source is retained outside the ISO filesystem
+[OK] Credits launcher invokes its Python 3 interpreter explicitly
+[OK] Installer derives kernel image, release, and mkinitcpio preset from package metadata
+[OK] version placeholder: /root/MuliOS-Arch/profile/grub/grub.cfg
+[OK] version placeholder: /root/MuliOS-Arch/profile/efiboot/loader/entries/01-archiso-linux.conf
+[OK] version placeholder: /root/MuliOS-Arch/profile/efiboot/loader/entries/02-archiso-speech-linux.conf
+[OK] version placeholder: /root/MuliOS-Arch/profile/syslinux/archiso_sys-linux.cfg
+[OK] pacman.conf is generated from pacman.conf.in
+[OK] Pacman uses conservative parallel downloads
+[OK] Live ISO writable overlay is configured to 4 GiB: /root/MuliOS-Arch/profile/grub/grub.cfg
+[OK] Live ISO writable overlay is configured to 4 GiB: /root/MuliOS-Arch/profile/efiboot/loader/entries/01-archiso-linux.conf
+[OK] Live ISO writable overlay is configured to 4 GiB: /root/MuliOS-Arch/profile/efiboot/loader/entries/02-archiso-speech-linux.conf
+[OK] Live ISO writable overlay is configured to 4 GiB: /root/MuliOS-Arch/profile/syslinux/archiso_sys-linux.cfg
+Kernel image installation is ordered first and verified before airootfs copy.
+[OK] Installer installs the kernel image before copying the live airootfs
+[OK] Installer uses the canonical MUpdate executable
+[OK] All profiles use and verify the detected universal MuliOS kernel
+Profile installation precedes initramfs generation and GRUB generation.
+[OK] Profile kernel is installed before initramfs and GRUB generation
+[OK] no KDE component references in active overlay configs, launchers or desktop entries
+[OK] no KDE-only desktop autostart entries remain
+[OK] niri config validates: /root/MuliOS-Arch/profile/airootfs/etc/skel/.config/niri/config.kdl
+[OK] niri config validates: /root/MuliOS-Arch/profile/airootfs/usr/share/mulios/niri/config.kdl
+[OK] Essential-DE, Aluminium, niri, greetd and required system integration packages are listed
+[OK] package list contains no KDE Plasma, KWin, SDDM or KDE framework packages
+[OK] profiledef.sh sets permissions for /usr/local/bin/mulios-session"
+[OK] profiledef.sh sets permissions for /usr/local/bin/mulios-polkit-agent"
+[OK] profiledef.sh sets permissions for /usr/local/bin/mulios-logout"
+[OK] profiledef.sh has no retired KDE wallpaper helper permissions
+[OK] scripts/build.sh is executable
+[OK] scripts/build.sh runs local repository refresh and mkarchiso
+[OK] scripts/build.sh no longer references KDE theme build input: MULIOS_THEME_VARIANT
+[OK] scripts/build.sh no longer references KDE theme build input: kwin
+[OK] scripts/build.sh no longer references KDE theme build input: KWin
+[OK] scripts/build.sh no longer references KDE theme build input: glowbuild
+[OK] scripts/build.sh no longer references KDE theme build input: liquidbuild
+[OK] scripts/build.sh no longer references KDE theme build input: install-glow-material
+[OK] scripts/build.sh no longer references KDE theme build input: install-rounded-theme
+[OK] scripts/build.sh no longer references KDE theme build input: install-liquid-glass-theme
+[OK] scripts/build.sh no longer references KDE theme build input: build-kwin-effects
+[OK] Vitrine local package recipe exists
+[OK] scripts/build-packages.sh builds the Vitrine package
+[OK] essential-de PKGBUILD installs all Phase 8 binaries and declares real dependencies
+[OK] greetd default_session runs tuigreet with /usr/local/bin/mulios-session
+[OK] greetd default_session runs as the greeter user
+[OK] greetd live initial_session autologs liveuser into mulios-session
+[OK] display-manager.service points to greetd.service
+[OK] NetworkManager.service is enabled for multi-user.target
+[OK] bluetooth.service is enabled for multi-user.target
+[OK] upower.service is enabled for multi-user.target
+[OK] power-profiles-daemon.service is enabled for multi-user.target
+[OK] udisks2.service is enabled for multi-user.target
+[OK] desktop portal configuration selects gnome, gtk and gnome-keyring backends
+[OK] niri config includes essential-glass.kdl
+[OK] niri config starts Essential-DE shell (essential-de)
+[OK] niri config starts notification daemon (essential-notifications)
+[OK] niri config starts polkit authentication agent (mulios-polkit-agent)
+[OK] niri config starts idle/lock manager (essential-idle)
+[OK] niri config starts desktop widgets (essential-widgets)
+[OK] niri config starts Bluetooth tray applet (blueman-applet)
+[OK] niri config no longer references legacy tool (mako)
+[OK] niri config no longer references legacy tool (swaylock)
+[OK] niri config no longer references legacy tool (swayidle)
+[OK] niri config enables background-snapshot for Essential-DE layer surfaces
+[OK] niri config has the glass window rule for essential-settings
+[OK] niri config binds Mod+Return to kitty
+[OK] niri config binds the Essential-DE launcher
+[OK] niri config binds the Essential lock screen and quit
+[OK] essential-glass.kdl defines niri blur parameters
+[OK] fallback niri config exists and starts Essential-DE
+[OK] fallback niri config resolves its glass include when present
+[OK] mulios-session starts niri-session and references the niri config
+[OK] mulios-session handles niri config startup/recovery
+[OK] profile does not mask plymouth-quit.service
+[OK] profile does not mask plymouth-quit-wait.service
+[OK] MuliOS defaults Essential-DE to the dark palette on the dark Liquid Glass wallpaper
+[OK] MuliOS defaults Essential-DE to the Liquid Glass material
+[OK] Liquid Glass default blur slider matches the Liquid Glass preset
+[OK] Liquid Glass default transparency is clear-lens
+[OK] Essential-DE defaults to hardware acceleration with automatic fallback
+[OK] Essential-DE default layout uses the MuliOS wallpaper
+[OK] Essential-DE default layout defines the monitors table
+[OK] MuliOS defaults Essential-DE wallpaper settings
+[OK] MuliOS distribution logo is installed for Essential Settings
+[OK] mulios-polkit-agent launches polkit-gnome authentication
+[OK] mulios-logout implements niri/logind session termination
+[OK] essential-lock.desktop launches essential-lock
+[OK] essential-logout.desktop launches mulios-logout
+[OK] mulios-essential.desktop launches /usr/local/bin/mulios-session
+[OK] Credits launcher uses zenity instead of kdialog for diagnostics
+[OK] Task Manager launcher uses zenity instead of kdialog for diagnostics
+[OK] MUpdate protects the live greetd autologin configuration
+[OK] MUpdate contains no KDE theme logic: sync_glow_material
+[OK] MUpdate contains no KDE theme logic: migrate_rounded_user_configs
+[OK] MUpdate contains no KDE theme logic: install-glow-material
+[OK] MUpdate contains no KDE theme logic: GLOW_MATERIAL_COMMIT
+[OK] MUpdate contains no KDE theme logic: kwinrc
+[OK] MUpdate contains no KDE theme logic: kdeglobals
+[OK] MUpdate contains no KDE theme logic: plasmarc
+[OK] MUpdate contains no KDE theme logic: aurorae
+[OK] MUpdate contains no KDE theme logic: ROUNDED-DARK
+[OK] installer desktop page describes the fixed Essential-DE desktop with no KWin effects
+[OK] installer summary has no KDE desktop effect field
+[OK] installer README describes the Essential-DE + niri installation
+[OK] installer settings list Essential-DE as the only desktop environment
+[OK] installer main.py no longer contains KWin preview code: preview_desktop_effect
+[OK] installer main.py no longer contains KWin preview code: org.kde.kwin
+[OK] installer main.py no longer contains KWin preview code: qdbus
+[OK] installer main.py no longer contains KWin preview code: kwriteconfig
+[OK] installer main.py no longer contains KWin preview code: refresh_effects
+[OK] installer main.py no longer contains KWin preview code: desktop_effect
+[OK] installer main.py no longer contains KWin preview code: preview_button
+[OK] installer main.py no longer contains KWin preview code: refresh_effects_button
+[OK] installer main.py keeps the profile refresh button in the navigation footer
+[OK] installer main.py collects desktop_environment without a desktop_effect choice
+[OK] profile refresh runs mulios-profile list asynchronously without network access
+[OK] installer worker implements Essential-DE configuration methods
+[OK] installer worker removed KDE method: configure_installed_plasma
+[OK] installer worker removed KDE method: install_desktop_effect
+[OK] installer worker removed KDE method: configure_desktop_effect
+[OK] installer worker pacman_install calls contain no KDE packages
+[OK] installer worker writes a tuigreet greeter command that starts mulios-session
+[OK] installed greetd configuration has no live initial_session autologin
+[OK] installer removes the live-only logind do-not-suspend override
+[OK] installer create_user applies the installed Essential-DE configuration
+[OK] installer writes the installed greetd configuration
+[OK] installer enables greetd as the display manager
+[OK] installer verifies required desktop package: essential-de
+[OK] installer verifies required desktop package: niri-mulios
+[OK] installer verifies required desktop package: vitrine
+[OK] installer finalize refreshes the desktop database without KDE caches
+[OK] installer worker has no KDE/KWin reference: configure_installed_plasma
+[OK] installer worker has no KDE/KWin reference: install_desktop_effect
+[OK] installer worker has no KDE/KWin reference: configure_desktop_effect
+[OK] installer worker has no KDE/KWin reference: kdeglobals
+[OK] installer worker has no KDE/KWin reference: kwinrc
+[OK] installer worker has no KDE/KWin reference: plasmarc
+[OK] installer worker has no KDE/KWin reference: ksplashrc
+[OK] installer worker has no KDE/KWin reference: kscreenlockerrc
+[OK] installer worker has no KDE/KWin reference: org.kde
+[OK] installer worker has no KDE/KWin reference: BreezeDark
+[OK] installer worker has no KDE/KWin reference: kwin
+[OK] installer worker has no KDE/KWin reference: KWin
+All static checks passed.

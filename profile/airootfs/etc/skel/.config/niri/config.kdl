@@ -3,9 +3,10 @@
 // the included essential-glass.kdl file; niri reloads it automatically.
 
 spawn-at-startup "essential-de"
-spawn-at-startup "mako"
+spawn-at-startup "essential-notifications"
+spawn-at-startup "essential-widgets"
 spawn-at-startup "/usr/local/bin/mulios-polkit-agent"
-spawn-at-startup "swayidle" "-w" "timeout" "300" "swaylock -f" "before-sleep" "swaylock -f"
+spawn-at-startup "essential-idle"
 spawn-at-startup "sh" "-c" "sleep 2; exec blueman-applet"
 
 // Blur settings written by Essential Settings.
@@ -35,6 +36,18 @@ window-rule {
     }
 }
 
+// Vitrine uses the same Liquid Glass window treatment.
+window-rule {
+    match app-id="^vitrine$"
+    open-floating true
+    geometry-corner-radius 22
+    clip-to-geometry true
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
 hotkey-overlay {
     skip-at-startup
 }
@@ -46,7 +59,7 @@ window-rule {
 binds {
     Mod+Return { spawn "kitty"; }
     Mod+D { spawn "essential-de" "--launcher"; }
-    Mod+Alt+L { spawn "swaylock" "-f"; }
+    Mod+Alt+L { spawn "essential-de" "--lock"; }
     Mod+Shift+E { quit; }
     Mod+Q { close-window; }
     Mod+F { maximize-column; }

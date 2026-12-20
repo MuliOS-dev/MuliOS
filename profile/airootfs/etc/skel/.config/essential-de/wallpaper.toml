@@ -1,0 +1,7 @@
+image = "/usr/share/backgrounds/mulios/wallpaper.png"
+mode = "fill"
+library_dirs = ["/usr/share/backgrounds"]
+slideshow_seconds = 0
+video_muted = true
+video_loop = true
+transition_ms = 350

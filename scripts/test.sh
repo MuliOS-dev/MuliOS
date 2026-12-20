@@ -137,6 +137,7 @@ for path in \
     "$AIROOTFS/usr/share/mulios/niri/config.kdl" \
     "$AIROOTFS/etc/skel/.config/essential-de/layout.toml" \
     "$AIROOTFS/etc/skel/.config/essential-de/appearance.toml" \
+    "$AIROOTFS/etc/skel/.config/essential-de/wallpaper.toml" \
     "$AIROOTFS/usr/share/essential-de/distros/mulios.png" \
     "$AIROOTFS/etc/xdg/xdg-desktop-portal/portals.conf" \
     "$AIROOTFS/usr/share/applications/essential-lock.desktop" \
@@ -570,7 +571,9 @@ required_packages = [
     "bluez", "bluez-utils", "blueman",
     "pipewire", "pipewire-pulse", "wireplumber",
     "networkmanager", "upower", "power-profiles-daemon", "brightnessctl",
-    "mako", "swaylock", "swayidle", "polkit", "polkit-gnome",
+    "vitrine", "gstreamer", "gst-plugins-base", "gst-plugins-good",
+    "gst-plugins-bad", "gst-plugins-ugly", "gst-libav", "gst-plugin-va",
+    "polkit", "polkit-gnome",
     "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-desktop-portal-gnome",
     "gnome-keyring", "zenity", "xdg-utils", "xdg-terminal-exec",
     "qt6-wayland", "pavucontrol", "wl-clipboard", "grim", "slurp",
@@ -639,6 +642,29 @@ for forbidden_build_word in (
         f"scripts/build.sh no longer references KDE theme build input: {forbidden_build_word}",
         f"scripts/build.sh still references KDE theme build input: {forbidden_build_word}",
     )
+
+packaging_vitrine = root / "packaging" / "vitrine" / "PKGBUILD"
+check(
+    packaging_vitrine.is_file(),
+    "Vitrine local package recipe exists",
+    "missing packaging/vitrine/PKGBUILD",
+)
+build_packages_text = text(root / "scripts" / "build-packages.sh")
+check(
+    "MULIOS_VITRINE_SRC" in build_packages_text and "vitrine" in build_packages_text,
+    "scripts/build-packages.sh builds the Vitrine package",
+    "scripts/build-packages.sh does not build vitrine",
+)
+essential_pkgbuild = text(root / "packaging" / "essential-de" / "PKGBUILD")
+check(
+    all(token in essential_pkgbuild for token in (
+        "--bin essential-lock", "--bin essential-idle",
+        "--bin essential-widgets", "--bin essential-notifications",
+        "gstreamer", "pam", "bluez", "udisks2", "power-profiles-daemon",
+    )),
+    "essential-de PKGBUILD installs all Phase 8 binaries and declares real dependencies",
+    "essential-de PKGBUILD is missing Phase 8 binaries or dependencies",
+)
 
 # --- greetd live session config --------------------------------------------
 greetd_path = ai / "etc/greetd/config.toml"
@@ -719,15 +745,22 @@ check(
 )
 for spawn_token, label in (
     ("essential-de", "Essential-DE shell"),
-    ("mako", "notification daemon"),
+    ("essential-notifications", "notification daemon"),
     ("mulios-polkit-agent", "polkit authentication agent"),
-    ("swayidle", "idle/lock manager"),
+    ("essential-idle", "idle/lock manager"),
+    ("essential-widgets", "desktop widgets"),
     ("blueman-applet", "Bluetooth tray applet"),
 ):
     check(
         any(spawn_token in line for line in niri_spawns),
         f"niri config starts {label} ({spawn_token})",
         f"niri config has no spawn-at-startup entry for {spawn_token}",
+    )
+for legacy_token in ("mako", "swaylock", "swayidle"):
+    check(
+        legacy_token not in niri_active,
+        f"niri config no longer references legacy tool ({legacy_token})",
+        f"niri config still references legacy tool: {legacy_token}",
     )
 check(
     "layer-rule" in niri_active
@@ -755,9 +788,9 @@ check(
     "niri config does not bind the Essential-DE launcher",
 )
 check(
-    "swaylock" in niri_active and "quit" in niri_active,
-    "niri config provides lock and logout/quit binds",
-    "niri config lacks lock or quit binds",
+    "essential-de" in niri_active and "--lock" in niri_active and "quit" in niri_active,
+    "niri config binds the Essential lock screen and quit",
+    "niri config lacks the Essential lock or quit binds",
 )
 
 glass_text = text(ai / "etc/skel/.config/niri/essential-glass.kdl")
@@ -864,6 +897,19 @@ check(
     "Essential-DE default layout defines the monitors table",
     "layout.toml has no monitors table",
 )
+wallpaper_path = ai / "etc/skel/.config/essential-de/wallpaper.toml"
+try:
+    wallpaper_cfg = tomllib.loads(text(wallpaper_path))
+except Exception as exc:  # noqa: BLE001
+    wallpaper_cfg = {}
+    check(False, "Essential-DE default wallpaper.toml is valid TOML",
+          f"wallpaper.toml is invalid TOML: {exc}")
+check(
+    wallpaper_cfg.get("mode") == "fill"
+    and wallpaper_cfg.get("image") == "/usr/share/backgrounds/mulios/wallpaper.png",
+    "MuliOS defaults Essential-DE wallpaper settings",
+    f"wallpaper.toml defaults are wrong: {wallpaper_cfg!r}",
+)
 logo = ai / "usr/share/essential-de/distros/mulios.png"
 check(
     logo.is_file() and logo.stat().st_size > 0,
@@ -889,9 +935,9 @@ lock_desktop = text(ai / "usr/share/applications/essential-lock.desktop")
 logout_desktop = text(ai / "usr/share/applications/essential-logout.desktop")
 wayland_desktop = text(ai / "usr/share/wayland-sessions/mulios-essential.desktop")
 check(
-    re.search(r"(?m)^Exec=.*swaylock", lock_desktop) is not None,
-    "essential-lock.desktop launches swaylock",
-    "essential-lock.desktop does not launch swaylock",
+    re.search(r"(?m)^Exec=essential-lock(?:\s|$)", lock_desktop) is not None,
+    "essential-lock.desktop launches essential-lock",
+    "essential-lock.desktop does not launch essential-lock",
 )
 check(
     re.search(r"(?m)^Exec=/usr/local/bin/mulios-logout(?:\s|$)", logout_desktop) is not None,
@@ -1094,7 +1140,7 @@ check(
     "installer enables greetd as the display manager",
     "installer does not enable greetd",
 )
-for service_token in ("essential-de", "niri-mulios"):
+for service_token in ("essential-de", "niri-mulios", "vitrine"):
     check(
         service_token in worker_py,
         f"installer verifies required desktop package: {service_token}",

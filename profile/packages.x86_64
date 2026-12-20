@@ -69,6 +69,7 @@ xorg-xwayland
 niri-mulios
 aluminium
 essential-de
+vitrine
 greetd
 greetd-tuigreet
 
@@ -79,9 +80,13 @@ xdg-terminal-exec
 qt6-wayland
 polkit
 polkit-gnome
-mako
-swaylock
-swayidle
+gstreamer
+gst-plugins-base
+gst-plugins-good
+gst-plugins-bad
+gst-plugins-ugly
+gst-libav
+gst-plugin-va
 pavucontrol
 wl-clipboard
 grim

@@ -31,7 +31,7 @@ class DesktopPage(QWidget):
             "niri scrollable-tiling window management\n"
             "Essential-DE panel, launcher and settings\n"
             "Aluminium Liquid Glass with graphics fallback\n"
-            "greetd + tuigreet login and swaylock screen lock"
+            "greetd + tuigreet login and Essential lock screen"
         )
         details.setObjectName("SubtitleLabel")
         details.setWordWrap(True)

@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# Build the MuliOS local packages (aluminium, essential-de, niri-mulios) from
-# source and put the archives in the MuliOS package repository directory.
+# Build the MuliOS local packages (aluminium, essential-de, niri-mulios,
+# vitrine) from source and put the archives in the MuliOS package repository
+# directory.
 #
 # Environment variables:
 #   MULIOS_ALUMINIUM_SRC     Aluminium checkout (default: $ROOT/../aluminium)
 #   MULIOS_ESSENTIAL_DE_SRC  Essential-DE checkout (default: $ROOT/../essential-de)
 #   MULIOS_NIRI_SRC          Patched niri v26.04 checkout
 #                            (default: $ROOT/../aluminium/.work/niri)
+#   MULIOS_VITRINE_SRC       Vitrine checkout (default: $ROOT/../Vitrine)
 #   MULIOS_PACKAGES_OUT      Output directory (default: $ROOT/profile/packages)
 #   MULIOS_BUILD_USER        Non-root user used for makepkg when run as root
 #                            (default: muliosbuild)
@@ -17,6 +19,7 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 ALUMINIUM_SRC="${MULIOS_ALUMINIUM_SRC:-$ROOT/../aluminium}"
 ESSENTIAL_SRC="${MULIOS_ESSENTIAL_DE_SRC:-$ROOT/../essential-de}"
 NIRI_SRC="${MULIOS_NIRI_SRC:-$ROOT/../aluminium/.work/niri}"
+VITRINE_SRC="${MULIOS_VITRINE_SRC:-$ROOT/../Vitrine}"
 OUT_DIR="${MULIOS_PACKAGES_OUT:-$ROOT/profile/packages}"
 BUILD_USER="${MULIOS_BUILD_USER:-muliosbuild}"
 
@@ -25,7 +28,7 @@ die() {
     exit 1
 }
 
-for source_dir in "$ALUMINIUM_SRC" "$ESSENTIAL_SRC" "$NIRI_SRC"; do
+for source_dir in "$ALUMINIUM_SRC" "$ESSENTIAL_SRC" "$NIRI_SRC" "$VITRINE_SRC"; do
     [[ -f "$source_dir/Cargo.toml" ]] ||
         die "missing Cargo source checkout: $source_dir"
 done
@@ -35,6 +38,8 @@ done
     die "missing packaging/essential-de/PKGBUILD"
 [[ -f "$ROOT/packaging/niri-mulios/PKGBUILD" ]] ||
     die "missing packaging/niri-mulios/PKGBUILD"
+[[ -f "$ROOT/packaging/vitrine/PKGBUILD" ]] ||
+    die "missing packaging/vitrine/PKGBUILD"
 
 mkdir -p "$OUT_DIR"
 
@@ -55,6 +60,10 @@ copy_source() {
             tar -C "$source" --exclude=./target --exclude=./.git --exclude=./.github \
                 -cf - . | tar -C "$destination" -xf -
             ;;
+        vitrine)
+            tar -C "$source" --exclude=./target --exclude=./.git --exclude=./.work \
+                -cf - . | tar -C "$destination" -xf -
+            ;;
     esac
 }
 
@@ -66,8 +75,9 @@ build_packages() {
     copy_source "$ALUMINIUM_SRC" "$source_root/aluminium" aluminium
     copy_source "$ESSENTIAL_SRC" "$source_root/essential-de" essential-de
     copy_source "$NIRI_SRC" "$source_root/niri" niri
+    copy_source "$VITRINE_SRC" "$source_root/Vitrine" vitrine
 
-    for package in aluminium essential-de niri-mulios; do
+    for package in aluminium essential-de niri-mulios vitrine; do
         rm -rf "$package_root/$package"
         mkdir -p "$package_root/$package"
         install -m644 "$ROOT/packaging/$package/PKGBUILD" "$package_root/$package/PKGBUILD"
@@ -78,7 +88,7 @@ build_packages() {
     fi
 
     local package directory
-    for package in aluminium essential-de niri-mulios; do
+    for package in aluminium essential-de niri-mulios vitrine; do
         directory="$package_root/$package"
         echo "==> Building $package"
         rm -f "$directory"/*.pkg.tar.* "$directory"/*.pkg.tar.*.sig
@@ -91,6 +101,7 @@ build_packages() {
                 MULIOS_ALUMINIUM_SRC="$source_root/aluminium" \
                 MULIOS_ESSENTIAL_DE_SRC="$source_root/essential-de" \
                 MULIOS_NIRI_SRC="$source_root/niri" \
+                MULIOS_VITRINE_SRC="$source_root/Vitrine" \
                 bash -c 'cd "$1" && shift && exec makepkg --force --nodeps --noconfirm' \
                 _ "$directory"
         else
@@ -101,6 +112,7 @@ build_packages() {
                     MULIOS_ALUMINIUM_SRC="$source_root/aluminium" \
                     MULIOS_ESSENTIAL_DE_SRC="$source_root/essential-de" \
                     MULIOS_NIRI_SRC="$source_root/niri" \
+                    MULIOS_VITRINE_SRC="$source_root/Vitrine" \
                     makepkg --force --nodeps --noconfirm
             )
         fi

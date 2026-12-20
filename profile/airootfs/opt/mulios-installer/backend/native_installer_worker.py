@@ -2507,6 +2507,7 @@ default_image="/boot/{initramfs_name}"
             "essential-de",
             "niri-mulios",
             "aluminium",
+            "vitrine",
             "greetd",
             "greetd-tuigreet",
             "thunar",
@@ -2536,6 +2537,13 @@ default_image="/boot/{initramfs_name}"
             self.target / "usr/local/bin/mulios-session",
             self.target / "etc/skel/.config/niri/config.kdl",
             self.target / "etc/skel/.config/essential-de/layout.toml",
+            self.target / "usr/bin/essential-de",
+            self.target / "usr/bin/essential-settings",
+            self.target / "usr/bin/essential-lock",
+            self.target / "usr/bin/essential-idle",
+            self.target / "usr/bin/essential-widgets",
+            self.target / "usr/bin/essential-notifications",
+            self.target / "usr/bin/vitrine",
         ):
             if not required_path.is_file():
                 raise InstallError(

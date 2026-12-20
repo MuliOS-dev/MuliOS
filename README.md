@@ -38,8 +38,8 @@ The project includes:
 MuliOS does **not** install, launch, depend on or require KDE Plasma. The live
 image and installed system use native Wayland components and desktop-independent
 Linux services (NetworkManager, PipeWire/WirePlumber, BlueZ/Blueman, UPower,
-power-profiles-daemon, udisks2, polkit-gnome, mako, swaylock/swayidle and
-xdg-desktop-portal).
+power-profiles-daemon, udisks2, polkit-gnome, GStreamer, Vitrine and the
+Essential notification, lock, idle and widget services).
 
 ---
 
@@ -70,7 +70,8 @@ MuliOS-Arch/
 ├── packaging/
 │   ├── aluminium/PKGBUILD
 │   ├── essential-de/PKGBUILD
-│   └── niri-mulios/PKGBUILD
+│   ├── niri-mulios/PKGBUILD
+│   └── vitrine/PKGBUILD
 ├── profile/
 │   ├── airootfs/
 │   ├── efiboot/
@@ -117,20 +118,22 @@ cd MuliOS-Arch
 
 ### Build the local desktop packages
 
-The ISO uses three local package recipes under `packaging/`:
+The ISO uses four local package recipes under `packaging/`:
 
 * `aluminium` — built from the Aluminium source tree.
 * `essential-de` — built from the Essential-DE source tree, linking the sibling Aluminium checkout.
 * `niri-mulios` — built from the patched niri v26.04 source tree (Aluminium background-snapshot protocol).
+* `vitrine` — built from the Vitrine source tree, the Essential application store.
 
 By default `scripts/build-packages.sh` looks for the source checkouts at
-`../aluminium`, `../essential-de` and `../aluminium/.work/niri`. Override the
-paths when your checkouts are elsewhere:
+`../aluminium`, `../essential-de`, `../aluminium/.work/niri` and `../Vitrine`.
+Override the paths when your checkouts are elsewhere:
 
 ```bash
 sudo MULIOS_ALUMINIUM_SRC=/path/to/aluminium \
      MULIOS_ESSENTIAL_DE_SRC=/path/to/essential-de \
      MULIOS_NIRI_SRC=/path/to/niri \
+     MULIOS_VITRINE_SRC=/path/to/Vitrine \
      bash scripts/build-packages.sh
 ```
 
@@ -263,7 +266,9 @@ MuliOS ships Essential-DE defaults (Liquid Glass material, layout and wallpaper)
 niri configuration with Aluminium background-snapshot layer rules, fallback niri
 configuration, greetd/tuigreet login and Wayland session wrapper, desktop portals,
 polkit authentication, audio, networking, Bluetooth, power and removable-device
-services, and Fastfetch integration. KDE Plasma is not part of the desktop stack.
+services, the Essential notification daemon, lock screen, idle daemon and
+desktop widgets, the Vitrine application store, and Fastfetch integration.
+KDE Plasma is not part of the desktop stack.
 
 ---
 

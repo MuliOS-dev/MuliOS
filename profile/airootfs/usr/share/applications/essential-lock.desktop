@@ -2,7 +2,7 @@
 Type=Application
 Name=Lock Screen
 Comment=Lock the desktop session
-Exec=swaylock -f
+Exec=essential-lock
 Icon=system-lock-screen
 Terminal=false
 Categories=System;

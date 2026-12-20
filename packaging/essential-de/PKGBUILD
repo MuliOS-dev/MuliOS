@@ -1,10 +1,10 @@
 # Maintainer: MuliOS Project
-# Built from the Essential-DE source (essential-de @ 1677218) with the sibling
+# Built from the Essential-DE source (Phase 8) with the sibling
 # Aluminium source linked through Cargo path dependencies.
 pkgname=essential-de
 pkgver=0.1.0
 pkgrel=1
-pkgdesc='Essential-DE desktop shell and settings for niri on Wayland'
+pkgdesc='Essential-DE desktop shell, settings, lock screen, widgets and notifications for niri on Wayland'
 arch=('x86_64')
 url='https://github.com/Essential-DE/desktop'
 license=('custom')
@@ -16,6 +16,22 @@ depends=(
     'networkmanager'
     'pipewire'
     'wireplumber'
+    'bluez'
+    'bluez-utils'
+    'power-profiles-daemon'
+    'udisks2'
+    'gstreamer'
+    'gst-plugins-base'
+    'gst-plugins-good'
+    'gst-plugins-bad'
+    'gst-plugins-ugly'
+    'gst-libav'
+    'gst-plugin-va'
+    'pam'
+    'polkit'
+    'wl-clipboard'
+    'grim'
+    'hicolor-icon-theme'
     'util-linux'
     'xdg-terminal-exec'
     'xdg-desktop-portal'
@@ -58,7 +74,13 @@ prepare() {
 build() {
     cd "$srcdir/essential-de"
     export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
-    cargo build --release --locked --bin essential-de --bin essential-settings
+    cargo build --release --locked \
+        --bin essential-de \
+        --bin essential-settings \
+        --bin essential-lock \
+        --bin essential-idle \
+        --bin essential-widgets \
+        --bin essential-notifications
 }
 
 package() {
@@ -66,6 +88,10 @@ package() {
 
     install -Dm755 target/release/essential-de "$pkgdir/usr/bin/essential-de"
     install -Dm755 target/release/essential-settings "$pkgdir/usr/bin/essential-settings"
+    install -Dm755 target/release/essential-lock "$pkgdir/usr/bin/essential-lock"
+    install -Dm755 target/release/essential-idle "$pkgdir/usr/bin/essential-idle"
+    install -Dm755 target/release/essential-widgets "$pkgdir/usr/bin/essential-widgets"
+    install -Dm755 target/release/essential-notifications "$pkgdir/usr/bin/essential-notifications"
 
     install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/essential-settings.desktop" <<'EOF'
 [Desktop Entry]

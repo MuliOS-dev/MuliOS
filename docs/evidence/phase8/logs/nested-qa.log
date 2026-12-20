@@ -1,0 +1,121 @@
+session WAYLAND_DISPLAY=wayland-1 NIRI_SOCKET=/tmp/qa-ess-p8/run/niri.wayland-1.864231.sock
+shot 01 ok
+idle shell: cpu_ticks_delta=26 clk_tck=100 rss_kb=204416
+idle widgets: cpu_ticks_delta=3 clk_tck=100 rss_kb=115700
+idle notifications: cpu_ticks_delta=1 clk_tck=100 rss_kb=72504
+shot 02 ok
+dbus-daemon[864219]: [session uid=0 pid=864219 pidfd=5] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.21' (uid=0 pid=864522 comm="dbus-send --reply-timeout=100 --print-reply=litera" label="kernel")
+dbus-daemon[864219]: [session uid=0 pid=864219 pidfd=5] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.22' (uid=0 pid=864524 comm="/usr/lib/xdg-desktop-portal" label="kernel")
+dbus-daemon[864219]: [session uid=0 pid=864219 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[864219]: [session uid=0 pid=864219 pidfd=5] Activating service name='org.freedesktop.portal.Documents' requested by ':1.22' (uid=0 pid=864524 comm="/usr/lib/xdg-desktop-portal" label="kernel")
+dbus-daemon[864219]: [session uid=0 pid=864219 pidfd=5] Successfully activated service 'org.freedesktop.portal.Documents'
+
+(/usr/lib/xdg-desktop-portal:864524): xdg-desktop-portal-WARNING **: 14:13:40.872: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+
+(/usr/lib/xdg-desktop-portal:864524): xdg-desktop-portal-WARNING **: 14:13:40.872: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+
+(/usr/lib/xdg-desktop-portal:864524): xdg-desktop-portal-WARNING **: 14:13:40.872: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+
+(/usr/lib/xdg-desktop-portal:864524): xdg-desktop-portal-WARNING **: 14:13:40.872: The location portal requires an access impl
+
+(/usr/lib/xdg-desktop-portal:864524): xdg-desktop-portal-WARNING **: 14:13:40.872: The camera portal requires an access impl
+dbus-daemon[864219]: [session uid=0 pid=864219 pidfd=5] Successfully activated service 'org.freedesktop.portal.Desktop'
+dbus-daemon[864219]: [session uid=0 pid=864219 pidfd=5] Activating service name='org.kde.ActivityManager' requested by ':1.26' (uid=0 pid=864613 comm="plasmashell --version" label="kernel")
+Couldn't start kglobalaccel from org.kde.kglobalaccel.service: QDBusError("org.freedesktop.DBus.Error.ServiceUnknown", "The name org.kde.kglobalaccel was not provided by any .service files")
+dbus-daemon[864219]: [session uid=0 pid=864219 pidfd=5] Successfully activated service 'org.kde.ActivityManager'
+shot 03 ok
+shot 04 ok
+idle vitrine: cpu_ticks_delta=16 clk_tck=100 rss_kb=149220
+shot 05 ok
+--- lock alive check ---
+lock alive
+--- process check ---
+shell alive
+widgets alive
+notifications alive
+--- layers before ---
+Output "headless-1":
+  Background layer:
+    Surface:
+      Namespace: "essential-desktop-icons"
+      Keyboard interactivity: none
+
+  Bottom layer:
+    Surface:
+      Namespace: "essential-widgets"
+      Keyboard interactivity: none
+
+  Top layer:
+    Surface:
+      Namespace: "essential-panel"
+      Keyboard interactivity: none
+
+  Overlay layer:
+    Surface:
+      Namespace: "essential-notifications"
+      Keyboard interactivity: none
+--- layers notify ---
+Output "headless-1":
+  Background layer:
+    Surface:
+      Namespace: "essential-desktop-icons"
+      Keyboard interactivity: none
+
+  Bottom layer:
+    Surface:
+      Namespace: "essential-widgets"
+      Keyboard interactivity: none
+
+  Top layer:
+    Surface:
+      Namespace: "essential-panel"
+      Keyboard interactivity: none
+
+  Overlay layer:
+    Surface:
+      Namespace: "essential-notifications"
+      Keyboard interactivity: none
+--- shell log filters ---
+                Rgba8Unorm,
+                Bgra8Unorm,
+            ],
+        ),
+    }
+[2026-12-20T13:13:13Z INFO  iced_wgpu::window::compositor] Available alpha modes: [
+        Opaque,
+        PreMultiplied,
+    ]
+[2026-12-20T13:13:13Z INFO  iced_wgpu::window::compositor] Selected format: Rgba8Unorm with alpha mode: PreMultiplied
+Aluminium: GPU capability: llvmpipe (LLVM 23.1.5, 256 bits) (backend=Vulkan, device_type=Cpu, software=true, vendor=0x10005, device=0x0000, api=4211051, tier=tier3-software-overlay, rgba8=true, bgra8=true, srgb=true, ext_mem=true, ext_mem_fd=true, ext_mem_dmabuf=true, drm_modifier=false, sync2=true, timeline=true, timestamp=false, max_texture=8192)
+Aluminium: snapshot DMA-BUF import supported (linear ARGB8888=true, linear ABGR8888=true)
+Aluminium: rendering overlay fallback (619x50 surface)
+Aluminium: rendering live background snapshots (619x50 surface, placement 410, 850)
+Aluminium: switched to overlay fallback (619x50 surface)
+--- widgets log filters ---
+        driver_info: "Mesa 26.3.1-arch1.3 (LLVM 23.1.5)",
+        backend: Vulkan,
+    }
+        it: Iter(
+            [
+                Rgba8UnormSrgb,
+                Bgra8UnormSrgb,
+                Rgba8Unorm,
+                Bgra8Unorm,
+            ],
+        ),
+    }
+        Opaque,
+        PreMultiplied,
+    ]
+--- notifications log ---
+--- vitrine log ---
+--- screenshots ---
+total 1172
+drwxr-xr-x 2 root root    140 Dec 20 14:14 .
+drwxr-xr-x 5 root root    360 Dec 20 14:14 ..
+-rw-r--r-- 1 root root  70321 Dec 20 14:13 01-desktop-widgets.png
+-rw-r--r-- 1 root root  95532 Dec 20 14:13 02-notification-toast.png
+-rw-r--r-- 1 root root 380339 Dec 20 14:13 03-settings.png
+-rw-r--r-- 1 root root 606500 Dec 20 14:14 04-vitrine.png
+-rw-r--r-- 1 root root  33632 Dec 20 14:14 05-lock.png
+QA_DONE

@@ -168,13 +168,49 @@ class DriverDetectionTests(unittest.TestCase):
 
 
 class GraphicalGreeterContractTests(unittest.TestCase):
-    def test_worker_writes_graphical_regreet_config_without_autologin(self):
-        self.assertIn("poweroff", nw.REGREET_CONFIG_TOML)
-        self.assertIn("systemctl", nw.REGREET_CONFIG_TOML)
-        self.assertIn("wallpaper.png", nw.REGREET_CONFIG_TOML)
-        self.assertNotIn("initial_session", nw.REGREET_CONFIG_TOML)
+    def test_worker_writes_graphical_essential_greeter_without_autologin(self):
+        self.assertIn("essential-greeter", nw.GREETER_CONFIG_TOML)
+        self.assertIn("cage", nw.GREETER_CONFIG_TOML)
+        self.assertIn("user = \"greeter\"", nw.GREETER_CONFIG_TOML)
+        self.assertNotIn("regreet", nw.GREETER_CONFIG_TOML)
+        self.assertNotIn("initial_session", nw.GREETER_CONFIG_TOML)
         worker = nw.InstallWorker({"install_mode": "erase"})
         self.assertEqual(worker.install_mode(), "erase")
+
+
+class UefiBootOrderTests(unittest.TestCase):
+    def test_parse_and_plan_puts_mulios_first_and_keeps_other_entries(self):
+        output = """BootCurrent: 0003
+BootOrder: 0003,0001,0000
+Boot0000* Windows Boot Manager\tHD(1,GPT,aaaa,0x800,0x100000)/File(\\EFI\\Microsoft\\Boot\\bootmgfw.efi)
+Boot0001* MuliOS\tHD(1,GPT,bbbb,0x800,0x100000)/File(\\EFI\\MuliOS\\grubx64.efi)
+Boot0003* UEFI: SanDisk USB\tPciRoot(0x0)/Pci(0x14,0x0)/USB(1,0)
+"""
+        entries, order = nw.parse_efibootmgr_output(output)
+        self.assertEqual([entry["number"] for entry in entries], ["0000", "0001", "0003"])
+        self.assertEqual(entries[1]["label"], "MuliOS")
+        self.assertEqual(order, ["0003", "0001", "0000"])
+        target, planned = nw.plan_mulios_boot_order(output)
+        self.assertEqual(target, "0001")
+        self.assertEqual(planned, ["0001", "0003", "0000"])
+
+    def test_plan_prefers_new_entry_and_handles_missing_mulios(self):
+        output = """BootOrder: 0002,0000
+Boot0000* Windows Boot Manager
+Boot0002* Linux
+"""
+        target, planned = nw.plan_mulios_boot_order(output)
+        self.assertIsNone(target)
+        self.assertEqual(planned, ["0002", "0000"])
+        target, planned = nw.plan_mulios_boot_order(output, preferred="0004")
+        self.assertIsNone(target)
+        self.assertEqual(planned, ["0002", "0000"])
+
+    def test_default_kernel_cmdline_is_quiet_and_black(self):
+        self.assertIn("quiet", nw.DEFAULT_KERNEL_CMDLINE)
+        self.assertIn("splash", nw.DEFAULT_KERNEL_CMDLINE)
+        self.assertIn("systemd.show_status=false", nw.DEFAULT_KERNEL_CMDLINE)
+        self.assertIn("vt.global_cursor_default=0", nw.DEFAULT_KERNEL_CMDLINE)
 
 
 class DiskPageTests(unittest.TestCase):

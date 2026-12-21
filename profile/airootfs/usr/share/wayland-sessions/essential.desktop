@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Essential
+Comment=Essential desktop on niri (Wayland)
+Exec=/usr/local/bin/essential-session
+TryExec=/usr/local/bin/essential-session
+Type=Application

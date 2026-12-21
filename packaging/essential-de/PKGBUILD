@@ -4,7 +4,7 @@
 pkgname=essential-de
 pkgver=0.1.0
 pkgrel=1
-pkgdesc='Essential-DE desktop shell, settings, lock screen, widgets and notifications for niri on Wayland'
+pkgdesc='Essential-DE desktop shell, settings, lock screen, widgets, notifications and Essential Greeter for niri on Wayland'
 arch=('x86_64')
 url='https://github.com/Essential-DE/desktop'
 license=('custom')
@@ -81,6 +81,9 @@ build() {
         --bin essential-idle \
         --bin essential-widgets \
         --bin essential-notifications
+    cargo build --release --locked \
+        --manifest-path greeter/Cargo.toml \
+        --target-dir greeter/target
 }
 
 package() {
@@ -92,6 +95,7 @@ package() {
     install -Dm755 target/release/essential-idle "$pkgdir/usr/bin/essential-idle"
     install -Dm755 target/release/essential-widgets "$pkgdir/usr/bin/essential-widgets"
     install -Dm755 target/release/essential-notifications "$pkgdir/usr/bin/essential-notifications"
+    install -Dm755 greeter/target/release/essential-greeter "$pkgdir/usr/bin/essential-greeter"
 
     install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/essential-settings.desktop" <<'EOF'
 [Desktop Entry]

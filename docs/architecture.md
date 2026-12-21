@@ -78,8 +78,8 @@ MuliOS uses a native Wayland desktop stack with no KDE components:
 | Compositor | niri (patched as `niri-mulios`) | Scrollable tiling Wayland compositor with `ext-background-snapshot-v1` |
 | Shell / UI | Essential-DE | Panel, launcher, app menu, window interaction and settings |
 | Rendering | Aluminium | Liquid Glass material, background snapshots, shader assets and GPU/software fallback |
-| Login | greetd + tuigreet | Live autologin to `liveuser`; installed system shows a tuigreet login prompt after Plymouth quits and releases tty1 |
-| Session | `/usr/local/bin/mulios-session` | Validates/reloads niri config, falls back to `/usr/share/mulios/niri/`, exports session environment and starts `niri-session` |
+| Login | greetd + Essential Greeter | Live autologin to `liveuser`; installed system shows the Aluminium Liquid Glass Essential Greeter on a black screen after Plymouth quits and releases tty1 |
+| Session | `/usr/local/bin/essential-session` (compatibility: `/usr/local/bin/essential-session`) | Validates/reloads niri config, falls back to `/usr/share/mulios/niri/`, exports session environment and starts `niri-session` |
 | Lock / idle | swaylock + swayidle | Lock screen, idle timeout and lock before sleep |
 | Notifications / tray | mako, Blueman applet | Notification daemon and Bluetooth status/tray integration |
 | Portals | xdg-desktop-portal + gnome/gtk | File chooser, app chooser, access, notifications, settings, secret and screen cast |
@@ -99,14 +99,14 @@ overlay.
 ## Login and Session Flow
 
 * **Live ISO:** `/etc/greetd/config.toml` starts greetd with an `initial_session`
-  that logs `liveuser` directly into `/usr/local/bin/mulios-session` for the live
+  that logs `liveuser` directly into `/usr/local/bin/essential-session` for the live
   desktop. `display-manager.service` points at `greetd.service`.
 * **Installed system:** the MuliOS Installer writes `/etc/greetd/config.toml`
   without `initial_session`; the `default_session` runs `tuigreet` and launches
-  `/usr/local/bin/mulios-session` after login. The installer seeds the new user's
+  `/usr/local/bin/essential-session` after login. The installer seeds the new user's
   niri and Essential-DE configuration from `/etc/skel`, enables greetd and the
   required desktop services, and verifies that the desktop packages are present.
-* **Recovery:** `mulios-session` checks the user's niri configuration with
+* **Recovery:** `essential-session` checks the user's niri configuration with
   `niri validate`; an invalid configuration is moved aside and the fallback
   configuration is used so the session can still start.
 

@@ -22,21 +22,118 @@ LOG_PATH = Path("/var/log/mulios/install.log")
 TARGET = Path("/mnt")
 SWAP_SIZE = "4G"
 
-REGREET_CONFIG_TOML = """[background]
-path = "/usr/share/backgrounds/mulios/wallpaper.png"
-fit = "Cover"
+GREETER_COMMAND = "dbus-run-session cage -s -mlast -- /usr/bin/essential-greeter"
+GREETER_CONFIG_TOML = (
+    "[terminal]\n"
+    "vt = 1\n"
+    "\n"
+    "[default_session]\n"
+    f"command = \"{GREETER_COMMAND}\"\n"
+    "user = \"greeter\"\n"
+)
+DEFAULT_KERNEL_CMDLINE = (
+    "quiet splash loglevel=3 systemd.show_status=false "
+    "rd.udev.log_level=3 vt.global_cursor_default=0"
+)
+PLYMOUTH_CONFIG = (
+    "[Daemon]\n"
+    "Theme=mulios\n"
+    "ShowDelay=0\n"
+    "DeviceTimeout=8\n"
+)
+PLYMOUTH_THEME_FILE = (
+    "[Plymouth Theme]\n"
+    "Name=MuliOS\n"
+    "Description=MuliOS black boot screen\n"
+    "ModuleName=script\n"
+    "\n"
+    "[script]\n"
+    "ImageDir=/usr/share/plymouth/themes/mulios\n"
+    "ScriptFile=/usr/share/plymouth/themes/mulios/mulios.script\n"
+)
+PLYMOUTH_SCRIPT = (
+    "Window.SetBackgroundTopColor(0, 0, 0);\n"
+    "Window.SetBackgroundBottomColor(0, 0, 0);\n"
+    "fun refresh_callback () {\n"
+    "    // Keep the boot log hidden behind a plain black screen.\n"
+    "}\n"
+    "Plymouth.SetRefreshFunction(refresh_callback);\n"
+    "refresh_callback();\n"
+)
+BOOT_ENTRY_RE = re.compile(r"^Boot([0-9A-Fa-f]{4})\*?\s*(.*)$")
 
-[GTK]
-application_prefer_dark_theme = true
-cursor_theme_name = "Adwaita"
-font_name = "DejaVu Sans 14"
-icon_theme_name = "Adwaita"
-theme_name = "Adwaita-dark"
 
-[commands]
-reboot = ["systemctl", "reboot"]
-poweroff = ["systemctl", "poweroff"]
-"""
+def parse_efibootmgr_output(
+    output: str,
+) -> tuple[list[dict[str, str]], list[str]]:
+    """Parse `efibootmgr -v` entries and the current BootOrder.
+
+    Pure helper so the boot-order logic can be unit-tested without firmware.
+    """
+    entries: list[dict[str, str]] = []
+    boot_order: list[str] = []
+    for raw_line in (output or "").splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        order_match = re.match(r"^BootOrder:\s*(.*)$", line)
+        if order_match:
+            boot_order = [
+                value.upper()
+                for value in re.split(r"[,\s]+", order_match.group(1))
+                if re.fullmatch(r"[0-9A-Fa-f]{4}", value)
+            ]
+            continue
+        entry_match = BOOT_ENTRY_RE.match(line)
+        if entry_match:
+            number = entry_match.group(1).upper()
+            rest = entry_match.group(2)
+            # `efibootmgr -v` separates the label from the device path with a
+            # tab. Non-verbose output has no device path.
+            label = rest.split("\t", 1)[0].strip()
+            entries.append({"number": number, "label": label, "line": line})
+    return entries, boot_order
+
+
+def plan_mulios_boot_order(
+    efibootmgr_output: str,
+    preferred: str | None = None,
+) -> tuple[str | None, list[str]]:
+    """Return the MuliOS boot number and a BootOrder with it first.
+
+    Existing non-MuliOS entries keep their relative order. `preferred` lets a
+    caller pin the number that was just created when several stale MuliOS
+    entries exist.
+    """
+    entries, current_order = parse_efibootmgr_output(efibootmgr_output)
+    numbers = [entry["number"] for entry in entries]
+    muli_entries = [entry for entry in entries if entry["label"].strip() == "MuliOS"]
+    if not muli_entries:
+        muli_entries = [
+            entry for entry in entries if entry["label"].strip().startswith("MuliOS")
+        ]
+    target: str | None = None
+    if preferred and preferred.upper() in numbers:
+        target = preferred.upper()
+    elif muli_entries:
+        target = next(
+            (
+                entry["number"]
+                for entry in muli_entries
+                if entry["number"] in current_order
+            ),
+            muli_entries[0]["number"],
+        )
+    order: list[str] = []
+    if target:
+        order.append(target)
+    for number in current_order:
+        if number in numbers and number not in order:
+            order.append(number)
+    for number in numbers:
+        if number not in order:
+            order.append(number)
+    return target, order
 
 
 def driver_packages_for_lspci(lspci_text: str) -> list[str]:
@@ -2461,7 +2558,7 @@ class InstallWorker(QThread):
 
         if seeded:
             self.log(
-                "Applied MuliOS Essential-DE configuration to installed "
+                "Applied Essential-DE configuration to installed "
                 f"user: {', '.join(seeded)}"
             )
         else:
@@ -2638,6 +2735,13 @@ class InstallWorker(QThread):
         if archiso_config.exists() or archiso_config.is_symlink():
             archiso_config.unlink()
 
+        # Ensure the installed system carries the black Plymouth theme and
+        # configuration even if an older target lacked the live overlay files.
+        theme_dir = self.target / "usr/share/plymouth/themes/mulios"
+        self.write_file(self.target / "etc/plymouth/plymouthd.conf", PLYMOUTH_CONFIG)
+        self.write_file(theme_dir / "mulios.plymouth", PLYMOUTH_THEME_FILE)
+        self.write_file(theme_dir / "mulios.script", PLYMOUTH_SCRIPT)
+
         hooks = [
             "base",
             "udev",
@@ -2645,6 +2749,7 @@ class InstallWorker(QThread):
             "microcode",
             "modconf",
             "kms",
+            "plymouth",
             "keyboard",
             "keymap",
             "consolefont",
@@ -2662,7 +2767,11 @@ class InstallWorker(QThread):
                 "",
                 "MODULES=(virtio_pci virtio_blk virtio_scsi)",
                 "BINARIES=()",
-                "FILES=()",
+                "FILES=(",
+                "  /etc/plymouth/plymouthd.conf",
+                "  /usr/share/plymouth/themes/mulios/mulios.plymouth",
+                "  /usr/share/plymouth/themes/mulios/mulios.script",
+                ")",
                 "HOOKS=(" + " ".join(hooks) + ")",
                 'COMPRESSION="zstd"',
                 "",
@@ -2715,8 +2824,8 @@ default_image="/boot/{initramfs_name}"
             "aluminium",
             "vitrine",
             "greetd",
-            "greetd-regreet",
             "cage",
+            "plymouth",
             "thunar",
             "xdg-desktop-portal",
             "xdg-desktop-portal-gtk",
@@ -2741,6 +2850,7 @@ default_image="/boot/{initramfs_name}"
         )
 
         for required_path in (
+            self.target / "usr/local/bin/essential-session",
             self.target / "usr/local/bin/mulios-session",
             self.target / "etc/skel/.config/niri/config.kdl",
             self.target / "etc/skel/.config/essential-de/layout.toml",
@@ -2750,6 +2860,7 @@ default_image="/boot/{initramfs_name}"
             self.target / "usr/bin/essential-idle",
             self.target / "usr/bin/essential-widgets",
             self.target / "usr/bin/essential-notifications",
+            self.target / "usr/bin/essential-greeter",
             self.target / "usr/bin/vitrine",
         ):
             if not required_path.is_file():
@@ -2758,9 +2869,12 @@ default_image="/boot/{initramfs_name}"
                     f"system: missing {required_path}"
                 )
 
-        # Legacy migration cleanup: remove old display-manager files if a
-        # prepared target rootfs still carries them.
+        # Legacy migration cleanup: remove old display-manager and ReGreet
+        # files if a prepared target rootfs still carries them.
         for path in (
+            self.target / "etc/greetd/regreet.toml",
+            self.target / "etc/greetd/regreet.css",
+            self.target / "usr/share/wayland-sessions/mulios-essential.desktop",
             self.target / "etc/sddm.conf",
             self.target / "etc/sddm.conf.d/autologin.conf",
         ):
@@ -2777,25 +2891,18 @@ default_image="/boot/{initramfs_name}"
         for manager in ("sddm", "lightdm", "gdm"):
             self.chroot(["systemctl", "disable", manager], check=False)
 
-        # Installed systems use the graphical ReGreet greeter under Cage.
-        # The live ISO's [initial_session] liveuser autologin is intentionally
-        # not copied into this configuration.
+        # Installed systems use Essential Greeter under Cage with a black
+        # compositor background. The live ISO's [initial_session] liveuser
+        # autologin is intentionally not copied into this configuration.
         greetd_config = self.target / "etc/greetd/config.toml"
-        self.write_file(
-            greetd_config,
-            "[terminal]\n"
-            "vt = 1\n"
-            "\n"
-            "[default_session]\n"
-            "command = \"dbus-run-session cage -s -mlast -- regreet\"\n"
-            "user = \"greeter\"\n",
-            mode=0o644,
-        )
-        self.write_file(
+        self.write_file(greetd_config, GREETER_CONFIG_TOML, mode=0o644)
+        # Remove stale ReGreet configuration from older installations.
+        for stale in (
             self.target / "etc/greetd/regreet.toml",
-            REGREET_CONFIG_TOML,
-            mode=0o644,
-        )
+            self.target / "etc/greetd/regreet.css",
+        ):
+            if stale.exists() or stale.is_symlink():
+                stale.unlink()
         self.chroot(
             [
                 "bash", "-c",
@@ -2806,8 +2913,7 @@ default_image="/boot/{initramfs_name}"
         )
         for directory, mode in (
             ("/var/lib/greetd", "0700"),
-            ("/var/lib/regreet", "0755"),
-            ("/var/log/regreet", "0755"),
+            ("/var/log/greetd", "0755"),
         ):
             self.chroot(
                 [
@@ -2819,8 +2925,8 @@ default_image="/boot/{initramfs_name}"
         for group in ("video", "render", "input"):
             self.chroot(["usermod", "-aG", group, "greeter"], check=False)
         self.log(
-            "Configured graphical greetd login (cage + ReGreet) for "
-            "Essential-DE (no live autologin)."
+            "Configured graphical greetd login (Cage + Essential Greeter) "
+            "for Essential (no live autologin)."
         )
 
         # systemctl enable greetd creates the display-manager.service alias.
@@ -3293,7 +3399,9 @@ default_image="/boot/{initramfs_name}"
 
         # grub-mkconfig supplies the root=UUID argument itself. Adding the
         # root UUID here causes duplicate root= arguments in generated GRUB.
-        args = []
+        # Keep the installed boot quiet: a black Plymouth screen hides the
+        # kernel and systemd command output until the graphical greeter starts.
+        args = [DEFAULT_KERNEL_CMDLINE]
 
         if self.encryption_enabled():
             luks_uuid = self.block_uuid(
@@ -3324,7 +3432,7 @@ default_image="/boot/{initramfs_name}"
                     "mulios-root",
                 )
 
-        return " ".join(args)
+        return " ".join(arg for arg in args if arg)
 
     # ------------------------------------------------------------------
     # Bootloader
@@ -3515,8 +3623,12 @@ default_image="/boot/{initramfs_name}"
             ["efibootmgr", "-v"],
             check=False,
         )
+        entries, _ = parse_efibootmgr_output(efibootmgr_output)
+        existing_muli = [
+            entry for entry in entries if entry["label"].strip() == "MuliOS"
+        ]
 
-        if "MuliOS" not in efibootmgr_output:
+        if not existing_muli:
             created = False
 
             for extra_args in (
@@ -3535,7 +3647,6 @@ default_image="/boot/{initramfs_name}"
                         "MuliOS",
                         "--loader",
                         r"\EFI\MuliOS\grubx64.efi",
-                        "--unicode",
                         *extra_args,
                     ])
                     created = True
@@ -3552,10 +3663,53 @@ default_image="/boot/{initramfs_name}"
                     check=False,
                 )
 
-        if "MuliOS" in efibootmgr_output:
+        target_number, boot_order = plan_mulios_boot_order(efibootmgr_output)
+        if target_number:
             self.log(
-                "MuliOS UEFI firmware boot entry created successfully."
+                "MuliOS UEFI firmware boot entry is available: "
+                f"Boot{target_number}."
             )
+            # Put MuliOS first so a cold boot starts the installed system,
+            # not the live USB entry or another OS. Keep other entries after
+            # it so dual-boot systems stay reachable.
+            order_arg = ",".join(boot_order)
+            order_result = self.chroot(
+                ["efibootmgr", "--bootorder", order_arg],
+                check=False,
+            )
+            verified_output = self.chroot(
+                ["efibootmgr", "-v"],
+                check=False,
+            )
+            _, verified_order = parse_efibootmgr_output(verified_output)
+            if verified_order and verified_order[0] == target_number:
+                self.log(
+                    "Set UEFI BootOrder with MuliOS first: "
+                    + ",".join(verified_order)
+                )
+            else:
+                self.log(
+                    "WARNING: UEFI BootOrder could not be verified after "
+                    f"setting {order_arg!r} (result: {order_result.strip()!r}). "
+                    "The fallback loader remains bootable."
+                )
+
+            # Some firmware caches the previous boot order until a power
+            # cycle. BootNext makes an immediate restart enter MuliOS too.
+            try:
+                self.chroot(
+                    ["efibootmgr", "--bootnext", target_number],
+                    check=True,
+                )
+                self.log(
+                    "Set one-time UEFI BootNext to MuliOS "
+                    f"(Boot{target_number}) for the next restart."
+                )
+            except InstallError as exc:
+                self.log(
+                    "WARNING: could not set UEFI BootNext for MuliOS: "
+                    f"{exc}"
+                )
         else:
             self.log(
                 "WARNING: UEFI NVRAM boot entry could not be created. "

@@ -59,9 +59,9 @@ MuliOS-Arch assembles an Arch Linux live/install image from several pieces:
      `usr/local/bin/mupdate`, `usr/local/bin/mulios-taskmanager`,
      `usr/local/bin/mulios-credits` and the launcher wrappers.
    - **Login and session:** `etc/greetd/config.toml` (live autologin),
-     `usr/local/bin/mulios-session`, `usr/local/bin/mulios-logout`,
+     `usr/local/bin/essential-session` (and compatibility wrapper `mulios-session`), `usr/local/bin/mulios-logout`,
      `usr/local/bin/mulios-polkit-agent`, the greetd/display-manager symlink
-     and `usr/share/wayland-sessions/mulios-essential.desktop`.
+     and `usr/share/wayland-sessions/essential.desktop`.
    - **Desktop defaults:** `etc/skel/.config/niri/` (config and
      `essential-glass.kdl`), `etc/skel/.config/essential-de/` (layout and
      appearance), and `/usr/share/mulios/niri/` fallback configuration.

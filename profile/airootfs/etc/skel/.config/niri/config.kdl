@@ -1,6 +1,7 @@
-// MuliOS Essential session for niri with the Aluminium background-snapshot
-// protocol (patched niri 26.04). Essential Settings updates the blur block in
-// the included essential-glass.kdl file; niri reloads it automatically.
+// Essential session for niri with the Aluminium background-snapshot
+// protocol (patched niri 26.04). Essential Settings writes aluminium-glass.kdl
+// from the shared Liquid Glass settings and essential-glass.kdl for the
+// compositor blur; niri reloads both automatically.
 
 spawn-at-startup "essential-de"
 spawn-at-startup "essential-notifications"
@@ -14,20 +15,32 @@ environment {
     QT_QPA_PLATFORM "wayland"
 }
 
+// Shared Liquid Glass settings written by Essential Settings (aluminium-policy).
+include "aluminium-glass.kdl"
+
 // Blur settings written by Essential Settings.
 include "essential-glass.kdl"
 
-// Let the panel, launcher and widgets sample the live desktop through
-// Aluminium's ext-background-snapshot-v1 protocol. The shell also sets an
-// exact rounded ext-background-effect-v1 blur region for each panel and
-// menu, so niri blurs real windows behind the taskbar without blurring
-// the full-screen transparent layer surface. xray false keeps that blur
-// over windows too.
+// Let the panel, launcher, widgets, widget editor and notifications sample
+// the live desktop through Aluminium's ext-background-snapshot-v1 protocol.
+// The shell sets an exact rounded ext-background-effect-v1 blur region for
+// each panel, menu and card, so niri blurs real windows behind the taskbar
+// without blurring the full-screen transparent layer surface. xray false
+// keeps that blur over windows too.
 layer-rule {
-    match namespace="^(essential-panel|essential-menu|essential-widgets)$"
+    match namespace="^(essential-panel|essential-menu|essential-widgets|essential-widgets-editor|essential-notifications)$"
     background-snapshot true
     background-effect {
         xray false
+    }
+}
+
+// Essential shell surfaces render their own Aluminium glass. Turn off niri's
+// automatic server-side glass for them so the material is not applied twice.
+layer-rule {
+    match namespace="^(essential-panel|essential-menu|essential-widgets|essential-widgets-editor|essential-notifications)$"
+    aluminium-glass {
+        enabled false
     }
 }
 
@@ -53,6 +66,10 @@ window-rule {
     background-effect {
         blur true
         xray false
+    }
+    // Vitrine renders the shared Aluminium material itself.
+    aluminium-glass {
+        enabled false
     }
 }
 

@@ -127,20 +127,24 @@ for path in \
     "$AIROOTFS/usr/share/applications/mulios-credits.desktop" \
     "$AIROOTFS/usr/share/applications/mulios-installer.desktop" \
     "$AIROOTFS/etc/greetd/config.toml" \
-    "$AIROOTFS/etc/greetd/regreet.toml" \
+    "$AIROOTFS/etc/polkit-1/rules.d/50-mulios-power.rules" \
     "$AIROOTFS/etc/systemd/system/display-manager.service" \
     "$AIROOTFS/etc/systemd/system/mulios-first-pacman-sync.service" \
     "$AIROOTFS/etc/NetworkManager/dispatcher.d/90-mulios-first-sync" \
     "$AIROOTFS/usr/share/themes/Mulios-Polkit/index.theme" \
     "$AIROOTFS/usr/share/themes/Mulios-Polkit/gtk-3.0/gtk.css" \
     "$AIROOTFS/usr/local/bin/mulios-first-pacman-sync" \
+    "$AIROOTFS/usr/local/bin/essential-session" \
+    "$AIROOTFS/usr/local/bin/essential-session" \
     "$AIROOTFS/usr/local/bin/mulios-session" \
     "$AIROOTFS/usr/local/bin/mulios-polkit-agent" \
     "$AIROOTFS/usr/local/bin/mulios-logout" \
-    "$AIROOTFS/usr/share/wayland-sessions/mulios-essential.desktop" \
+    "$AIROOTFS/usr/share/wayland-sessions/essential.desktop" \
     "$AIROOTFS/etc/skel/.config/niri/config.kdl" \
     "$AIROOTFS/etc/skel/.config/niri/essential-glass.kdl" \
+    "$AIROOTFS/etc/skel/.config/niri/aluminium-glass.kdl" \
     "$AIROOTFS/usr/share/mulios/niri/config.kdl" \
+    "$AIROOTFS/usr/share/mulios/niri/aluminium-glass.kdl" \
     "$AIROOTFS/etc/skel/.config/essential-de/layout.toml" \
     "$AIROOTFS/etc/skel/.config/essential-de/appearance.toml" \
     "$AIROOTFS/etc/skel/.config/essential-de/wallpaper.toml" \
@@ -575,7 +579,7 @@ packages = {
     if line.strip() and not line.strip().startswith("#")
 }
 required_packages = [
-    "niri-mulios", "aluminium", "essential-de", "greetd", "greetd-regreet", "cage",
+    "niri-mulios", "aluminium", "essential-de", "greetd", "cage", "plymouth",
     "thunar", "gvfs", "gvfs-mtp", "tumbler", "udisks2", "os-prober",
     "intel-media-driver", "libva-intel-driver", "alsa-ucm-conf",
     "bluez", "bluez-utils", "blueman",
@@ -616,6 +620,8 @@ check(
 profiledef = text(profile / "profiledef.sh")
 for permission_entry in (
     '["/usr/local/bin/mulios-session"]="0:0:0755"',
+    '["/usr/local/bin/essential-session"]="0:0:0755"',
+    '["/etc/polkit-1/rules.d/50-mulios-power.rules"]="0:0:0644"',
     '["/usr/local/bin/mulios-polkit-agent"]="0:0:0755"',
     '["/usr/local/bin/mulios-logout"]="0:0:0755"',
     '["/usr/local/bin/mulios-first-pacman-sync"]="0:0:0755"',
@@ -672,10 +678,11 @@ check(
     all(token in essential_pkgbuild for token in (
         "--bin essential-lock", "--bin essential-idle",
         "--bin essential-widgets", "--bin essential-notifications",
+        "greeter/Cargo.toml", "essential-greeter",
         "gstreamer", "pam", "bluez", "udisks2", "power-profiles-daemon",
     )),
-    "essential-de PKGBUILD installs all Phase 8 binaries and declares real dependencies",
-    "essential-de PKGBUILD is missing Phase 8 binaries or dependencies",
+    "essential-de PKGBUILD installs all Phase 8 binaries, the Essential Greeter and declares real dependencies",
+    "essential-de PKGBUILD is missing Phase 8 binaries, the Essential Greeter or dependencies",
 )
 
 # --- greetd live session config --------------------------------------------
@@ -691,11 +698,12 @@ initial_session = greetd.get("initial_session", {}) if isinstance(greetd, dict) 
 default_command = str(default_session.get("command", ""))
 initial_command = str(initial_session.get("command", ""))
 check(
-    "regreet" in default_command
+    "essential-greeter" in default_command
     and "cage" in default_command
+    and "regreet" not in default_command
     and "tuigreet" not in default_command,
-    "greetd default_session runs graphical ReGreet under Cage",
-    f"greetd default_session is not set up for cage + regreet: {default_command!r}",
+    "greetd default_session runs Essential Greeter under Cage",
+    f"greetd default_session is not set up for cage + essential-greeter: {default_command!r}",
 )
 check(
     default_session.get("user") == "greeter",
@@ -704,17 +712,22 @@ check(
 )
 check(
     initial_session.get("user") == "liveuser"
-    and "/usr/local/bin/mulios-session" in initial_command
+    and "/usr/local/bin/essential-session" in initial_command
     and "tuigreet" not in initial_command
     and "regreet" not in initial_command,
-    "greetd live initial_session autologs liveuser into mulios-session",
+    "greetd live initial_session autologs liveuser into essential-session",
     f"greetd initial_session is not the live autologin: user={initial_session.get('user')!r} command={initial_command!r}",
 )
+power_rules = ai / "etc/polkit-1/rules.d/50-mulios-power.rules"
 check(
-    (ai / "etc/greetd/regreet.toml").is_file()
-    and "/usr/share/backgrounds/mulios/wallpaper.png" in text(ai / "etc/greetd/regreet.toml"),
-    "ReGreet graphical greeter configuration is shipped",
-    "ReGreet configuration is missing or incomplete",
+    power_rules.is_file()
+    and "polkit.addRule" in text(power_rules)
+    and "org.freedesktop.login1.reboot" in text(power_rules)
+    and "org.freedesktop.login1.power-off" in text(power_rules)
+    and "org.freedesktop.login1.suspend" in text(power_rules)
+    and "org.freedesktop.login1.hibernate" in text(power_rules),
+    "lock-screen power actions have a local wheel polkit rule",
+    "lock-screen power polkit rule is missing or incomplete",
 )
 
 # --- display manager and enabled system services ---------------------------
@@ -772,6 +785,16 @@ check(
     "include" in niri_active and "essential-glass.kdl" in niri_active,
     "niri config includes essential-glass.kdl",
     "niri config does not include essential-glass.kdl",
+)
+check(
+    "include" in niri_active
+    and "aluminium-glass.kdl" in niri_active
+    and "essential-widgets-editor" in niri_active
+    and "essential-notifications" in niri_active
+    and "aluminium-glass" in niri_active
+    and re.search(r"aluminium-glass\s*\{\s*enabled\s+false", niri_active),
+    "niri config includes shared aluminium-glass.kdl, authorizes all shell layers and disables duplicate automatic glass",
+    "niri config lacks aluminium-glass include, shell layer authorization or automatic-glass exclusion",
 )
 for spawn_token, label in (
     ("essential-de", "Essential-DE shell"),
@@ -851,19 +874,25 @@ check(
     "fallback niri config includes essential-glass.kdl but the fallback directory lacks it",
 )
 
-session_script = text(ai / "usr/local/bin/mulios-session")
+session_script = text(ai / "usr/local/bin/essential-session")
 check(
     "niri-session" in session_script and "config.kdl" in session_script,
-    "mulios-session starts niri-session and references the niri config",
-    "mulios-session does not start niri-session or reference config.kdl",
+    "essential-session starts niri-session and references the niri config",
+    "essential-session does not start niri-session or reference config.kdl",
 )
 check(
     any(token in session_script for token in (
         "niri validate", "config.kdl.broken", "/usr/share/mulios/niri/config.kdl",
         "fallback", "Fallback",
     )),
-    "mulios-session handles niri config startup/recovery",
-    "mulios-session lacks niri config startup/recovery handling",
+    "essential-session handles niri config startup/recovery",
+    "essential-session lacks niri config startup/recovery handling",
+)
+check(
+    "XDG_SESSION_DESKTOP=essential" in session_script
+    and "MuliOS Essential" not in session_script,
+    "essential-session uses the Essential desktop identity",
+    "essential-session still uses the old MuliOS Essential identity",
 )
 
 for plymouth_unit in ("plymouth-quit.service", "plymouth-quit-wait.service"):
@@ -1010,7 +1039,7 @@ check(
 
 lock_desktop = text(ai / "usr/share/applications/essential-lock.desktop")
 logout_desktop = text(ai / "usr/share/applications/essential-logout.desktop")
-wayland_desktop = text(ai / "usr/share/wayland-sessions/mulios-essential.desktop")
+wayland_desktop = text(ai / "usr/share/wayland-sessions/essential.desktop")
 check(
     re.search(r"(?m)^Exec=essential-lock(?:\s|$)", lock_desktop) is not None,
     "essential-lock.desktop launches essential-lock",
@@ -1022,9 +1051,11 @@ check(
     "essential-logout.desktop does not launch /usr/local/bin/mulios-logout",
 )
 check(
-    re.search(r"(?m)^Exec=/usr/local/bin/mulios-session(?:\s|$)", wayland_desktop) is not None,
-    "mulios-essential.desktop launches /usr/local/bin/mulios-session",
-    "mulios-essential.desktop does not launch /usr/local/bin/mulios-session",
+    re.search(r"(?m)^Name=Essential$", wayland_desktop) is not None
+    and re.search(r"(?m)^Exec=/usr/local/bin/essential-session(?:\s|$)", wayland_desktop) is not None
+    and not (ai / "usr/share/wayland-sessions/mulios-essential.desktop").exists(),
+    "essential.desktop launches Essential without MuliOS branding",
+    "essential.desktop is missing, misnamed or launches the old session",
 )
 
 credits_wrapper = text(ai / "usr/local/bin/mulios-credits")
@@ -1182,13 +1213,14 @@ try:
     greeter_strings = [
         node.value for node in ast.walk(worker_tree)
         if isinstance(node, ast.Constant) and isinstance(node.value, str)
-        and ("regreet" in node.value or "cage" in node.value)
+        and ("essential-greeter" in node.value or "regreet" in node.value or "cage" in node.value)
     ]
     check(
-        any("cage" in value and "regreet" in value and "tuigreet" not in value
+        any("cage" in value and "essential-greeter" in value
+            and "regreet" not in value and "tuigreet" not in value
             for value in greeter_strings),
-        "installer worker writes a graphical cage + ReGreet greeter command",
-        "installer worker has no graphical cage + ReGreet greeter command",
+        "installer worker writes a graphical cage + Essential Greeter command",
+        "installer worker has no graphical cage + Essential Greeter command",
     )
     check(
         all("initial_session" not in value for value in greeter_strings),
@@ -1221,6 +1253,62 @@ try:
     )
 except SyntaxError as exc:
     check(False, "installer worker parses", f"installer worker syntax error: {exc}")
+
+# --- desktop shortcut, quiet boot, UEFI first boot and naming ---------------
+desktop_installer = text(ai / "etc/skel/Desktop/mulios-installer.desktop")
+check(
+    re.search(r"(?m)^Exec=sudo -E /usr/local/bin/mulios-installer(?:\s|$)", desktop_installer) is not None
+    and re.search(r"(?m)^Terminal=false$", desktop_installer) is not None,
+    "desktop installer shortcut uses the privileged launcher silently",
+    "desktop installer shortcut is not the privileged Terminal=false launcher",
+)
+check(
+    not (ai / "usr/share/wayland-sessions/mulios-essential.desktop").exists()
+    and "MuliOS Essential" not in text(ai / "usr/local/bin/essential-session"),
+    "Essential naming is no longer tied to MuliOS",
+    "old MuliOS Essential naming remains",
+)
+for boot_name in (
+    "grub/grub.cfg",
+    "grub/loopback.cfg",
+    "efiboot/loader/entries/01-archiso-linux.conf",
+    "efiboot/loader/entries/02-archiso-speech-linux.conf",
+    "syslinux/archiso_sys-linux.cfg",
+):
+    boot_text = text(profile / boot_name)
+    check(
+        "quiet" in boot_text
+        and "splash" in boot_text
+        and "systemd.show_status=false" in boot_text
+        and "vt.global_cursor_default=0" in boot_text,
+        f"live boot hides command lines behind the black screen: {boot_name}",
+        f"live boot still shows command lines: {boot_name}",
+    )
+plymouth_script = text(ai / "usr/share/plymouth/themes/mulios/mulios.script")
+check(
+    "Window.SetBackgroundTopColor(0, 0, 0)" in plymouth_script
+    and "Window.SetBackgroundBottomColor(0, 0, 0)" in plymouth_script
+    and "Image(" not in plymouth_script,
+    "Plymouth theme is a plain black screen with no command line or logo",
+    "Plymouth theme is not a plain black screen",
+)
+check(
+    "efibootmgr" in worker_py
+    and "--bootorder" in worker_py
+    and "--bootnext" in worker_py
+    and "plan_mulios_boot_order" in worker_py,
+    "installer sets UEFI BootOrder and BootNext so restart and cold boot enter MuliOS",
+    "installer lacks UEFI first-boot BootOrder/BootNext handling",
+)
+check(
+    "plymouth" in worker_py
+    and "DEFAULT_KERNEL_CMDLINE" in worker_py
+    and "systemd.show_status=false" in worker_py
+    and "PLYMOUTH_SCRIPT" in worker_py
+    and '"plymouth",' in worker_py,
+    "installer installs the quiet Plymouth cmdline and hook",
+    "installer does not configure the quiet installed boot",
+)
 
 check(
     "self.configure_installed_essential(" in worker_py,

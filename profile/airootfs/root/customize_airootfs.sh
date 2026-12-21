@@ -8,14 +8,14 @@ fi
 
 passwd -d liveuser
 
-# greetd runs its graphical greeter as the unprivileged greeter user. The
+# greetd runs Essential Greeter as the unprivileged greeter user. The
 # package ships a sysusers.d entry; create it explicitly so offline builds stay
 # deterministic.
 if ! id greeter >/dev/null 2>&1; then
     useradd -r -d /var/lib/greetd -s /bin/bash greeter
 fi
 install -d -o greeter -g greeter -m 0700 /var/lib/greetd
-install -d -o greeter -g greeter -m 0755 /var/lib/regreet /var/log/regreet
+install -d -o greeter -g greeter -m 0755 /var/log/greetd
 for group in video render input; do
     if getent group "$group" >/dev/null 2>&1; then
         usermod -aG "$group" greeter 2>/dev/null || true
@@ -74,6 +74,7 @@ for launcher in \
     /usr/local/bin/mulios-installer \
     /usr/local/bin/mulios-taskmanager \
     /usr/local/bin/mulios-credits \
+    /usr/local/bin/essential-session \
     /usr/local/bin/mulios-session \
     /usr/local/bin/mulios-polkit-agent \
     /usr/local/bin/mulios-logout \

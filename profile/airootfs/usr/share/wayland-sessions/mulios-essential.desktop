@@ -1,6 +1,0 @@
-[Desktop Entry]
-Name=MuliOS Essential
-Comment=Essential-DE on niri (Wayland)
-Exec=/usr/local/bin/mulios-session
-TryExec=/usr/local/bin/mulios-session
-Type=Application

@@ -398,7 +398,17 @@ class MuliOSInstaller(QMainWindow):
         )
         if reply == QMessageBox.Yes:
             import subprocess
-            subprocess.run(["reboot"])
+            # Flush the fresh EFI boot variables and mounted filesystems before
+            # restarting so the next boot enters the installed system.
+            try:
+                os.sync()
+            except (AttributeError, OSError):
+                pass
+            subprocess.run(["sync"])
+            try:
+                subprocess.run(["systemctl", "reboot"])
+            except FileNotFoundError:
+                subprocess.run(["reboot"])
 
 
 def main():

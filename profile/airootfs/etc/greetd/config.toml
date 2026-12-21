@@ -3,11 +3,12 @@
 vt = 1
 
 [default_session]
-command = "dbus-run-session cage -s -mlast -- regreet"
+# Essential Greeter under Cage with a black compositor background.
+command = "dbus-run-session cage -s -mlast -- /usr/bin/essential-greeter"
 user = "greeter"
 
 # Live ISO autologin. The installed system removes this section and keeps only
-# the graphical regreet default session above.
+# the graphical Essential Greeter default session above.
 [initial_session]
-command = "/usr/local/bin/mulios-session"
+command = "/usr/local/bin/essential-session"
 user = "liveuser"

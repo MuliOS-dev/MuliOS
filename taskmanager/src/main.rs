@@ -624,7 +624,7 @@ fn App() -> impl IntoView {
 
             // -------------------------------------------------------------- About
             <div class="page detail" class:active=move || page.get() == Page::About>
-                {head("About", || String::new())}
+                {head("About", String::new)}
                 <p class="prose">
                     "MuliOS Task Manager 1.0.3" <br />
                     "System monitor for Linux. Rust, Tauri, Leptos." <br /><br />

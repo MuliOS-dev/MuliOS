@@ -676,9 +676,9 @@ check(
 essential_pkgbuild = text(root / "packaging" / "essential-de" / "PKGBUILD")
 check(
     all(token in essential_pkgbuild for token in (
-        "--bin essential-lock", "--bin essential-idle",
+        "--bin essential-lock", "--bin essential-pam-helper", "--bin essential-idle",
         "--bin essential-widgets", "--bin essential-notifications",
-        "greeter/Cargo.toml", "essential-greeter",
+        "essential-pam-helper", "greeter/Cargo.toml", "essential-greeter",
         "gstreamer", "pam", "bluez", "udisks2", "power-profiles-daemon",
     )),
     "essential-de PKGBUILD installs all Phase 8 binaries, the Essential Greeter and declares real dependencies",

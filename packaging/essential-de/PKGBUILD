@@ -78,6 +78,7 @@ build() {
         --bin essential-de \
         --bin essential-settings \
         --bin essential-lock \
+        --bin essential-pam-helper \
         --bin essential-idle \
         --bin essential-widgets \
         --bin essential-notifications
@@ -92,6 +93,7 @@ package() {
     install -Dm755 target/release/essential-de "$pkgdir/usr/bin/essential-de"
     install -Dm755 target/release/essential-settings "$pkgdir/usr/bin/essential-settings"
     install -Dm755 target/release/essential-lock "$pkgdir/usr/bin/essential-lock"
+    install -Dm755 target/release/essential-pam-helper "$pkgdir/usr/bin/essential-pam-helper"
     install -Dm755 target/release/essential-idle "$pkgdir/usr/bin/essential-idle"
     install -Dm755 target/release/essential-widgets "$pkgdir/usr/bin/essential-widgets"
     install -Dm755 target/release/essential-notifications "$pkgdir/usr/bin/essential-notifications"

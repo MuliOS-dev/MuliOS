@@ -80,7 +80,7 @@ A working Arch Linux environment with `sudo` access is required.
 sudo pacman -S --needed git
 git clone https://github.com/MuliOS-dev/MuliOS-Arch.git
 cd MuliOS-Arch
-./scripts/glowbuild.sh
+./scripts/build.sh
 ```
 
 The script installs its build dependencies, asks for a release channel (`stable`, `beta`, `indev`, ...) and writes the ISO to `output/`.
@@ -89,7 +89,7 @@ For a clean rebuild:
 
 ```bash
 sudo rm -rf temp output
-./scripts/glowbuild.sh
+./scripts/build.sh
 ```
 
 `./scripts/build.sh` remains available to build the legacy ROUNDED-DARK comparison variant.

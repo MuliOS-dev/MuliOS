@@ -276,13 +276,14 @@ else
 fi
 
 PROFILE_PAGE="$PROFILE/airootfs/opt/mulios-installer/pages/profile_page.py"
-if ! grep -q 'https://api.github.com/repos/MuliOS-dev/update/git/trees/main?recursive=1' "$PROFILE_PAGE" ||
+if ! grep -Fq '["mulios-profile", "list"]' "$PROFILE_PAGE" ||
    ! grep -q 'class _ProfileFetchWorker' "$PROFILE_PAGE" ||
-   ! grep -q 'thread.started.connect(worker.run)' "$PROFILE_PAGE"; then
-    echo "[FAIL] Profile refresh must use MuliOS-dev/update asynchronously"
+   ! grep -q 'thread.started.connect(worker.run)' "$PROFILE_PAGE" ||
+   grep -q 'api.github.com' "$PROFILE_PAGE"; then
+    echo "[FAIL] Profile refresh must use the local mulios-profile command asynchronously"
     fail=1
 else
-    echo "[OK] Profile refresh uses the requested repository and runs asynchronously"
+    echo "[OK] Profile refresh uses the local mulios-profile command and runs asynchronously"
 fi
 
 INSTALLER_MAIN="$PROFILE/airootfs/opt/mulios-installer/main.py"
@@ -419,11 +420,11 @@ fi
 
 if ! grep -Fq 'source = Path("/usr/local/bin/mupdate")' "$PROFILE/airootfs/opt/mulios-installer/backend/native_installer_worker.py" ||
    grep -Fq 'Path("/opt/mulios-installer/mupdate")' "$PROFILE/airootfs/opt/mulios-installer/backend/native_installer_worker.py" ||
-   ! grep -Fq '["/usr/local/bin/mupdate", "profile", profile]' "$PROFILE/airootfs/opt/mulios-installer/backend/native_installer_worker.py"; then
-    echo "[FAIL] Installer must invoke the canonical /usr/local/bin/mupdate profile command"
+   ! grep -Fq '["sudo", "mulios-profile", "apply", profile]' "$PROFILE/airootfs/opt/mulios-installer/backend/native_installer_worker.py"; then
+    echo "[FAIL] Installer must apply the profile with mulios-profile and use the canonical /usr/local/bin/mupdate"
     fail=1
 else
-    echo "[OK] Installer invokes canonical MUpdate with the profile subcommand"
+    echo "[OK] Installer applies profiles with mulios-profile and uses canonical MUpdate"
 fi
 
 KERNEL_WORKER="$PROFILE/airootfs/opt/mulios-installer/backend/native_installer_worker.py"

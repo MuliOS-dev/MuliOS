@@ -49,13 +49,14 @@ This repository contains the configurations, packages, scripts and system compon
 ## Profiles
 
 Profiles can influence installed software, system configuration and performance settings. The profile system is still evolving.
+The profile system helps the hardware fit the needs of the user, adapting itself to any situation.
 
 | Profile | Intended for |
 | --- | --- |
 | **AI** | AI development and machine-learning workloads |
 | **Code** | Programming, software development and build tools |
 | **Gaming** | Gaming workloads and gaming-focused kernel packages |
-| **Study** | Learning and everyday schoolwork |
+| **Study** | Learning and everyday schoolwork, laptop use and battery life |
 | **Privacy** | Privacy-focused configuration |
 | **Casual** (default) | Everyday computing and browsing |
 
@@ -106,6 +107,7 @@ Then boot the ISO in QEMU or another virtual machine before using real hardware.
 ## Updating
 
 Installed systems are updated with **MUpdate**, which synchronizes files from `profile/airootfs/` and uses Git blob verification to detect changes.
+Some old versions of MuliOS are prone to reach thier end of support sooner than more recent builds. this is due to major changes needing new architectures we cannot risk to apply on older versions.
 
 ```bash
 sudo mupdate update --dry-run   # preview

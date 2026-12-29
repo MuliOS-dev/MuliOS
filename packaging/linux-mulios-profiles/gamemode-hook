@@ -1,34 +1,12 @@
 #!/bin/sh
-# MuliOS GameMode hook. Gamemode [custom] start/end calls this script.
-# It only adjusts the optional sched_ext scheduler and never blocks a game.
-set -u
-
-event="${1:-}"
-active_profile() {
-    if command -v mulios-profile >/dev/null 2>&1; then
-        mulios-profile status --json 2>/dev/null | sed -n 's/^[[:space:]]*"active_profile":[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1
-    fi
-}
-
-if ! command -v scxctl >/dev/null 2>&1; then
-    exit 0
-fi
-
-case "$event" in
-start)
-    if [ "$(active_profile)" = "gaming" ]; then
-        scxctl switch --sched lavd --mode gaming >/dev/null 2>&1 || true
-    fi
-    ;;
-end)
-    case "$(active_profile)" in
-    gaming|code|ai|study|casual)
-        scxctl switch --sched bpfland --mode auto >/dev/null 2>&1 || true
-        ;;
-    *)
-        scxctl stop >/dev/null 2>&1 || true
-        ;;
-    esac
-    ;;
+# SPDX-License-Identifier: GPL-2.0-only
+# Best-effort GameMode hook for MuliOS sched_ext scheduler switching.
+# gamemode runs hooks as the gaming user; never require sudo here. scxctl may
+# fail without polkit authorization, in which case the kernel default
+# scheduler remains active and the hook still exits successfully.
+action="${1:-end}"
+case "$action" in
+start|end) ;;
+*) action="end" ;;
 esac
-exit 0
+"${MULIOS_PROFILE_BIN:-/usr/bin/mulios-profile}" gamemode-hook "$action" >/dev/null 2>&1 || true

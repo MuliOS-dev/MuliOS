@@ -5,7 +5,8 @@
   "min_mupdate": "a1.1.0",
   "desktop": {
     "id": "essential",
-    "min_essential_version": "0.1.0"
+    "min_essential_version": "0.1.0",
+    "package": "essential-desktop"
   },
   "kernel": {
     "package": "linux-mulios",
@@ -13,13 +14,25 @@
     "profiles_package": "linux-mulios-profiles",
     "allow_profile_to_universal": true
   },
-  "supported_arch": ["x86_64"],
-  "supported_filesystems": ["btrfs", "ext4", "xfs"],
-  "supported_desktop_migrations": ["kde-plasma->essential", "cosmic->essential"],
+  "supported_arch": [
+    "x86_64"
+  ],
+  "supported_filesystems": [
+    "btrfs",
+    "ext4",
+    "xfs"
+  ],
+  "supported_desktop_migrations": [
+    "kde-plasma->essential",
+    "cosmic->essential"
+  ],
   "required_packages": [],
-  "install_packages": [],
+  "install_packages": [
+    "essential-desktop"
+  ],
   "notes": [
     "Release metadata consumed by MUpdate before a system release migration.",
-    "Update version and kernel fields together with profile/version and release tags."
+    "supported_desktop_migrations requires desktop.package in install_packages or required_packages.",
+    "Update version, kernel fields, desktop package and supported transitions together with profile/version and release tags."
   ]
 }

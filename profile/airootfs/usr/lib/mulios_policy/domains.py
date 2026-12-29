@@ -24,15 +24,17 @@ def _base_plan(domain: str, requested: dict[str, Any], available: dict[str, Any]
 def plan_hardware_kernel(profile: str | None) -> dict[str, Any]:
     profiles = core.load_available_profiles()
     hardware = core.detect_hardware()
+    scheduler = core.detect_scheduler()
     requested = {"profile": profile}
     available = {
         "profiles": sorted(profiles),
         "profile": profile,
         "capabilities": hardware["capabilities"],
         "scheduler": {
-            "requested": hardware["scheduler_requested"],
-            "available": hardware["scheduler_available"],
-            "active": hardware["scheduler_active"],
+            "requested": scheduler["requested"],
+            "available": scheduler["available"],
+            "active": scheduler["active"],
+            "sched_ext_present": scheduler["sched_ext_present"],
         },
     }
     plan = _base_plan("hardware_kernel", requested, available)
@@ -76,7 +78,7 @@ def plan_hardware_kernel(profile: str | None) -> dict[str, Any]:
     if governor:
         if governor not in core.ALLOWED_GOVERNORS:
             plan["warnings"].append(f"unsupported CPU governor: {governor}")
-        elif governor not in core.available_governors():
+        elif not core.governor_supported(governor):
             plan["skipped"].append(
                 {"kind": "cpu_governor", "target": "cpufreq", "reason": f"governor {governor} is not available"}
             )
@@ -125,7 +127,12 @@ def plan_workload_profiles(profile: str | None) -> dict[str, Any]:
     plan = _base_plan(
         "workload_profiles",
         requested,
-        {"profiles": available_profiles, "active": active, "pending": pending},
+        {
+            "profiles": available_profiles,
+            "active": active,
+            "pending": pending,
+            "scheduler": core.scheduler_snapshot(),
+        },
     )
     plan["warnings"].extend(warnings)
     if not profile:
@@ -154,7 +161,11 @@ def plan_workload_profiles(profile: str | None) -> dict[str, Any]:
 def plan_software_bundles(bundles: list[str]) -> dict[str, Any]:
     definitions = core.load_available_bundles()
     requested = {"bundles": bundles}
-    available = {"bundles": sorted(definitions)}
+    available = {
+        "bundles": sorted(definitions),
+        "scheduler": core.scheduler_snapshot(),
+        "packages_before": core.pacman_snapshot(),
+    }
     plan = _base_plan("software_bundles", requested, available)
     if not bundles:
         return plan
@@ -208,7 +219,12 @@ def plan_essential_desktop(integrated: bool, desktop_marker: str | None = None) 
         except OSError:
             current = None
     requested = {"integrated": integrated, "desktop": marker}
-    available = {"packages": installed, "current_desktop": current}
+    available = {
+        "packages": installed,
+        "current_desktop": current,
+        "scheduler": core.scheduler_snapshot(),
+        "packages_before": core.pacman_snapshot(),
+    }
     plan = _base_plan("essential_desktop", requested, available)
     if not integrated:
         return plan

@@ -60,6 +60,87 @@ def validate_plan(plan: dict[str, Any]) -> None:
             raise core.PolicyError(f"unsupported plan action kind: {kind}")
 
 
+def _workload_status() -> dict[str, Any]:
+    rc, out, err = core.run(["mulios-profile", "status", "--json"], timeout=30)
+    if rc != 0:
+        raise core.PolicyError(f"mulios-profile status failed: {err.strip() or rc}")
+    try:
+        return json.loads(out)
+    except ValueError as error:
+        raise core.PolicyError("mulios-profile status returned invalid JSON") from error
+
+
+def revalidate_plan(plan: dict[str, Any]) -> None:
+    """Check that hardware and scheduler state still match the plan before writing."""
+    validate_plan(plan)
+    available = plan.get("available") or {}
+    if isinstance(available, dict) and "scheduler" in available:
+        expected = available["scheduler"] or {}
+        current = core.scheduler_snapshot()
+        for key in ("requested", "available", "active", "sched_ext_present"):
+            if key in expected and expected.get(key) != current.get(key):
+                raise core.PolicyError(
+                    f"scheduler state changed since planning: {key} was {expected.get(key)!r}, now {current.get(key)!r}"
+                )
+    for action in plan.get("actions") or []:
+        kind = action["kind"]
+        target = action["target"]
+        if kind == "sysctl":
+            core.validate_sysctl(target, action.get("value"))
+            if not core.sysctl_exists(target):
+                raise core.PolicyError(f"sysctl is no longer available: {target}")
+            current = core.read_sysctl(target)
+            if current != action.get("before"):
+                raise core.PolicyError(
+                    f"sysctl {target} changed since planning: was {action.get('before')!r}, now {current!r}"
+                )
+        elif kind == "cpu_governor":
+            value = str(action.get("value"))
+            if value not in core.ALLOWED_GOVERNORS:
+                raise core.PolicyError(f"unsupported CPU governor: {value}")
+            if not core.governor_supported(value):
+                raise core.PolicyError(f"CPU governor {value} is no longer available on all CPUs")
+            current = core.active_governors()
+            if not current:
+                raise core.PolicyError("CPU governor state disappeared since planning")
+            if current != action.get("before"):
+                raise core.PolicyError("active CPU governors changed since planning")
+        elif kind == "file":
+            if target not in ALLOWED_FILES:
+                raise core.PolicyError(f"file target is not managed by the policy engine: {target}")
+            current = _read_text(core.host_path(target))
+            before = action.get("before")
+            if before is None:
+                if current is not None:
+                    raise core.PolicyError(f"managed file {target} changed since planning")
+            elif current is None or current.strip() != str(before).strip():
+                raise core.PolicyError(f"managed file {target} changed since planning")
+        elif kind == "pacman-install":
+            if not core.command_exists("pacman"):
+                raise core.PolicyError("pacman is not available")
+            installed = core.pacman_installed(target)
+            if installed != action.get("before"):
+                raise core.PolicyError(
+                    f"package {target} changed since planning: was {action.get('before')!r}, now {installed!r}"
+                )
+            if installed is None and not core.pacman_available(target):
+                raise core.PolicyError(f"package is no longer available: {target}")
+        elif kind == "profile-apply":
+            if not core.command_exists("mulios-profile"):
+                raise core.PolicyError("mulios-profile is not installed")
+            rc, out, err = core.run(["mulios-profile", "list"], timeout=30)
+            if rc != 0:
+                raise core.PolicyError(f"mulios-profile list failed: {err.strip() or rc}")
+            available_profiles = [line.strip() for line in out.splitlines() if line.strip()]
+            if target not in available_profiles:
+                raise core.PolicyError(f"workload profile is no longer available: {target}")
+            status = _workload_status()
+            current_active = status.get("active_profile")
+            pending = bool(status.get("pending"))
+            if current_active != action.get("before") or pending:
+                raise core.PolicyError("workload profile state changed since planning")
+
+
 def _journal_id() -> str:
     return datetime.now(UTC).strftime("%Y%m%dT%H%M%S%f") + f"-{os.getpid()}"
 
@@ -71,17 +152,31 @@ def _read_text(path: Any) -> str | None:
         return None
 
 
+def _save_journal(journal: dict[str, Any]) -> None:
+    core.write_json(core.journal_dir() / f"{journal['id']}.json", journal)
+
+
 def apply_plan(plan: dict[str, Any], dry_run: bool = False) -> dict[str, Any]:
     validate_plan(plan)
     if dry_run:
-        return {"dry_run": True, "journal_id": None, "plan": plan, "verification": "not-applied"}
+        revalidate_plan(plan)
+        return {
+            "dry_run": True,
+            "journal_id": None,
+            "plan": plan,
+            "verification": "not-applied",
+            "revalidated": True,
+        }
     if not core.is_test_root() and os.geteuid() != 0:
         raise core.PolicyError("applying policy plans requires root")
 
+    revalidate_plan(plan)
     state_before = core.load_state()
     state = copy.deepcopy(state_before)
     journal_id = _journal_id()
     config_path = core.host_path("/etc/sysctl.d/90-mulios-policy.conf")
+    has_packages = any(action.get("kind") == "pacman-install" for action in plan.get("actions") or [])
+    packages_before = core.pacman_snapshot() if has_packages else {}
     journal: dict[str, Any] = {
         "schema_version": 1,
         "id": journal_id,
@@ -90,9 +185,15 @@ def apply_plan(plan: dict[str, Any], dry_run: bool = False) -> dict[str, Any]:
         "status": "in_progress",
         "before_state": state_before,
         "before_config": _read_text(config_path),
+        "before_governor_persistence": core.governor_persistence_snapshot(),
+        "packages_before": packages_before,
+        "package_actions": [],
         "actions": [],
         "warnings": [],
+        "recovery": None,
     }
+    # Write the journal before the first change so an interrupted transaction is recoverable.
+    _save_journal(journal)
 
     try:
         for action in plan.get("actions") or []:
@@ -102,33 +203,60 @@ def apply_plan(plan: dict[str, Any], dry_run: bool = False) -> dict[str, Any]:
             value = action["value"]
             if kind == "sysctl":
                 record["before_actual"] = core.read_sysctl(target)
+                journal["actions"].append(record)
+                _save_journal(journal)
                 core.write_sysctl(target, str(value))
                 state.setdefault("managed_sysctl", {})[target] = str(value)
             elif kind == "cpu_governor":
-                record["before_actual"] = core.write_governor(str(value))
+                record["before_actual"] = core.active_governors()
+                journal["actions"].append(record)
+                _save_journal(journal)
+                core.write_governor(str(value))
+                core.write_governor_persistence(str(value))
                 state["managed_governors"] = str(value)
             elif kind == "file":
                 path = core.host_path(target)
                 record["before_actual"] = _read_text(path)
+                journal["actions"].append(record)
+                _save_journal(journal)
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(str(value) + "\n", encoding="utf-8")
                 state.setdefault("managed_files", {})[target] = str(value)
             elif kind == "pacman-install":
                 record["before_actual"] = core.pacman_installed(target)
+                journal["actions"].append(record)
+                journal["package_actions"].append(
+                    {"target": target, "before": record["before_actual"], "status": "pending"}
+                )
+                _save_journal(journal)
                 rc, out, err = core.run(["pacman", "-S", "--needed", "--noconfirm", target])
                 if rc != 0:
+                    journal["package_actions"][-1]["status"] = "failed"
+                    journal["package_actions"][-1]["error"] = err.strip() or out.strip()
+                    _save_journal(journal)
                     raise core.PolicyError(
                         f"pacman failed for {target} (exit {rc}): {err.strip() or out.strip()}"
                     )
-                state.setdefault("managed_packages", []).append(target)
+                journal["package_actions"][-1]["status"] = "complete"
+                journal["package_actions"][-1]["after"] = core.pacman_installed(target)
+                _save_journal(journal)
+                managed = state.setdefault("managed_packages", [])
+                if target not in managed:
+                    managed.append(target)
             elif kind == "profile-apply":
+                status = _workload_status()
+                record["before_actual"] = status.get("active_profile")
+                journal["actions"].append(record)
+                _save_journal(journal)
                 rc, out, err = core.run(["mulios-profile", "apply", target])
                 if rc != 0:
                     raise core.PolicyError(
                         f"mulios-profile apply {target} failed (exit {rc}): {err.strip() or out.strip()}"
                     )
                 state["active_workload_profile"] = target
-            journal["actions"].append(record)
+
+            record["applied"] = True
+            _save_journal(journal)
 
         core.write_sysctl_config(state)
         state["active_plan"] = plan
@@ -139,27 +267,44 @@ def apply_plan(plan: dict[str, Any], dry_run: bool = False) -> dict[str, Any]:
         if mismatches:
             raise core.PolicyError(
                 "verification failed after apply: "
-                + "; ".join(f"{item['kind']} {item['target']}" for item in mismatches)
+                + "; ".join(f"{item['kind']} {item['target']} ({item.get('detail', '')})" for item in mismatches)
             )
         journal["status"] = "complete"
         journal["finished_at"] = core.utc_now()
-        core.write_json(core.journal_dir() / f"{journal_id}.json", journal)
+        _save_journal(journal)
         return {"dry_run": False, "journal_id": journal_id, "plan": plan, "verification": "passed"}
-    except Exception:
+    except Exception as error:
         journal["status"] = "failed"
+        journal["error"] = str(error)
         journal["finished_at"] = core.utc_now()
-        core.write_json(core.journal_dir() / f"{journal_id}.json", journal)
+        _save_journal(journal)
         try:
-            _restore_journal(journal, state_before)
-            journal["status"] = "rolled-back"
+            recovery = _restore_journal(journal, state_before)
+            journal["recovery"] = recovery
+            journal["status"] = "rolled-back" if recovery["complete"] else "recovery-incomplete"
         except Exception as rollback_error:  # noqa: BLE001
+            journal["status"] = "recovery-incomplete"
             journal["warnings"].append(f"automatic rollback failed: {rollback_error}")
-        core.write_json(core.journal_dir() / f"{journal_id}.json", journal)
+        _save_journal(journal)
         raise
 
 
 def verify_plan(plan: dict[str, Any]) -> list[dict[str, Any]]:
     mismatches: list[dict[str, Any]] = []
+    available = plan.get("available") or {}
+    if isinstance(available, dict) and "scheduler" in available:
+        expected = available["scheduler"] or {}
+        current = core.scheduler_snapshot()
+        for key in ("requested", "available", "active", "sched_ext_present"):
+            if key in expected and expected.get(key) != current.get(key):
+                mismatches.append(
+                    {
+                        "kind": "scheduler",
+                        "target": key,
+                        "detail": f"observed={current.get(key)!r}",
+                        "classification": "violation",
+                    }
+                )
     for action in plan.get("actions") or []:
         kind = action["kind"]
         target = action["target"]
@@ -172,8 +317,9 @@ def verify_plan(plan: dict[str, Any]) -> list[dict[str, Any]]:
             detail = f"active={actual}"
         elif kind == "cpu_governor":
             active = core.active_governors()
-            matched = bool(active) and all(item == str(value) for item in active.values())
-            detail = f"active={active}"
+            persistence = core.verify_governor_persistence(str(value))
+            matched = bool(active) and all(item == str(value) for item in active.values()) and not persistence
+            detail = f"active={active}; persistent={persistence or 'ok'}"
         elif kind == "file":
             actual = _read_text(core.host_path(target))
             matched = (actual or "").strip() == str(value).strip()
@@ -203,76 +349,220 @@ def _workload_profile_active(profile: str) -> tuple[bool, str]:
     return active == profile and not pending, f"active={active} pending={pending}"
 
 
-def _restore_journal(journal: dict[str, Any], state_before: dict[str, Any]) -> None:
+def _restore_journal(journal: dict[str, Any], state_before: dict[str, Any]) -> dict[str, Any]:
     warnings: list[str] = []
+    failures = 0
+    steps: list[str] = []
+
     for action in reversed(journal.get("actions") or []):
         kind = action["kind"]
         target = action["target"]
         before = action.get("before_actual")
-        if kind == "sysctl":
-            if before is not None:
-                core.write_sysctl(target, str(before))
-        elif kind == "cpu_governor":
-            if isinstance(before, dict):
-                for cpu_name, governor in before.items():
-                    path = core.host_path(f"/sys/devices/system/cpu/{cpu_name}/cpufreq/scaling_governor")
-                    if path.is_file() and governor:
-                        path.write_text(str(governor) + "\n", encoding="utf-8")
-        elif kind == "file":
-            path = core.host_path(target)
-            if before is None:
-                try:
-                    path.unlink()
-                except FileNotFoundError:
-                    pass
-            else:
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(before, encoding="utf-8")
-        elif kind == "pacman-install":
-            warnings.append(
-                f"package {target} remains installed; remove it explicitly with pacman if needed"
-            )
-        elif kind == "profile-apply":
-            previous = before if before is not None else action.get("before")
-            if core.command_exists("mulios-profile"):
-                if previous:
-                    core.run(["mulios-profile", "apply", str(previous)], timeout=120)
+        try:
+            if kind == "sysctl":
+                if before is not None:
+                    core.write_sysctl(target, str(before))
+                    steps.append(f"restored sysctl {target}")
                 else:
-                    core.run(["mulios-profile", "reset"], timeout=120)
-    core.write_json(core.state_dir() / "state.json", state_before)
-    core.write_sysctl_config(state_before)
+                    warnings.append(f"sysctl {target} had no previous value to restore")
+                    failures += 1
+            elif kind == "cpu_governor":
+                if isinstance(before, dict):
+                    for cpu_name, governor in before.items():
+                        path = core.host_path(f"/sys/devices/system/cpu/{cpu_name}/cpufreq/scaling_governor")
+                        if path.is_file() and governor:
+                            path.write_text(str(governor) + "\n", encoding="utf-8")
+                    steps.append("restored CPU governor runtime state")
+                else:
+                    warnings.append("CPU governor had no previous runtime value to restore")
+                    failures += 1
+            elif kind == "file":
+                path = core.host_path(target)
+                if before is None:
+                    try:
+                        path.unlink()
+                    except FileNotFoundError:
+                        pass
+                else:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(before, encoding="utf-8")
+                steps.append(f"restored file {target}")
+            elif kind == "profile-apply":
+                previous = before if before is not None else action.get("before")
+                if core.command_exists("mulios-profile"):
+                    if previous:
+                        rc, _, err = core.run(["mulios-profile", "apply", str(previous)], timeout=120)
+                    else:
+                        rc, _, err = core.run(["mulios-profile", "reset"], timeout=120)
+                    if rc != 0:
+                        warnings.append(
+                            f"could not restore workload profile {previous!r}: {err.strip() or rc}"
+                        )
+                        failures += 1
+                    else:
+                        steps.append("restored workload profile")
+                else:
+                    warnings.append("mulios-profile is missing; workload profile was not restored")
+                    failures += 1
+        except Exception as error:  # noqa: BLE001
+            warnings.append(f"failed to restore {kind} {target}: {error}")
+            failures += 1
+
+    # Package rollback uses the pre-transaction package snapshot.
+    package_runs = journal.get("package_actions") or []
+    if package_runs or journal.get("packages_before"):
+        packages_before = journal.get("packages_before") or {}
+        try:
+            current = core.pacman_snapshot()
+        except Exception as error:  # noqa: BLE001
+            current = {}
+            warnings.append(f"could not read current package state for rollback: {error}")
+            failures += 1
+        if core.command_exists("pacman"):
+            for package in sorted(set(current) - set(packages_before)):
+                rc, out, err = core.run(["pacman", "-Rns", "--noconfirm", package], timeout=300)
+                if rc == 0:
+                    steps.append(f"removed newly installed package {package}")
+                else:
+                    warnings.append(
+                        f"newly installed package {package} remains; remove with: pacman -Rns {package} ({err.strip() or out.strip() or rc})"
+                    )
+                    failures += 1
+            for package, old_version in sorted(packages_before.items()):
+                if package not in current or current.get(package) == old_version:
+                    continue
+                cached = core.find_cached_package(package, old_version)
+                if cached is not None:
+                    rc, out, err = core.run(["pacman", "-U", "--noconfirm", str(cached)], timeout=300)
+                    if rc != 0:
+                        warnings.append(
+                            f"package {package} remains at {current.get(package)}; restore {old_version} from cache manually"
+                        )
+                        failures += 1
+                    else:
+                        steps.append(f"restored package {package} to {old_version}")
+                else:
+                    warnings.append(
+                        f"package {package} remains at {current.get(package)}; previous version {old_version} is not in the pacman cache"
+                    )
+                    failures += 1
+        else:
+            if set(current) - set(packages_before):
+                warnings.append("pacman is missing; installed packages could not be rolled back")
+                failures += 1
+
+    # Restore governor persistence files after runtime state.
+    if "before_governor_persistence" in journal:
+        try:
+            core.restore_governor_persistence_snapshot(journal.get("before_governor_persistence") or {})
+            steps.append("restored CPU governor persistence files")
+        except Exception as error:  # noqa: BLE001
+            warnings.append(f"failed to restore governor persistence files: {error}")
+            failures += 1
+
+    try:
+        core.write_json(core.state_dir() / "state.json", state_before)
+        core.write_sysctl_config(state_before)
+        steps.append("restored policy state and sysctl configuration")
+    except Exception as error:  # noqa: BLE001
+        warnings.append(f"failed to restore policy state: {error}")
+        failures += 1
+
     journal["warnings"].extend(warnings)
+    complete = failures == 0
+    return {"complete": complete, "warnings": warnings, "steps": steps}
 
 
 def drift() -> list[dict[str, Any]]:
     state = core.load_state()
     entries: list[dict[str, Any]] = []
     for key, desired in sorted(state.get("managed_sysctl", {}).items()):
+        if not core.sysctl_exists(key):
+            entries.append(
+                {
+                    "kind": "sysctl",
+                    "target": key,
+                    "desired": str(desired),
+                    "actual": None,
+                    "classification": "unavailable",
+                    "reason": "kernel no longer exposes this sysctl",
+                }
+            )
+            continue
         actual = core.read_sysctl(key)
         if actual != str(desired):
             entries.append(
-                {"kind": "sysctl", "target": key, "desired": str(desired), "actual": actual}
+                {
+                    "kind": "sysctl",
+                    "target": key,
+                    "desired": str(desired),
+                    "actual": actual,
+                    "classification": "violation",
+                    "reason": "active sysctl value differs from policy",
+                }
             )
     desired_governor = state.get("managed_governors")
     if desired_governor:
-        active = core.active_governors()
-        for cpu, actual in active.items():
-            if actual != desired_governor:
+        if not core.governor_supported(str(desired_governor)):
+            entries.append(
+                {
+                    "kind": "cpu_governor",
+                    "target": "cpufreq",
+                    "desired": desired_governor,
+                    "actual": core.active_governors(),
+                    "classification": "unavailable",
+                    "reason": "managed CPU governor is not supported by current hardware",
+                }
+            )
+        else:
+            active = core.active_governors()
+            for cpu, actual in active.items():
+                if actual != desired_governor:
+                    entries.append(
+                        {
+                            "kind": "cpu_governor",
+                            "target": cpu,
+                            "desired": desired_governor,
+                            "actual": actual,
+                            "classification": "violation",
+                            "reason": "active CPU governor differs from policy",
+                        }
+                    )
+            persistence = core.verify_governor_persistence(str(desired_governor))
+            if persistence:
                 entries.append(
                     {
-                        "kind": "cpu_governor",
-                        "target": cpu,
+                        "kind": "governor_persistence",
+                        "target": core.GOVERNOR_UNIT_PATH,
                         "desired": desired_governor,
-                        "actual": actual,
+                        "actual": persistence,
+                        "classification": "changed",
+                        "reason": "persistent CPU governor files differ from managed state",
                     }
                 )
     for target, desired in sorted(state.get("managed_files", {}).items()):
         actual = _read_text(core.host_path(target))
         if (actual or "").strip() != str(desired).strip():
             entries.append(
-                {"kind": "file", "target": target, "desired": str(desired), "actual": actual}
+                {
+                    "kind": "file",
+                    "target": target,
+                    "desired": str(desired),
+                    "actual": actual,
+                    "classification": "changed",
+                    "reason": "managed file content differs from policy",
+                }
             )
     return entries
+
+
+def drift_summary(entries: list[dict[str, Any]] | None = None) -> dict[str, int]:
+    items = drift() if entries is None else entries
+    summary = {"violation": 0, "changed": 0, "unavailable": 0}
+    for item in items:
+        classification = str(item.get("classification") or "violation")
+        summary[classification] = summary.get(classification, 0) + 1
+    return summary
 
 
 def rollback(journal_id: str | None = None) -> dict[str, Any]:
@@ -287,21 +577,28 @@ def rollback(journal_id: str | None = None) -> dict[str, Any]:
         if target is None:
             raise core.PolicyError(f"unknown journal id: {journal_id}")
     else:
-        candidates = [item for item in entries if item.get("status") == "complete"]
+        candidates = [item for item in entries if item.get("status") in {"complete", "failed", "in_progress", "recovery-incomplete"}]
         if not candidates:
-            raise core.PolicyError("no completed policy journal entries exist")
+            raise core.PolicyError("no policy journal entries can be rolled back")
         target = candidates[-1]
     if target.get("status") == "rolled-back":
-        return {"journal_id": target["id"], "status": "already-rolled-back", "warnings": []}
+        return {
+            "journal_id": target["id"],
+            "status": "already-rolled-back",
+            "warnings": target.get("warnings") or [],
+            "recovery_complete": True,
+        }
     before_state = target.get("before_state") or {}
-    _restore_journal(target, before_state)
-    target["status"] = "rolled-back"
+    result = _restore_journal(target, before_state)
+    target["recovery"] = result
+    target["status"] = "rolled-back" if result["complete"] else "recovery-incomplete"
     target["rolled_back_at"] = core.utc_now()
-    core.write_json(core.journal_dir() / f"{target['id']}.json", target)
+    _save_journal(target)
     return {
         "journal_id": target["id"],
-        "status": "rolled-back",
+        "status": target["status"],
         "warnings": target.get("warnings") or [],
+        "recovery_complete": result["complete"],
     }
 
 
@@ -343,6 +640,7 @@ def compat(target_version: str | None) -> dict[str, Any]:
         "actions": actions,
         "requires_reconcile": bool(mismatches),
         "drift": mismatches,
+        "drift_summary": drift_summary(mismatches),
     }
 
 
@@ -352,7 +650,7 @@ def reconcile_plan() -> dict[str, Any]:
         "schema_version": 1,
         "domain": "hardware_kernel",
         "requested": {"reconcile": True},
-        "available": {},
+        "available": {"scheduler": core.scheduler_snapshot()},
         "actions": [],
         "skipped": [],
         "warnings": [],
@@ -370,7 +668,7 @@ def reconcile_plan() -> dict[str, Any]:
                 }
             )
     governor = state.get("managed_governors")
-    if governor and governor in core.available_governors():
+    if governor and governor in core.ALLOWED_GOVERNORS and core.governor_supported(governor):
         active = core.active_governors()
         if active and not all(value == governor for value in active.values()):
             plan["actions"].append(
@@ -380,6 +678,16 @@ def reconcile_plan() -> dict[str, Any]:
                     "value": governor,
                     "before": active,
                     "reason": "reconcile managed policy state",
+                }
+            )
+        elif core.verify_governor_persistence(str(governor)):
+            plan["actions"].append(
+                {
+                    "kind": "cpu_governor",
+                    "target": "cpufreq",
+                    "value": governor,
+                    "before": active,
+                    "reason": "reconcile persistent CPU governor policy",
                 }
             )
     for target, desired in sorted(state.get("managed_files", {}).items()):
@@ -405,35 +713,68 @@ def migrate(target_version: str | None) -> dict[str, Any]:
             "policy migration is not compatible: " + "; ".join(compatibility["reasons"])
         )
     plan = reconcile_plan()
+    applied_journals: list[str] = []
     result: dict[str, Any] = {"target_version": target_version, "compatibility": compatibility}
-    if plan["actions"]:
-        result["reconcile"] = apply_plan(plan)
-    else:
-        result["reconcile"] = {"verification": "already-matched"}
-    requested = core.load_requested()
-    migrations = []
-    for domain, profile_key, option_key in (
-        ("hardware_kernel", "hardware_kernel", "profile"),
-        ("workload_profiles", "workload_profiles", "workload"),
-    ):
-        selected = (requested.get(domain) or {}).get(option_key)
-        if selected:
-            domain_plan = domains.build_plan(domain, {option_key: selected})
-            if domain_plan["actions"]:
-                migrations.append(apply_plan(domain_plan))
-    bundles = (requested.get("software_bundles") or {}).get("bundles") or []
-    if bundles:
-        bundle_plan = domains.build_plan("software_bundles", {"bundles": bundles})
-        if bundle_plan["actions"]:
-            migrations.append(apply_plan(bundle_plan))
-    if (requested.get("essential_desktop") or {}).get("integrated"):
-        essential_plan = domains.build_plan("essential_desktop", {"integrate_essential": True})
-        if essential_plan["actions"]:
-            migrations.append(apply_plan(essential_plan))
-    result["profiles"] = migrations
-    result["drift"] = drift()
-    result["verified"] = not result["drift"]
-    return result
+    try:
+        if plan["actions"]:
+            reconcile = apply_plan(plan)
+            result["reconcile"] = reconcile
+            if reconcile.get("journal_id"):
+                applied_journals.append(reconcile["journal_id"])
+        else:
+            result["reconcile"] = {"verification": "already-matched"}
+        requested = core.load_requested()
+        migrations = []
+        for domain, profile_key, option_key in (
+            ("hardware_kernel", "hardware_kernel", "profile"),
+            ("workload_profiles", "workload_profiles", "workload"),
+        ):
+            selected = (requested.get(domain) or {}).get(option_key)
+            if selected:
+                domain_plan = domains.build_plan(domain, {option_key: selected})
+                if domain_plan["actions"]:
+                    applied = apply_plan(domain_plan)
+                    migrations.append(applied)
+                    if applied.get("journal_id"):
+                        applied_journals.append(applied["journal_id"])
+        bundles = (requested.get("software_bundles") or {}).get("bundles") or []
+        if bundles:
+            bundle_plan = domains.build_plan("software_bundles", {"bundles": bundles})
+            if bundle_plan["actions"]:
+                applied = apply_plan(bundle_plan)
+                migrations.append(applied)
+                if applied.get("journal_id"):
+                    applied_journals.append(applied["journal_id"])
+        if (requested.get("essential_desktop") or {}).get("integrated"):
+            essential_plan = domains.build_plan("essential_desktop", {"integrate_essential": True})
+            if essential_plan["actions"]:
+                applied = apply_plan(essential_plan)
+                migrations.append(applied)
+                if applied.get("journal_id"):
+                    applied_journals.append(applied["journal_id"])
+        result["profiles"] = migrations
+        result["drift"] = drift()
+        result["drift_summary"] = drift_summary(result["drift"])
+        result["verified"] = not result["drift"]
+        return result
+    except Exception as error:
+        rollback_warnings: list[str] = []
+        rollback_complete = True
+        for journal_id in reversed(applied_journals):
+            try:
+                rolled = rollback(journal_id)
+                if not rolled.get("recovery_complete", False):
+                    rollback_complete = False
+                rollback_warnings.extend(rolled.get("warnings") or [])
+            except Exception as rollback_error:  # noqa: BLE001
+                rollback_complete = False
+                rollback_warnings.append(f"{journal_id}: {rollback_error}")
+        suffix = (
+            "earlier policy plans were rolled back"
+            if rollback_complete
+            else "earlier policy plans could not be fully rolled back: " + "; ".join(rollback_warnings)
+        )
+        raise core.PolicyError(f"policy migration failed: {error}; {suffix}") from error
 
 
 def status() -> dict[str, Any]:
@@ -466,19 +807,29 @@ def status() -> dict[str, Any]:
             "domain": item.get("domain"),
             "status": item.get("status"),
             "started_at": item.get("started_at"),
+            "recovery_complete": (item.get("recovery") or {}).get("complete")
+            if isinstance(item.get("recovery"), dict)
+            else None,
         }
         for item in core.load_journals()[-20:]
     ]
+    drift_entries = drift()
     return {
         "schema_version": 1,
         "generated_at": core.utc_now(),
         "hardware": hardware,
+        "scheduler": core.scheduler_snapshot(),
         "domains": {
             "hardware_kernel": {
                 "available_profiles": sorted(profiles),
                 "requested_profile": (requested.get("hardware_kernel") or {}).get("profile"),
                 "managed_sysctl": state.get("managed_sysctl", {}),
                 "managed_governors": state.get("managed_governors"),
+                "governor_persistence": core.verify_governor_persistence(
+                    str(state.get("managed_governors"))
+                )
+                if state.get("managed_governors")
+                else [],
             },
             "workload_profiles": {
                 "available_profiles": workload_available,
@@ -498,7 +849,8 @@ def status() -> dict[str, Any]:
             },
         },
         "active_plan": state.get("active_plan"),
-        "drift": drift(),
+        "drift": drift_entries,
+        "drift_summary": drift_summary(drift_entries),
         "journal": journals,
         "last_applied_at": state.get("last_applied_at"),
     }

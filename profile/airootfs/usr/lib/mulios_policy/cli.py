@@ -75,6 +75,8 @@ def build_parser() -> argparse.ArgumentParser:
     migrate.add_argument("--target", required=True)
     migrate.add_argument("--yes", action="store_true")
     migrate.add_argument("--json", action="store_true")
+    restore_governor = sub.add_parser("restore-governor")
+    restore_governor.add_argument("--json", action="store_true")
     return parser
 
 
@@ -86,6 +88,9 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == "hardware":
             _print(core.detect_hardware(), args.json)
+            return 0
+        if args.command == "restore-governor":
+            _print(core.restore_governor_persistence(), args.json)
             return 0
         if args.command == "plan":
             plan = domains.build_plan(args.domain, _options(args))
@@ -114,7 +119,8 @@ def main(argv: list[str] | None = None) -> int:
             return 0 if not mismatches else 1
         if args.command == "drift":
             mismatches = engine.drift()
-            _print({"drift": mismatches}, args.json)
+            summary = engine.drift_summary(mismatches)
+            _print({"drift": mismatches, "summary": summary}, args.json)
             return 0 if not mismatches else 1
         if args.command == "journal":
             _print({"journal": core.load_journals()}, args.json)
@@ -123,8 +129,9 @@ def main(argv: list[str] | None = None) -> int:
             if not args.yes and not _confirm():
                 print("Policy rollback cancelled; pass --yes to apply non-interactively.", file=sys.stderr)
                 return 2
-            _print(engine.rollback(args.journal_id), args.json)
-            return 0
+            result = engine.rollback(args.journal_id)
+            _print(result, args.json)
+            return 0 if result.get("recovery_complete", False) else 1
         if args.command == "compat":
             result = engine.compat(args.target)
             _print(result, args.json)

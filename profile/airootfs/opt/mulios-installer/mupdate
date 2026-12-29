@@ -93,8 +93,28 @@ ESS_REASON=""
 ESS_MANIFEST=""
 CURRENT_JOURNAL_ID=""
 JOURNAL_TSV=""
-SNAPSHOT_PATH=""
 ONLINE_ERRORS=()
+ASSESS_CHECKS=()
+ASSESS_PACKAGE_PREFLIGHT="null"
+ASSESS_BOOT_JSON="null"
+ASSESS_FSTAB_JSON="null"
+ASSESS_INITRAMFS_JSON="null"
+ASSESS_KERNEL_JSON="null"
+PACKAGE_DB_REFRESHED=0
+PACKAGE_REFRESH_FAILED=0
+TRUSTED_KEY_FINGERPRINT="A48074E1AFFC75536F980B9B71702B7181A52606"
+TRANSACTION_ACTIVE=0
+TX_ERROR=""
+TX_RECOVERY_DIR=""
+TX_BOOT_BACKUP=""
+TX_EFI_BACKUP=""
+TX_POLICY_BACKUP=""
+TX_PACKAGES_BEFORE=""
+TX_PACKAGE_ACTIONS=""
+TX_SNAPSHOT=""
+TX_STARTED_AT=""
+TX_RECOVERY_COMPLETE=1
+TX_RECOVERY_WARNINGS=()
 
 ensure_workdir() {
     if [[ -z "$WORKDIR" ]]; then
@@ -579,22 +599,95 @@ create_backup() {
     ok "Backed up $local_path to $archive"
 }
 
+journal_file_path() {
+    printf '%s/journals/%s.json\n' "$STATE_DIR" "${1:-$CURRENT_JOURNAL_ID}"
+}
+
+journal_save() {
+    local status="$1" warning="${2:-}" finished="${3:-}" journal_file entries pkg_json policy_json
+    [[ -n "${CURRENT_JOURNAL_ID:-}" && -n "${JOURNAL_TSV:-}" ]] || return 0
+    [[ "$DRY_RUN" == "0" && "$SAFE_MODE" == "0" ]] || return 0
+    finished="${finished:-$(date -u '+%Y-%m-%dT%H:%M:%SZ')}"
+    mkdir -p -- "$STATE_DIR/journals" "$TX_RECOVERY_DIR"
+    entries="$(jq -Rn '[inputs | split("\t") | {type: .[0], path: .[1], backup: .[2], action: .[3]}]' < "$JOURNAL_TSV" 2>/dev/null || printf '[]\n')"
+    if [[ -n "$TX_PACKAGE_ACTIONS" && -f "$TX_PACKAGE_ACTIONS" ]]; then
+        pkg_json="$(jq -Rn '[inputs | split("\t") | {name: .[0], action: .[1], version_before: .[2], version_after: .[3]}]' < "$TX_PACKAGE_ACTIONS" 2>/dev/null || printf '[]\n')"
+    else
+        pkg_json='[]'
+    fi
+    if [[ -f "$STATE_DIR/policy-journal-ids.txt" ]]; then
+        policy_json="$(jq -Rn '[inputs | select(length > 0)]' < "$STATE_DIR/policy-journal-ids.txt" 2>/dev/null || printf '[]\n')"
+    else
+        policy_json='[]'
+    fi
+    journal_file="$(journal_file_path)"
+    jq -n \
+        --arg id "$CURRENT_JOURNAL_ID" \
+        --arg action "${JOURNAL_ACTION:-update}" \
+        --arg status "$status" \
+        --arg started "${TX_STARTED_AT:-${JOURNAL_STARTED:-$finished}}" \
+        --arg finished "$finished" \
+        --arg error "${TX_ERROR:-}" \
+        --arg warning "$warning" \
+        --arg snapshot "${TX_SNAPSHOT:-}" \
+        --arg recovery_dir "${TX_RECOVERY_DIR:-}" \
+        --arg boot_backup "${TX_BOOT_BACKUP:-}" \
+        --arg efi_backup "${TX_EFI_BACKUP:-}" \
+        --arg policy_backup "${TX_POLICY_BACKUP:-}" \
+        --arg packages_before "${TX_PACKAGES_BEFORE:-}" \
+        --arg target "${ASSESS_TARGET:-}" \
+        --arg host "${HOST_MULIOS_VERSION:-}" \
+        --arg channel "${HOST_CHANNEL:-unknown}" \
+        --argjson entries "$entries" \
+        --argjson package_actions "$pkg_json" \
+        --argjson policy_journal_ids "$policy_json" \
+        --argjson complete "$([[ "${TX_RECOVERY_COMPLETE:-1}" == "1" ]] && echo true || echo false)" \
+        --argjson warnings "$(json_array "${TX_RECOVERY_WARNINGS[@]}")" \
+        '{schema_version: 2, id: $id, action: $action, status: $status, started_at: $started,
+          finished_at: (if $finished == "" then null else $finished end), error: (if $error == "" then null else $error end),
+          warning: (if $warning == "" then null else $warning end), host_version: (if $host == "" then null else $host end),
+          target_version: (if $target == "" then null else $target end), channel: $channel,
+          snapshot: (if $snapshot == "" then null else $snapshot end), recovery_dir: (if $recovery_dir == "" then null else $recovery_dir end),
+          boot_backup: (if $boot_backup == "" then null else $boot_backup end), efi_backup: (if $efi_backup == "" then null else $efi_backup end),
+          policy_backup: (if $policy_backup == "" then null else $policy_backup end),
+          packages_before: (if $packages_before == "" then null else $packages_before end),
+          entries: $entries, package_actions: $package_actions, policy_journal_ids: $policy_journal_ids,
+          recovery: {complete: $complete, warnings: $warnings}}' \
+        > "$journal_file.tmp" && mv -f -- "$journal_file.tmp" "$journal_file"
+}
+
+journal_to_json_file() {
+    local file="$1"
+    [[ -r "$file" ]] || return 1
+    jq -c '.' "$file"
+}
+
 journal_begin() {
     local action="$1"
     ensure_workdir
     CURRENT_JOURNAL_ID="$(date -u '+%Y%m%dT%H%M%SZ')-${BASHPID}"
-    JOURNAL_STARTED="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
-    JOURNAL_TSV="$WORKDIR/journal.tsv"
+    TX_STARTED_AT="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+    JOURNAL_ACTION="$action"
+    TX_RECOVERY_DIR="$STATE_DIR/recovery/$CURRENT_JOURNAL_ID"
+    mkdir -p -- "$TX_RECOVERY_DIR" "$STATE_DIR/journals"
+    JOURNAL_TSV="$TX_RECOVERY_DIR/journal.tsv"
+    TX_PACKAGE_ACTIONS="$TX_RECOVERY_DIR/package-actions.tsv"
     : > "$JOURNAL_TSV"
-    SNAPSHOT_PATH=""
-    if [[ "$DRY_RUN" == "0" && "$SAFE_MODE" == "0" ]]; then
-        SNAPSHOT_PATH="$(create_btrfs_snapshot || true)"
-    fi
-    export JOURNAL_ACTION="$action"
+    : > "$TX_PACKAGE_ACTIONS"
+    TX_SNAPSHOT=""
+    TX_BOOT_BACKUP=""
+    TX_EFI_BACKUP=""
+    TX_POLICY_BACKUP=""
+    TX_PACKAGES_BEFORE=""
+    TX_ERROR=""
+    TX_RECOVERY_COMPLETE=1
+    TX_RECOVERY_WARNINGS=()
+    TRANSACTION_ACTIVE=1
+    journal_save "in_progress"
 }
 
 create_btrfs_snapshot() {
-    local root_fs
+    local root_fs dest
     [[ -z "$MUPDATE_SYSROOT" ]] || return 0
     root_fs="$(findmnt -n -o FSTYPE / 2>/dev/null || true)"
     [[ "$root_fs" == "btrfs" ]] || return 0
@@ -602,13 +695,13 @@ create_btrfs_snapshot() {
     btrfs subvolume show / >/dev/null 2>&1 || return 0
     local snapshot_dir="$STATE_DIR/snapshots"
     mkdir -p -- "$snapshot_dir" || return 0
-    local dest="$snapshot_dir/root-$CURRENT_JOURNAL_ID"
-    if btrfs subvolume snapshot -r / "$dest" >/dev/null 2>&1; then
+    dest="$snapshot_dir/root-$CURRENT_JOURNAL_ID"
+    if btrfs subvolume snapshot -r / "$dest" >/dev/null 2>&1 && [[ -d "$dest" ]]; then
         ok "Created Btrfs root snapshot $dest"
         printf '%s\n' "$dest"
         return 0
     fi
-    warn "Could not create a Btrfs root snapshot; continuing with file backups."
+    warn "Could not create a Btrfs root snapshot; continuing with file, package, boot and EFI backups."
     return 0
 }
 
@@ -616,29 +709,7 @@ journal_record() {
     local type="$1" path="${2:-}" backup="${3:-}" action="${4:-}"
     [[ -n "${JOURNAL_TSV:-}" ]] || return 0
     printf '%s\t%s\t%s\t%s\n' "$type" "$path" "$backup" "$action" >> "$JOURNAL_TSV"
-}
-
-journal_finalize() {
-    local status="$1" warning="${2:-}" finished entries journal_file
-    [[ -n "${CURRENT_JOURNAL_ID:-}" && -n "${JOURNAL_TSV:-}" ]] || return 0
-    [[ "$DRY_RUN" == "0" && "$SAFE_MODE" == "0" ]] || return 0
-    finished="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
-    mkdir -p -- "$STATE_DIR/journals"
-    entries="$(jq -Rn '[inputs | split("\t") | {type: .[0], path: .[1], backup: .[2], action: .[3]}]' < "$JOURNAL_TSV")"
-    journal_file="$STATE_DIR/journals/$CURRENT_JOURNAL_ID.json"
-    jq -n \
-        --arg id "$CURRENT_JOURNAL_ID" \
-        --arg action "${JOURNAL_ACTION:-update}" \
-        --arg status "$status" \
-        --arg started "${JOURNAL_STARTED:-$finished}" \
-        --arg finished "$finished" \
-        --arg snapshot "${SNAPSHOT_PATH:-}" \
-        --arg warning "$warning" \
-        --argjson entries "$entries" \
-        '{schema_version: 1, id: $id, action: $action, status: $status, started_at: $started, finished_at: $finished, snapshot: (if $snapshot == "" then null else $snapshot end), warning: (if $warning == "" then null else $warning end), entries: $entries}' \
-        > "$journal_file.tmp" && mv -f -- "$journal_file.tmp" "$journal_file"
-    atomic_write_file "$STATE_DIR/last-backup" "$finished"
-    record_history "$CURRENT_JOURNAL_ID" "${JOURNAL_ACTION:-update}" "$status" "$warning"
+    journal_save "in_progress"
 }
 
 record_history() {
@@ -681,16 +752,324 @@ restore_backup_entry() {
     rm -rf -- "$extract"
 }
 
-rollback_journal() {
-    local journal_id="${1:-latest}" journal_file entries
-    [[ -d "$STATE_DIR/journals" ]] || die "No update journals exist."
-    if [[ "$journal_id" == "latest" ]]; then
-        journal_file="$(ls -1 "$STATE_DIR"/journals/*.json 2>/dev/null | sort | tail -n 1 || true)"
-    else
-        journal_file="$STATE_DIR/journals/$journal_id.json"
+capture_package_state() {
+    local file="$1"
+    : > "$file"
+    if command -v pacman >/dev/null 2>&1; then
+        pacman -Q 2>/dev/null | sort > "$file" || true
     fi
-    [[ -n "$journal_file" && -f "$journal_file" ]] || die "Unknown update journal: $journal_id"
-    local row type path backup action failed=0
+    [[ -s "$file" ]] || printf '# no pacman package state\n' > "$file"
+}
+
+restore_package_state() {
+    local before_file="$1" current_file new_pkgs changed_pkgs pkg name ver before_ver failed=0
+    local cache_dir result_file
+    result_file="$TX_RECOVERY_DIR/package-rollback.result"
+    : > "$result_file"
+    if ! command -v pacman >/dev/null 2>&1 || [[ ! -s "$before_file" ]]; then
+        printf 'SKIPPED no package state\n' >> "$result_file"
+        return 0
+    fi
+    current_file="$TX_RECOVERY_DIR/packages-current.txt"
+    pacman -Q 2>/dev/null | sort > "$current_file" || true
+
+    # Remove packages that were installed during the transaction.
+    new_pkgs="$(comm -13 <(awk 'NF>=2 {print $1}' "$before_file" | sort) <(awk 'NF>=2 {print $1}' "$current_file" | sort) || true)"
+    local pkg_list=()
+    while IFS= read -r pkg; do
+        [[ -n "$pkg" ]] && pkg_list+=("$pkg")
+    done <<<"$new_pkgs"
+    if (( ${#pkg_list[@]} > 0 )); then
+        if pacman -Rns --noconfirm -- "${pkg_list[@]}" >/dev/null 2>&1; then
+            printf 'REMOVED %s\n' "${pkg_list[*]}" >> "$result_file"
+        else
+            printf 'FAILED remove installed packages: %s\n' "${pkg_list[*]}" >> "$result_file"
+            failed=1
+        fi
+    fi
+
+    # Restore packages whose version changed, using cached Arch packages when available.
+    cache_dir="${MUPDATE_PACMAN_CACHE:-$(rooted_path /var/cache/pacman/pkg)}"
+    changed_pkgs="$(join -j 1 <(awk 'NF>=2 {print $1, $2}' "$before_file" | sort -k1,1) <(awk 'NF>=2 {print $1, $2}' "$current_file" | sort -k1,1) | awk '$2 != $3 {print $1, $2}' || true)"
+    while IFS=' ' read -r name ver; do
+        [[ -n "$name" && -n "$ver" ]] || continue
+        local candidates=()
+        shopt -s nullglob
+        candidates=("$cache_dir/${name}-${ver}-"*.pkg.tar.*)
+        shopt -u nullglob
+        if (( ${#candidates[@]} > 0 )) && pacman -U --noconfirm -- "${candidates[0]}" >/dev/null 2>&1; then
+            printf 'DOWNGRADED %s %s\n' "$name" "$ver" >> "$result_file"
+        else
+            printf 'FAILED restore upgraded package %s %s: cached package not available\n' "$name" "$ver" >> "$result_file"
+            failed=1
+        fi
+    done <<<"$changed_pkgs"
+
+    if (( failed == 0 )); then
+        return 0
+    fi
+    return 1
+}
+
+restore_tar_backup() {
+    local archive="$1" root_dir="$2" label="$3" cleanup_pattern="${4:-}"
+    local manifest
+    [[ -n "$archive" && -f "$archive" ]] || return 0
+    mkdir -p -- "$root_dir"
+    if ! tar -xf "$archive" -C "$root_dir"; then
+        TX_RECOVERY_WARNINGS+=("Failed to restore $label from $archive")
+        return 1
+    fi
+    if [[ -n "$cleanup_pattern" ]]; then
+        manifest="$TX_RECOVERY_DIR/${label}.manifest"
+        tar -tf "$archive" > "$manifest" 2>/dev/null || true
+        local candidate rel
+        shopt -s nullglob
+        for candidate in $cleanup_pattern; do
+            rel="${candidate#${root_dir%/}/}"
+            if ! grep -Fxq -- "$rel" "$manifest"; then
+                rm -f -- "$candidate"
+            fi
+        done
+        shopt -u nullglob
+    fi
+    return 0
+}
+
+restore_policy_backup() {
+    local tar_file="$1" root_dir="$2" status=0
+    [[ -n "$tar_file" && -f "$tar_file" ]] || return 0
+    mkdir -p -- "$root_dir"
+    if ! tar -xf "$tar_file" -C "$root_dir"; then
+        TX_RECOVERY_WARNINGS+=("Failed to restore policy files from $tar_file")
+        status=1
+    fi
+    return "$status"
+}
+
+rollback_policy_journals_after() {
+    local journal_dir="$1" before_file="$2" rc=0 id journal_file
+    [[ -d "$journal_dir" ]] || return 0
+    for journal_file in "$journal_dir"/*.json; do
+        [[ -e "$journal_file" ]] || continue
+        id="$(basename "$journal_file" .json)"
+        if [[ -f "$before_file" ]] && grep -Fxq -- "$id" "$before_file"; then
+            continue
+        fi
+        if command -v mulios-policy >/dev/null 2>&1; then
+            if ! MULIOS_POLICY_SYSROOT="${MUPDATE_SYSROOT:-/}" mulios-policy rollback "$id" --yes --json >/dev/null 2>&1; then
+                TX_RECOVERY_WARNINGS+=("Policy journal $id could not be rolled back automatically")
+                rc=1
+            fi
+        fi
+    done
+    return "$rc"
+}
+
+verify_recovery_artifacts() {
+    local ok=1 artifact
+    if [[ "${TX_RECOVERY_COMPLETE:-1}" != "1" ]]; then
+        TX_RECOVERY_WARNINGS+=("Recovery point creation reported an incomplete backup")
+        ok=0
+    fi
+    if [[ -n "$TX_BOOT_BACKUP" ]]; then
+        if [[ ! -f "$TX_BOOT_BACKUP" ]]; then
+            TX_RECOVERY_WARNINGS+=("Boot backup archive is missing")
+            ok=0
+        elif ! tar -tf "$TX_BOOT_BACKUP" >/dev/null 2>&1; then
+            TX_RECOVERY_WARNINGS+=("Boot backup archive failed verification")
+            ok=0
+        fi
+    fi
+    if [[ -n "$TX_EFI_BACKUP" ]]; then
+        if [[ ! -f "$TX_EFI_BACKUP" ]]; then
+            TX_RECOVERY_WARNINGS+=("EFI backup archive is missing")
+            ok=0
+        elif ! tar -tf "$TX_EFI_BACKUP" >/dev/null 2>&1; then
+            TX_RECOVERY_WARNINGS+=("EFI backup archive failed verification")
+            ok=0
+        fi
+    fi
+    if [[ -n "$TX_POLICY_BACKUP" ]]; then
+        if [[ ! -f "$TX_POLICY_BACKUP" ]]; then
+            TX_RECOVERY_WARNINGS+=("Policy backup archive is missing")
+            ok=0
+        elif ! tar -tf "$TX_POLICY_BACKUP" >/dev/null 2>&1; then
+            TX_RECOVERY_WARNINGS+=("Policy backup archive failed verification")
+            ok=0
+        fi
+    fi
+    if [[ -n "$TX_PACKAGES_BEFORE" ]]; then
+        if [[ ! -f "$TX_PACKAGES_BEFORE" ]]; then
+            TX_RECOVERY_WARNINGS+=("Package baseline is missing")
+            ok=0
+        elif [[ ! -s "$TX_PACKAGES_BEFORE" ]]; then
+            TX_RECOVERY_WARNINGS+=("Package baseline is empty")
+            ok=0
+        fi
+    fi
+    if [[ -n "$TX_SNAPSHOT" ]]; then
+        [[ -d "$TX_SNAPSHOT" ]] || { TX_RECOVERY_WARNINGS+=("Btrfs snapshot is missing"); ok=0; }
+    fi
+    while IFS= read -r artifact; do
+        [[ -z "$artifact" ]] && continue
+        [[ -e "$artifact" ]] || { TX_RECOVERY_WARNINGS+=("File backup missing: $artifact"); ok=0; }
+    done < <(awk -F '\t' '$1 == "file" && $3 != "" {print $3}' "$JOURNAL_TSV" 2>/dev/null || true)
+    (( ok == 1 ))
+}
+
+write_verified_backup_marker() {
+    local marker_dir="$STATE_DIR/verified-backups" marker artifacts
+    mkdir -p -- "$marker_dir"
+    marker="$marker_dir/${HOST_MULIOS_VERSION:-unknown}.json"
+    artifacts="$(jq -n \
+        --arg recovery_dir "$TX_RECOVERY_DIR" \
+        --arg boot "$TX_BOOT_BACKUP" \
+        --arg efi "$TX_EFI_BACKUP" \
+        --arg policy "$TX_POLICY_BACKUP" \
+        --arg packages_before "$TX_PACKAGES_BEFORE" \
+        --arg snapshot "$TX_SNAPSHOT" \
+        '{recovery_dir: $recovery_dir, boot_backup: $boot, efi_backup: $efi, policy_backup: $policy, packages_before: $packages_before, snapshot: $snapshot}')"
+    jq -n \
+        --arg host "${HOST_MULIOS_VERSION:-unknown}" \
+        --arg target "${ASSESS_TARGET:-}" \
+        --arg journal "$CURRENT_JOURNAL_ID" \
+        --arg at "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" \
+        --argjson artifacts "$artifacts" \
+        '{schema_version: 1, host_version: $host, target_version: $target, journal_id: $journal, verified_at: $at, artifacts: $artifacts}' \
+        > "$marker.tmp" && mv -f -- "$marker.tmp" "$marker"
+}
+
+check_verified_backup_marker() {
+    local marker="$STATE_DIR/verified-backups/${HOST_MULIOS_VERSION:-unknown}.json" path
+    [[ -r "$marker" ]] || return 1
+    jq -e --arg host "${HOST_MULIOS_VERSION:-}" '.host_version == $host and (.artifacts | type == "object")' "$marker" >/dev/null 2>&1 || return 1
+    for path in "$(jq -r '.artifacts.recovery_dir // empty' "$marker")" \
+                "$(jq -r '.artifacts.boot_backup // empty' "$marker")" \
+                "$(jq -r '.artifacts.policy_backup // empty' "$marker")" \
+                "$(jq -r '.artifacts.packages_before // empty' "$marker")"; do
+        [[ -z "$path" ]] && continue
+        [[ -e "$path" ]] || return 1
+    done
+    return 0
+}
+
+tx_create_recovery() {
+    local target="$1" sysroot="${MUPDATE_SYSROOT:-}" policy_paths=() p
+    TRANSACTION_ACTIVE=1
+    TX_RECOVERY_COMPLETE=1
+    TX_RECOVERY_WARNINGS=()
+    mkdir -p -- "$TX_RECOVERY_DIR" "$STATE_DIR/backups"
+    TX_PACKAGES_BEFORE="$TX_RECOVERY_DIR/packages-before.txt"
+    capture_package_state "$TX_PACKAGES_BEFORE"
+
+    TX_SNAPSHOT="$(create_btrfs_snapshot || true)"
+
+    local boot_dir
+    boot_dir="$(rooted_path /boot)"
+    if [[ -d "$boot_dir" ]]; then
+        TX_BOOT_BACKUP="$TX_RECOVERY_DIR/boot.tar"
+        if ! tar -cf "$TX_BOOT_BACKUP" -C "${sysroot:-/}" boot; then
+            TX_RECOVERY_WARNINGS+=("Could not archive /boot for recovery")
+            TX_RECOVERY_COMPLETE=0
+        fi
+    fi
+
+    if [[ -z "$MUPDATE_SYSROOT" && -d /efi ]]; then
+        TX_EFI_BACKUP="$TX_RECOVERY_DIR/efi.tar"
+        if ! tar -cf "$TX_EFI_BACKUP" -C / efi; then
+            TX_RECOVERY_WARNINGS+=("Could not archive /efi for recovery")
+            TX_RECOVERY_COMPLETE=0
+        fi
+    elif [[ -d "$(rooted_path /efi)" ]]; then
+        TX_EFI_BACKUP="$TX_RECOVERY_DIR/efi.tar"
+        if ! tar -cf "$TX_EFI_BACKUP" -C "${sysroot:-/}" efi; then
+            TX_RECOVERY_WARNINGS+=("Could not archive /efi for recovery")
+            TX_RECOVERY_COMPLETE=0
+        fi
+    fi
+
+    for p in var/lib/mulios-policy etc/mulios/policy etc/sysctl.d/90-mulios-policy.conf etc/mulios/desktop etc/systemd/system/mulios-policy-governor.service etc/systemd/system/multi-user.target.wants/mulios-policy-governor.service; do
+        [[ -e "${sysroot:-/}/$p" || -L "${sysroot:-/}/$p" ]] && policy_paths+=("$p")
+    done
+    if (( ${#policy_paths[@]} > 0 )); then
+        TX_POLICY_BACKUP="$TX_RECOVERY_DIR/policy.tar"
+        if ! tar -cf "$TX_POLICY_BACKUP" -C "${sysroot:-/}" "${policy_paths[@]}"; then
+            TX_RECOVERY_WARNINGS+=("Could not archive policy state for recovery")
+            TX_RECOVERY_COMPLETE=0
+        fi
+    fi
+    find "$(rooted_path /var/lib/mulios-policy/journal)" -maxdepth 1 -name '*.json' -printf '%f\n' 2>/dev/null | sed 's/\.json$//' | sort > "$TX_RECOVERY_DIR/policy-journals.before" || true
+
+    if ! verify_recovery_artifacts; then
+        TX_RECOVERY_COMPLETE=0
+        warn "Recovery point verification failed: ${TX_RECOVERY_WARNINGS[*]:-unknown error}"
+        return 1
+    fi
+    write_verified_backup_marker
+    ASSESS_BACKUP_VERIFIED=true
+    journal_save "in_progress"
+    return 0
+}
+
+tx_abort() {
+    local message="${1:-transaction failed}" rc=0
+    TX_ERROR="$message"
+    err "Transaction failed: $message"
+    if [[ "${TRANSACTION_ACTIVE:-0}" != "1" ]]; then
+        return 1
+    fi
+    journal_save "failed" "$message"
+    info "Starting coordinated recovery..."
+    if ! restore_transaction_journal "$(journal_file_path)"; then
+        rc=2
+    fi
+    TRANSACTION_ACTIVE=0
+    if (( rc != 0 )); then
+        err "Recovery is incomplete. System state is recorded in $(journal_file_path)."
+        err "Do not reboot until you review the recovery report and documented recovery steps."
+        return 7
+    fi
+    return 6
+}
+
+tx_commit() {
+    local summary="${1:-update complete}"
+    if [[ "${TRANSACTION_ACTIVE:-0}" != "1" ]]; then
+        return 0
+    fi
+    TX_RECOVERY_COMPLETE=1
+    journal_save "complete" "$summary"
+    atomic_write_file "$STATE_DIR/last-backup" "$(read_state last-backup)"
+    record_history "$CURRENT_JOURNAL_ID" "${JOURNAL_ACTION:-update}" "complete" "$summary"
+    TRANSACTION_ACTIVE=0
+    return 0
+}
+
+restore_transaction_journal() {
+    local journal_file="$1" status entries row type path backup action failed=0 policy_rc=0
+    [[ -r "$journal_file" ]] || { err "Unknown or unreadable journal: $journal_file"; return 1; }
+    status="$(jq -r '.status // "unknown"' "$journal_file")"
+    if [[ "$status" == "rolled-back" ]]; then
+        ok "Journal $(basename "$journal_file" .json) is already rolled back."
+        return 0
+    fi
+    if [[ "$status" == "complete" ]]; then
+        warn "Rolling back a completed transaction $(basename "$journal_file" .json)."
+    fi
+
+    # Load recovery paths from the journal.
+    TX_RECOVERY_DIR="$(jq -r '.recovery_dir // ""' "$journal_file")"
+    TX_BOOT_BACKUP="$(jq -r '.boot_backup // ""' "$journal_file")"
+    TX_EFI_BACKUP="$(jq -r '.efi_backup // ""' "$journal_file")"
+    TX_POLICY_BACKUP="$(jq -r '.policy_backup // ""' "$journal_file")"
+    TX_PACKAGES_BEFORE="$(jq -r '.packages_before // ""' "$journal_file")"
+    TX_SNAPSHOT="$(jq -r '.snapshot // ""' "$journal_file")"
+    TX_RECOVERY_WARNINGS=()
+    [[ -n "$TX_RECOVERY_DIR" ]] || TX_RECOVERY_DIR="$(dirname "$journal_file")"
+    mkdir -p -- "$TX_RECOVERY_DIR"
+
+    # Restore managed files in reverse order.
     while IFS= read -r row; do
         [[ -n "$row" ]] || continue
         type="$(printf '%s' "$row" | base64 -d | jq -r '.type // ""')"
@@ -698,23 +1077,77 @@ rollback_journal() {
         backup="$(printf '%s' "$row" | base64 -d | jq -r '.backup // ""')"
         action="$(printf '%s' "$row" | base64 -d | jq -r '.action // ""')"
         [[ "$type" == "file" ]] || continue
-        if ! restore_backup_entry "$path" "$backup" "$action"; then
-            err "Failed to restore $path from $backup"
-            failed=1
+        if restore_backup_entry "$path" "$backup" "$action"; then
+            info "Restored file $path"
         else
-            info "Restored $path"
+            err "Failed to restore file $path from ${backup:-no backup}"
+            failed=1
         fi
     done < <(jq -r '.entries | reverse[] | @base64' "$journal_file")
-    if [[ -n "$SNAPSHOT_PATH" || "$(jq -r '.snapshot // empty' "$journal_file")" != "" ]]; then
-        warn "Btrfs snapshot exists, but /boot, EFI, firmware and pacman package changes are not rolled back by file restore."
+
+    # Restore package transaction.
+    if [[ -n "$TX_PACKAGES_BEFORE" && -f "$TX_PACKAGES_BEFORE" ]]; then
+        if ! restore_package_state "$TX_PACKAGES_BEFORE"; then
+            failed=1
+            TX_RECOVERY_WARNINGS+=("Package restoration was incomplete: $(tr '\n' ';' < "$TX_RECOVERY_DIR/package-rollback.result" 2>/dev/null)")
+        fi
     fi
-    if (( failed != 0 )); then
-        die "Rollback finished with errors. Review the journal and recovery documentation."
+
+    # Restore policy state before boot, then roll back policy journals.
+    restore_policy_backup "$TX_POLICY_BACKUP" "${MUPDATE_SYSROOT:-/}" || { policy_rc=1; failed=1; }
+    rollback_policy_journals_after "$(rooted_path /var/lib/mulios-policy/journal)" "$TX_RECOVERY_DIR/policy-journals.before" || { policy_rc=1; failed=1; }
+
+    # Restore /boot and EFI configuration.
+    if [[ -n "$TX_BOOT_BACKUP" && -f "$TX_BOOT_BACKUP" ]]; then
+        restore_tar_backup "$TX_BOOT_BACKUP" "${MUPDATE_SYSROOT:-/}" boot "$(rooted_path /boot)/initramfs-*.img $(rooted_path /boot)/vmlinuz-*" || failed=1
     fi
-    jq --arg at "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" '.status = "rolled-back" | .rolled_back_at = $at' \
-        "$journal_file" > "$journal_file.tmp" && mv -f -- "$journal_file.tmp" "$journal_file"
-    record_history "$(basename "$journal_file" .json)" rollback complete "files restored from backups"
-    ok "Rolled back file changes from journal $(basename "$journal_file" .json)."
+    if [[ -n "$TX_EFI_BACKUP" && -f "$TX_EFI_BACKUP" ]]; then
+        restore_tar_backup "$TX_EFI_BACKUP" "${MUPDATE_SYSROOT:-/}" efi "$(rooted_path /efi)/vmlinuz-*" || failed=1
+    fi
+
+    if [[ -n "$TX_SNAPSHOT" ]]; then
+        TX_RECOVERY_WARNINGS+=("Btrfs root snapshot $TX_SNAPSHOT is retained for manual full-root recovery. Managed files, packages, policy, /boot and EFI were restored separately.")
+    fi
+    if [[ -n "$TX_EFI_BACKUP" || -n "$TX_BOOT_BACKUP" ]]; then
+        TX_RECOVERY_WARNINGS+=("Firmware variables, other boot partitions and filesystems outside /boot, /efi and managed paths are not restored.")
+    fi
+
+    if (( failed == 0 )); then
+        TX_RECOVERY_COMPLETE=1
+        jq --arg at "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" \
+           --argjson warnings "$(json_array "${TX_RECOVERY_WARNINGS[@]}")" \
+           '.status = "rolled-back" | .rolled_back_at = $at | .recovery = {complete: true, warnings: $warnings}' \
+           "$journal_file" > "$journal_file.tmp" && mv -f -- "$journal_file.tmp" "$journal_file"
+        record_history "$(basename "$journal_file" .json)" rollback complete "files, packages, policy, boot and EFI restored from recovery point"
+        ok "Transaction $(basename "$journal_file" .json) rolled back: managed files, packages, policy, /boot and EFI restored."
+        if (( ${#TX_RECOVERY_WARNINGS[@]} > 0 )); then
+            local w
+            for w in "${TX_RECOVERY_WARNINGS[@]}"; do warn "$w"; done
+        fi
+        return 0
+    fi
+
+    TX_RECOVERY_COMPLETE=0
+    jq --arg at "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" \
+       --argjson warnings "$(json_array "${TX_RECOVERY_WARNINGS[@]}")" \
+       '.status = "recovery-incomplete" | .rolled_back_at = $at | .recovery = {complete: false, warnings: $warnings}' \
+       "$journal_file" > "$journal_file.tmp" && mv -f -- "$journal_file.tmp" "$journal_file"
+    record_history "$(basename "$journal_file" .json)" rollback incomplete "automatic recovery did not restore every component"
+    err "Automatic recovery did not fully restore the system. Journal: $journal_file"
+    err "Review package rollback results and use the documented recovery procedure for failed components."
+    return 1
+}
+
+rollback_journal() {
+    local journal_id="${1:-latest}" journal_file
+    [[ -d "$STATE_DIR/journals" ]] || { err "No update journals exist."; return 1; }
+    if [[ "$journal_id" == "latest" ]]; then
+        journal_file="$(ls -1 "$STATE_DIR"/journals/*.json 2>/dev/null | sort | tail -n 1 || true)"
+    else
+        journal_file="$STATE_DIR/journals/$journal_id.json"
+    fi
+    [[ -n "$journal_file" && -f "$journal_file" ]] || { err "Unknown update journal: $journal_id"; return 1; }
+    restore_transaction_journal "$journal_file"
 }
 
 acquire_lock() {
@@ -976,6 +1409,395 @@ rooted_path() {
     printf '%s/%s\n' "${MUPDATE_SYSROOT%/}" "${1#/}"
 }
 
+check_add() {
+    local id="$1" status="$2" required="${3:-true}" detail="${4:-}" required_json=false
+    [[ "$required" == "true" ]] && required_json=true
+    ASSESS_CHECKS+=("$(jq -cn --arg id "$id" --arg status "$status" --arg detail "$detail" --argjson required "$required_json" '{id:$id,status:$status,required:$required,detail:$detail}')")
+}
+
+space_available_mib() {
+    local target="$1" available
+    [[ -e "$target" ]] || return 1
+    available="$(df -Pk -- "$target" 2>/dev/null | awk 'NR==2 {print int($4/1024); exit}')"
+    [[ "$available" =~ ^[0-9]+$ ]] || return 1
+    printf '%s\n' "$available"
+}
+
+validate_fstab_json() {
+    local fstab_file uefi=false valid=true detail="" root_seen=0 boot_seen=0 esp_seen=0 boot_vfat=0
+    local line lineno=0 fields=() mnt fs dump pass problems=() m
+    fstab_file="$(rooted_path /etc/fstab)"
+    if [[ -d "$(rooted_path /sys/firmware/efi)" ]]; then uefi=true; fi
+    if [[ ! -r "$fstab_file" ]]; then
+        valid=false
+        detail="/etc/fstab is missing or unreadable"
+    else
+        if [[ -z "$MUPDATE_SYSROOT" ]] && command -v findmnt >/dev/null 2>&1; then
+            if ! findmnt --verify --tab-file "$fstab_file" >/dev/null 2>&1; then
+                valid=false
+                problems+=("findmnt --verify rejected /etc/fstab")
+            fi
+        fi
+        declare -A seen_mounts=()
+        while IFS= read -r line || [[ -n "$line" ]]; do
+            lineno=$((lineno + 1))
+            line="${line%%#*}"
+            read -r -a fields <<<"$line" || true
+            (( ${#fields[@]} == 0 )) && continue
+            if (( ${#fields[@]} != 6 )); then
+                valid=false
+                problems+=("line $lineno does not have 6 fields")
+                continue
+            fi
+            mnt="${fields[1]}"
+            fs="${fields[2]}"
+            dump="${fields[4]}"
+            pass="${fields[5]}"
+            if [[ "$mnt" != /* ]]; then valid=false; problems+=("line $lineno mount point is not absolute"); fi
+            if [[ -z "$fs" ]]; then valid=false; problems+=("line $lineno has no filesystem type"); fi
+            if ! [[ "$dump" =~ ^[0-9]+$ && "$pass" =~ ^[0-9]+$ ]]; then
+                valid=false
+                problems+=("line $lineno dump/pass values are not numeric")
+            fi
+            if [[ -n "${seen_mounts[$mnt]:-}" ]]; then
+                valid=false
+                problems+=("duplicate mount point $mnt")
+            fi
+            seen_mounts[$mnt]=1
+            case "$mnt" in
+                /) root_seen=1 ;;
+                /boot) boot_seen=1 ;;
+                /boot/efi|/efi) esp_seen=1 ;;
+            esac
+            if [[ "$mnt" == "/boot" && "$fs" == "vfat" ]]; then boot_vfat=1; fi
+            case "$mnt" in
+                /|/boot|/boot/efi|/efi)
+                    if [[ ! -d "$(rooted_path "$mnt")" ]]; then
+                        valid=false
+                        problems+=("mount point directory is missing for $mnt")
+                    fi
+                    ;;
+            esac
+        done < "$fstab_file"
+        if (( root_seen == 0 )); then valid=false; problems+=("/etc/fstab has no root entry"); fi
+        if [[ ! -d "$(rooted_path /boot)" ]]; then valid=false; problems+=("/boot directory is missing"); fi
+        if [[ "$uefi" == "true" ]] && (( esp_seen == 0 && boot_vfat == 0 )); then
+            valid=false
+            problems+=("UEFI system requires a /boot/efi, /efi or vfat /boot entry in /etc/fstab")
+        fi
+        if (( ${#problems[@]} > 0 )); then
+            detail="$(printf '%s; ' "${problems[@]}")"
+        elif [[ "$valid" == "true" ]]; then
+            detail="fstab is valid and required mount points are present"
+        fi
+    fi
+    jq -n --arg detail "${detail:-}" --argjson valid "$([[ "$valid" == "true" ]] && echo true || echo false)" \
+        --argjson uefi "$([[ "$uefi" == "true" ]] && echo true || echo false)" \
+        --argjson root "$root_seen" --argjson boot "$boot_seen" --argjson esp "$esp_seen" \
+        '{valid: $valid, detail: $detail, uefi: $uefi, root_entry: ($root == 1), boot_entry: ($boot == 1), esp_entry: ($esp == 1)}'
+}
+
+validate_bootloader_json() {
+    local loader config="" config_exists=false config_valid=false generator_available=false entries_valid=false
+    local detail="" uefi=false boot_dir entry count=0 kernel_found=1 line kpath candidate
+    local kernel_images=()
+    boot_dir="$(rooted_path /boot)"
+    [[ -d "$(rooted_path /sys/firmware/efi)" ]] && uefi=true
+    loader="$(detect_bootloader | head -n 1)"
+    shopt -s nullglob
+    kernel_images=("$boot_dir"/vmlinuz-*)
+    shopt -u nullglob
+    if (( ${#kernel_images[@]} == 0 )); then
+        kernel_found=0
+        detail="no kernel image found in /boot"
+    fi
+    case "$loader" in
+        grub)
+            config="/boot/grub/grub.cfg"
+            [[ -f "$(rooted_path "$config")" ]] && config_exists=true
+            if [[ "$config_exists" == "true" ]]; then
+                if ! command -v grub-script-check >/dev/null 2>&1; then
+                    detail="grub-script-check is unavailable; GRUB configuration cannot be validated"
+                elif ! grub-script-check "$(rooted_path "$config")" >/dev/null 2>&1; then
+                    detail="grub-script-check rejected $config"
+                elif ! grep -Eq '(^|[[:space:]])(linux|linuxefi|linux16)[[:space:]]' "$(rooted_path "$config")" || \
+                     ! grep -Eq '(^|[[:space:]])(initrd|initrdefi|initrd16)[[:space:]]' "$(rooted_path "$config")"; then
+                    detail="GRUB configuration has no linux/initrd boot entries"
+                else
+                    config_valid=true
+                fi
+            else
+                detail="GRUB configuration is missing: $config"
+            fi
+            if command -v grub-mkconfig >/dev/null 2>&1; then generator_available=true; fi
+            entries_valid=false
+            if [[ "$config_valid" == "true" && "$kernel_found" == "1" ]]; then entries_valid=true; fi
+            if [[ "$config_valid" == "true" && "$generator_available" != "true" ]]; then
+                detail="grub-mkconfig is unavailable; kernel changes cannot regenerate GRUB configuration"
+            fi
+            ;;
+        systemd-boot)
+            config="/boot/loader/loader.conf"
+            [[ -f "$(rooted_path "$config")" ]] && config_exists=true
+            local entries_dir
+            entries_dir="$(rooted_path /boot/loader/entries)"
+            local entry_files=()
+            shopt -s nullglob
+            entry_files=("$entries_dir"/*.conf)
+            shopt -u nullglob
+            count=${#entry_files[@]}
+            if [[ "$config_exists" != "true" ]]; then
+                detail="systemd-boot loader.conf is missing: $config"
+            elif (( count == 0 )); then
+                detail="systemd-boot has no boot entries in /boot/loader/entries"
+            elif ! grep -Eq '^[[:space:]]*default[[:space:]]+' "$(rooted_path "$config")"; then
+                detail="systemd-boot loader.conf has no default entry"
+            else
+                config_valid=true
+                entries_valid=true
+                for entry in "${entry_files[@]}"; do
+                    line="$(awk -F'[[:space:]]+' '/^[[:space:]]*linux[[:space:]]+/ {print $2; exit}' "$entry" || true)"
+                    if [[ -z "$line" ]]; then entries_valid=false; detail="boot entry $(basename "$entry") has no linux line"; break; fi
+                    kpath="${line#/}"
+                    if [[ ! -f "$boot_dir/$kpath" && ! -f "$(rooted_path /boot/efi)/$kpath" && ! -f "$(rooted_path /efi)/$kpath" && ! -f "$(rooted_path "/$kpath")" ]]; then
+                        entries_valid=false
+                        detail="boot entry $(basename "$entry") references missing kernel $line"
+                        break
+                    fi
+                done
+                if [[ "$entries_valid" == "true" && "$uefi" == "true" ]] && ! command -v bootctl >/dev/null 2>&1; then
+                    entries_valid=false
+                    detail="bootctl is unavailable; systemd-boot entries cannot be updated"
+                fi
+            fi
+            if command -v bootctl >/dev/null 2>&1; then generator_available=true; fi
+            ;;
+        *)
+            detail="bootloader configuration could not be identified as GRUB or systemd-boot"
+            ;;
+    esac
+    if [[ "$kernel_found" != "1" && -z "$detail" ]]; then detail="no kernel image found in /boot"; fi
+    jq -n --arg loader "$loader" --arg config "$config" --arg detail "${detail:-}" \
+        --argjson config_exists "$([[ "$config_exists" == "true" ]] && echo true || echo false)" \
+        --argjson config_valid "$([[ "$config_valid" == "true" ]] && echo true || echo false)" \
+        --argjson entries_valid "$([[ "$entries_valid" == "true" ]] && echo true || echo false)" \
+        --argjson generator "$([[ "$generator_available" == "true" ]] && echo true || echo false)" \
+        --argjson uefi "$([[ "$uefi" == "true" ]] && echo true || echo false)" \
+        --argjson entries "$count" \
+        '{loader: $loader, config: $config, config_exists: $config_exists, config_valid: $config_valid, entries_valid: $entries_valid, generator_available: $generator, uefi: $uefi, entry_count: $entries, detail: $detail}'
+}
+
+validate_initramfs_json() {
+    local conf tool=false config_exists=false hooks="" hooks_valid=false presets=0 detail="" writable=false
+    local required hook found_udev=0 found_base=0 found_fs=0 found_block=0
+    command -v mkinitcpio >/dev/null 2>&1 && tool=true
+    conf="$(rooted_path /etc/mkinitcpio.conf)"
+    if [[ -r "$conf" ]]; then
+        config_exists=true
+        hooks="$(tr '\n' ' ' < "$conf" | sed -n 's/.*HOOKS=(\([^)]*\)).*/\1/p' | head -n 1)"
+        for hook in $hooks; do
+            case "$hook" in
+                base) found_base=1 ;;
+                filesystems) found_fs=1 ;;
+                block) found_block=1 ;;
+                udev|systemd) found_udev=1 ;;
+            esac
+        done
+    fi
+    if [[ "$found_base" == "1" && "$found_fs" == "1" && "$found_block" == "1" && "$found_udev" == "1" ]]; then
+        hooks_valid=true
+    fi
+    local preset_dir
+    preset_dir="$(rooted_path /etc/mkinitcpio.d)"
+    if [[ -d "$preset_dir" ]]; then
+        shopt -s nullglob
+        local presets_arr=("$preset_dir"/*.preset)
+        shopt -u nullglob
+        presets=${#presets_arr[@]}
+    fi
+    [[ -d "$(rooted_path /boot)" && -w "$(rooted_path /boot)" ]] && writable=true
+    if [[ "$tool" != "true" ]]; then detail="mkinitcpio is not installed"
+    elif [[ "$config_exists" != "true" ]]; then detail="/etc/mkinitcpio.conf is missing"
+    elif [[ "$hooks_valid" != "true" ]]; then detail="mkinitcpio HOOKS must include base, block, filesystems and udev or systemd"
+    elif (( presets == 0 )); then detail="no mkinitcpio preset found in /etc/mkinitcpio.d"
+    elif [[ "$writable" != "true" ]]; then detail="/boot is not a writable directory"
+    else detail="mkinitcpio configuration and required hooks are present"; fi
+    jq -n --arg detail "$detail" --arg hooks "$hooks" \
+        --argjson tool "$([[ "$tool" == "true" ]] && echo true || echo false)" \
+        --argjson config_exists "$([[ "$config_exists" == "true" ]] && echo true || echo false)" \
+        --argjson hooks_valid "$([[ "$hooks_valid" == "true" ]] && echo true || echo false)" \
+        --argjson presets "$presets" \
+        --argjson writable "$([[ "$writable" == "true" ]] && echo true || echo false)" \
+        '{tool_available: $tool, config_exists: $config_exists, hooks: $hooks, hooks_valid: $hooks_valid, presets: $presets, writable: $writable, detail: $detail}'
+}
+
+validate_kernel_json() {
+    local kind installed_target="" boot_images=() image target_pkg target_release available=false
+    kind="$(detect_kernel_kind | head -n 1)"
+    target_pkg="${1:-}"
+    target_release="${2:-}"
+    if [[ -n "$target_pkg" ]] && command -v pacman >/dev/null 2>&1; then
+        installed_target="$(pacman -Q "$target_pkg" 2>/dev/null | awk '{print $2}' | head -n 1 || true)"
+        if pacman -Si "$target_pkg" >/dev/null 2>&1; then available=true; fi
+    fi
+    shopt -s nullglob
+    for image in "$(rooted_path /boot)"/vmlinuz-*; do
+        boot_images+=("$(basename "$image")")
+    done
+    shopt -u nullglob
+    jq -n --arg kind "$kind" --arg release "$(uname -r 2>/dev/null || true)" \
+        --arg target_package "$target_pkg" --arg target_release "$target_release" \
+        --arg installed_target "$installed_target" \
+        --argjson available "$([[ "$available" == "true" ]] && echo true || echo false)" \
+        --argjson images "$(json_array "${boot_images[@]}")" \
+        '{installed_kind: $kind, installed_release: $release, target_package: $target_package, target_release: $target_release, target_package_installed_version: (if $installed_target == "" then null else $installed_target end), target_package_available: $available, boot_images: $images}'
+}
+
+metadata_package_list() {
+    local meta="$1"
+    jq -r '((.required_packages // []) + (.install_packages // []))[]? // empty' "$meta" | sort -u
+}
+
+refresh_package_database() {
+    PACKAGE_REFRESH_FAILED=0
+    if [[ "$PACKAGE_DB_REFRESHED" == "1" ]]; then
+        return 0
+    fi
+    if ! command -v pacman >/dev/null 2>&1; then
+        PACKAGE_REFRESH_FAILED=1
+        return 1
+    fi
+    info "Refreshing pacman package databases..."
+    if pacman -Sy --noconfirm >/dev/null 2>&1; then
+        PACKAGE_DB_REFRESHED=1
+        return 0
+    fi
+    PACKAGE_REFRESH_FAILED=1
+    warn "Pacman package database refresh failed."
+    return 1
+}
+
+preflight_packages_json() {
+    local meta="$1"
+    local packages=() pkg missing=() conflicts=() detail="" ok=true refreshed=false
+    local installed_names pkg_names names=() size_mib required_mib=2048
+    local meta_invalid=false
+    if ! jq -e '((.required_packages // []) | type == "array") and ((.install_packages // []) | type == "array")' "$meta" >/dev/null 2>&1; then
+        meta_invalid=true
+    fi
+    local list_file
+    list_file="$(mktemp "$WORKDIR/packages.XXXXXX" 2>/dev/null || mktemp)"
+    metadata_package_list "$meta" > "$list_file"
+    while IFS= read -r pkg; do
+        [[ -z "$pkg" ]] && continue
+        if ! [[ "$pkg" =~ ^[a-z0-9@_+][a-z0-9@._+-]*$ ]]; then
+            meta_invalid=true
+            detail="invalid package name in release metadata: $pkg"
+            continue
+        fi
+        packages+=("$pkg")
+    done < "$list_file"
+    rm -f -- "$list_file"
+    if [[ "$meta_invalid" == "true" ]]; then
+        jq -n --arg detail "${detail:-release metadata package lists are invalid}" \
+            '{refreshed: false, refresh_failed: false, packages: [], missing_from_repo: [], already_installed: [], conflicts: [], preflight_ok: false, required_root_mib: 2048, detail: $detail}'
+        return 0
+    fi
+    refreshed=true
+    [[ "$PACKAGE_DB_REFRESHED" == "1" ]] && refreshed=true || refreshed=false
+    if (( ${#packages[@]} == 0 )); then
+        jq -n --arg detail "no package changes are required" \
+            '{refreshed: true, refresh_failed: false, packages: [], missing_from_repo: [], already_installed: [], conflicts: [], preflight_ok: true, required_root_mib: 2048, detail: $detail}'
+        return 0
+    fi
+    if ! command -v pacman >/dev/null 2>&1; then
+        jq -n --arg detail "pacman is required to preflight release packages" \
+            '{refreshed: false, refresh_failed: false, packages: [], missing_from_repo: [], already_installed: [], conflicts: [], preflight_ok: false, required_root_mib: 4096, detail: $detail}'
+        return 0
+    fi
+    if [[ "$PACKAGE_REFRESH_FAILED" == "1" ]]; then
+        jq -n --arg detail "package database refresh failed; package availability is inconclusive" \
+            '{refreshed: false, refresh_failed: true, packages: [], missing_from_repo: [], already_installed: [], conflicts: [], preflight_ok: false, required_root_mib: 4096, detail: $detail}'
+        return 0
+    fi
+    if [[ "$PACKAGE_DB_REFRESHED" != "1" ]]; then
+        ok=false
+        detail="package database has not been refreshed; refresh it before a package transaction"
+    fi
+    installed_names="$(pacman -Qq 2>/dev/null || true)"
+    for pkg in "${packages[@]}"; do
+        if grep -qx -- "$pkg" <<<"$installed_names"; then
+            :
+        else
+            pkg_names+=("$pkg")
+        fi
+        if ! pacman -Si "$pkg" >/dev/null 2>&1; then
+            missing+=("$pkg")
+            ok=false
+        fi
+        local conflict_raw cname
+        conflict_raw="$(pacman -Si "$pkg" 2>/dev/null | awk -F: '/^Conflicts With/ {print $2; exit}' || true)"
+        if [[ -n "$conflict_raw" && "$conflict_raw" != "None" ]]; then
+            for cname in $conflict_raw; do
+                cname="${cname%%[<>=]*}"
+                [[ -z "$cname" ]] && continue
+                if grep -qx -- "$cname" <<<"$installed_names" && ! grep -qx -- "$cname" <<<"$(printf '%s\n' "${packages[@]}")"; then
+                    conflicts+=("$pkg conflicts with installed package $cname")
+                    ok=false
+                fi
+            done
+        fi
+    done
+    if (( ${#missing[@]} > 0 )); then
+        detail="packages not available in configured repositories: ${missing[*]}"
+    fi
+    if (( ${#conflicts[@]} > 0 )); then
+        detail="${detail:+$detail; }${conflicts[*]}"
+    fi
+
+    # Estimate root storage from Arch package metadata.
+    local sum=0 size_field
+    for pkg in "${pkg_names[@]}"; do
+        size_field="$(pacman -Si "$pkg" 2>/dev/null | awk -F: '/^Installed Size/ {print $2; exit}' || true)"
+        size_mib="$(awk -v v="$size_field" 'BEGIN { gsub(/[^0-9.]/, " ", v); split(v, a, " "); for (i in a) if (a[i] ~ /^[0-9.]+$/) { print int(a[i] + 0.999); exit } }')"
+        [[ "$size_mib" =~ ^[0-9]+$ ]] || size_mib=0
+        sum=$((sum + size_mib))
+    done
+    required_mib=$((2048 + sum + 256))
+
+    if [[ "$ok" == "true" ]]; then
+        if ! pacman -S --print --needed --noconfirm -- "${packages[@]}" >/dev/null 2>&1; then
+            ok=false
+            detail="pacman transaction preflight failed"
+        elif [[ -z "$detail" ]]; then
+            detail="package transaction preflight passed"
+        fi
+    fi
+    jq -n --arg detail "${detail:-package transaction preflight passed}" \
+        --argjson refreshed "$([[ "$refreshed" == "true" ]] && echo true || echo false)" \
+        --argjson refresh_failed "$([[ "$PACKAGE_REFRESH_FAILED" == "1" ]] && echo true || echo false)" \
+        --argjson packages "$(json_array "${packages[@]}")" \
+        --argjson missing "$(json_array "${missing[@]}")" \
+        --argjson installed "$(json_array "${pkg_names[@]}")" \
+        --argjson conflicts "$(json_array "${conflicts[@]}")" \
+        --argjson ok "$([[ "$ok" == "true" ]] && echo true || echo false)" \
+        --argjson required_mib "$required_mib" \
+        '{refreshed: $refreshed, refresh_failed: $refresh_failed, packages: $packages, missing_from_repo: $missing, already_installed: $installed, conflicts: $conflicts, preflight_ok: $ok, required_root_mib: $required_mib, detail: $detail}'
+}
+
+check_required_utilities() {
+    local missing=() cmd
+    for cmd in curl jq git sha256sum findmnt tar df awk sed grep install cp mkdir rm mktemp stat chmod pacman; do
+        command -v "$cmd" >/dev/null 2>&1 || missing+=("$cmd")
+    done
+    if (( ${#missing[@]} > 0 )); then
+        printf '%s\n' "${missing[*]}"
+        return 1
+    fi
+    return 0
+}
+
+
 detect_host_channel() {
     local suffix="" branch=""
     HOST_CHANNEL="unknown"
@@ -1129,24 +1951,25 @@ detect_bootloader() {
 }
 
 btrfs_snapshot_possible() {
-    [[ -z "$MUPDATE_SYSROOT" ]] || return 1
     [[ "$(detect_root_fs)" == "btrfs" ]] || return 1
     command -v btrfs >/dev/null 2>&1 || return 1
     btrfs subvolume show / >/dev/null 2>&1
 }
 
 recovery_json() {
-    local fs snapshot=false method="file-backup" limitations
+    local fs snapshot=false method="file-backup+boot-backup+policy-backup+package-journal" limitations
     fs="$(detect_root_fs)"
     if btrfs_snapshot_possible; then
         snapshot=true
-        method="btrfs-snapshot+file-backup"
+        method="btrfs-snapshot+file-backup+boot-backup+policy-backup+package-journal"
     fi
     limitations="$(json_array \
-        "A file backup or Btrfs root snapshot does not roll back /boot, EFI, firmware, bootloader state or pacman packages." \
-        "Restore /boot and EFI from the recovery documentation if a kernel or bootloader update fails.")"
+        "Automatic transaction recovery restores managed files, package changes, policy state, /boot and /efi (when present). Firmware variables and filesystems outside those paths are not restored." \
+        "A Btrfs root snapshot is retained for manual full-root recovery and is never restored automatically over a running root." \
+        "Previously installed package versions are restored only when their Arch package files exist in the pacman cache; otherwise recovery reports an incomplete result and manual instructions." \
+        "Rolling file updates do not install or remove packages unless the System Policy Engine migration requests packages.")"
     jq -n --arg method "$method" --arg fs "$fs" --argjson snapshot "$snapshot" --argjson limitations "$limitations" \
-        '{method: $method, root_filesystem: $fs, snapshot_available: $snapshot, backup_dir: "'"$STATE_DIR"'/backups", limitations: $limitations}'
+        '{method: $method, root_filesystem: $fs, snapshot_available: $snapshot, backup_dir: "'"$STATE_DIR"'/backups", recovery_dir: "'"$STATE_DIR"'/recovery", guarantees: ["managed files", "package additions removed and cached package versions restored", "policy state and journals", "/boot", "/efi when present"], limitations: $limitations}'
 }
 
 detect_essential_version() {
@@ -1164,6 +1987,7 @@ online_assess_essential() {
     ensure_workdir
     local releases="$WORKDIR/essential-releases.json"
     local manifest="$WORKDIR/essential-manifest.json"
+    local candidate_manifest="$WORKDIR/essential-candidate.json"
     ESS_INSTALLED="$(detect_essential_version || true)"
     ESS_AVAILABLE=""
     ESS_UPDATE_AVAILABLE=false
@@ -1171,34 +1995,68 @@ online_assess_essential() {
     ESS_REASON=""
     ESS_MANIFEST=""
     ASSESS_ESSENTIAL_RELEASE_JSON=""
-    github_api_get "https://api.github.com/repos/$ESSENTIAL_OWNER/$ESSENTIAL_REPO/releases?per_page=20" "$releases" || {
+    if [[ "$HOST_CHANNEL" == "unknown" || -z "$HOST_CHANNEL" ]]; then
+        ESS_REASON="Installed MuliOS release channel is unknown; Essential release selection is blocked."
+        return 1
+    fi
+    github_api_get "https://api.github.com/repos/$ESSENTIAL_OWNER/$ESSENTIAL_REPO/releases?per_page=30" "$releases" || {
         ESS_REASON="Unable to read Essential releases."
         return 1
     }
-    jq -e 'type == "array"' "$releases" >/dev/null || return 1
-    local entry asset_url
-    entry="$(jq -r '[.[] | select(.draft != true) | select(any(.assets[]?; .name == "essential-release.json"))][0] // empty | @base64' "$releases")"
-    if [[ -z "$entry" ]]; then
-        ESS_REASON="No Essential release with an essential-release.json manifest was found."
+    jq -e 'type == "array"' "$releases" >/dev/null || { ESS_REASON="Essential releases response is invalid."; return 1; }
+
+    local best_version="" best_release="" best_manifest=""
+    local entry asset_url release_json manifest_channel
+    while IFS= read -r entry; do
+        [[ -n "$entry" ]] || continue
+        release_json="$(printf '%s' "$entry" | base64 -d | jq -c '.')"
+        asset_url="$(printf '%s' "$release_json" | jq -r '.assets[]? | select(.name == "essential-release.json") | .browser_download_url' | head -n 1)"
+        [[ -n "$asset_url" && "$asset_url" != "null" ]] || continue
+        if ! github_api_get "$asset_url" "$candidate_manifest" >/dev/null 2>&1; then
+            continue
+        fi
+        if ! jq -e '.schema_version == 1 and .component == "essential-desktop" and (.version | type == "string") and ((.channel // "") | type == "string") and (.channel == $expected or false)' --arg expected "$HOST_CHANNEL" "$candidate_manifest" >/dev/null 2>&1; then
+            # Validate basic shape separately so channel mismatches are rejected explicitly.
+            if ! jq -e '.schema_version == 1 and .component == "essential-desktop" and (.version | type == "string") and (.packages | type == "array" and length > 0)' "$candidate_manifest" >/dev/null 2>&1; then
+                continue
+            fi
+            manifest_channel="$(jq -r '.channel // ""' "$candidate_manifest")"
+            if [[ -z "$manifest_channel" || "$manifest_channel" != "$HOST_CHANNEL" ]]; then
+                continue
+            fi
+        fi
+        manifest_channel="$(jq -r '.channel // ""' "$candidate_manifest")"
+        [[ "$manifest_channel" == "$HOST_CHANNEL" ]] || continue
+        local candidate_version
+        candidate_version="$(jq -r '.version' "$candidate_manifest")"
+        if [[ -z "$best_version" ]] || semver_lt "$best_version" "$candidate_version"; then
+            best_version="$candidate_version"
+            best_release="$release_json"
+            best_manifest="$(cat -- "$candidate_manifest")"
+        fi
+    done < <(jq -r '.[] | select(.draft != true) | select(.prerelease != true) | select(any(.assets[]?; .name == "essential-release.json")) | @base64' "$releases")
+
+    if [[ -z "$best_version" || -z "$best_manifest" ]]; then
+        ESS_REASON="No valid Essential release with manifest channel $HOST_CHANNEL was found."
         return 1
     fi
-    asset_url="$(printf '%s' "$entry" | base64 -d | jq -r '.assets[] | select(.name == "essential-release.json") | .browser_download_url' | head -n 1)"
-    ASSESS_ESSENTIAL_RELEASE_JSON="$(printf '%s' "$entry" | base64 -d | jq -c '.')"
-    github_api_get "$asset_url" "$manifest" || {
-        ESS_REASON="Unable to download the Essential release manifest."
-        return 1
-    }
-    if ! jq -e '.schema_version == 1 and .component == "essential-desktop" and (.version | type == "string") and (.packages | type == "array" and length > 0)' "$manifest" >/dev/null; then
-        ESS_REASON="The Essential release manifest is invalid."
+    printf '%s\n' "$best_manifest" > "$manifest"
+    ASSESS_ESSENTIAL_RELEASE_JSON="$best_release"
+    if ! jq -e '
+        (.packages | type == "array" and length > 0) and
+        (all(.packages[]; (.name | type == "string" and test("^[a-z0-9@_+][a-z0-9@._+-]*$")) and
+            (.filename | type == "string" and (contains("/") | not)) and
+            (.sha256 | type == "string" and test("^[0-9a-f]{64}$"))))' "$manifest" >/dev/null 2>&1; then
+        ESS_REASON="The Essential release manifest is invalid or contains unsafe package entries."
         return 1
     fi
     ESS_MANIFEST="$manifest"
     ESS_AVAILABLE="$(jq -r '.version' "$manifest")"
     ESS_COMPATIBLE="true"
     local min_mulios min_mupdate
-    min_mulios="$(jq -r '.min_mulios_version' "$manifest")"
-    min_mupdate="$(jq -r '.min_mupdate_version' "$manifest")"
-    if [[ -n "$HOST_MULIOS_VERSION" ]]; then
+    min_mulios="$(jq -r '.min_mulios_version // ""' "$manifest")"
+    min_mupdate="$(jq -r '.min_mupdate_version // ""' "$manifest")"
+    if [[ -n "$min_mulios" ]]; then
         local cmp_rc=0
         mulios_version_ge "$HOST_MULIOS_VERSION" "$min_mulios" || cmp_rc=$?
         if [[ "$cmp_rc" -eq 1 ]]; then
@@ -1209,7 +2067,7 @@ online_assess_essential() {
             ESS_REASON="Cannot compare installed MuliOS version with Essential requirement $min_mulios."
         fi
     fi
-    if [[ "$ESS_COMPATIBLE" == "true" ]]; then
+    if [[ "$ESS_COMPATIBLE" == "true" && -n "$min_mupdate" ]]; then
         local cmp_rc=0
         compare_mupdate_versions "$VERSION" "$min_mupdate" || cmp_rc=$?
         if [[ "$cmp_rc" -eq 1 ]]; then
@@ -1226,10 +2084,90 @@ online_assess_essential() {
 find_update_release_by_version() {
     local releases_file="$1" wanted="$2"
     jq -c --arg v "$wanted" '
-        [.[] | select(.draft != true)
-             | select((.tag_name // "") == $v or ((.name // "") | contains($v)))
+        [.[] | select(.draft != true and .prerelease != true)
+             | select((.tag_name // "") == $v)
              | select(any(.assets[]?; .name == "mupdate"))][0] // empty
     ' "$releases_file"
+}
+
+trusted_signing_key_armor() {
+    cat <<'MULIOS_TRUSTED_KEY'
+-----BEGIN PGP PUBLIC KEY BLOCK-----
+
+mDMEazQlHRYJKwYBBAHaRw8BAQdAISMZuzuAisc2db6ff7VwUw/1Z2bSFJyAA28d
+JhIUyFu0K011bGlPUyBSZWxlYXNlIFNpZ25pbmcgPHJlbGVhc2VAbXVsaW9zLmRl
+dj6IlgQTFgoAPhYhBKSAdOGv/HVTb5gLm3FwK3GBpSYGBQJrNCUdAhsDBQkFo5qA
+BQsJCAcCBhUKCQgLAgQWAgMBAh4BAheAAAoJEHFwK3GBpSYGaO8A/08Z2jC1ydh4
+vLPqClamAPV2/Yptd0uO0Uc+6DW71FV5AQDVfV5CDdAbSa1FPDncnIhIzMa4E9Vx
+UoVhuwlaH7TRDA==
+=SuIU
+-----END PGP PUBLIC KEY BLOCK-----
+MULIOS_TRUSTED_KEY
+}
+
+verify_release_signature() {
+    local file="$1" sig="$2" expected="$TRUSTED_KEY_FINGERPRINT"
+    local gpg_home key_file key_colons pub_state status_out verify_rc=0 fpr_line
+    if ! command -v gpg >/dev/null 2>&1; then
+        err "Required signature verification failed: gpg is not installed or not available in PATH."
+        return 1
+    fi
+    [[ -f "$sig" && -s "$sig" ]] || { err "Required signature file is missing or empty: $sig"; return 1; }
+    ensure_workdir
+    gpg_home="$(mktemp -d "$WORKDIR/gnupg.XXXXXX")"
+    chmod 700 "$gpg_home"
+    key_file="$gpg_home/trusted-key.asc"
+    if [[ "${MUPDATE_TESTING:-0}" == "1" && -n "${MUPDATE_TEST_TRUST_KEY_FILE:-}" ]]; then
+        cp -- "$MUPDATE_TEST_TRUST_KEY_FILE" "$key_file" || { rm -rf -- "$gpg_home"; return 1; }
+        expected="${MUPDATE_TEST_TRUST_FINGERPRINT:-$expected}"
+    else
+        trusted_signing_key_armor > "$key_file"
+    fi
+    if ! GNUPGHOME="$gpg_home" gpg --batch --quiet --import "$key_file" >/dev/null 2>&1; then
+        err "Failed to import the pinned MUpdate signing key."
+        rm -rf -- "$gpg_home"
+        return 1
+    fi
+    key_colons="$(GNUPGHOME="$gpg_home" gpg --batch --with-colons --list-keys "$expected" 2>/dev/null || true)"
+    if ! grep -q "^fpr:::::::::$expected:" <<<"$key_colons"; then
+        err "Pinned MUpdate signing key $expected is not present in the isolated trust store."
+        rm -rf -- "$gpg_home"
+        return 1
+    fi
+    pub_state="$(awk -F: '/^pub:/ {print $2; exit}' <<<"$key_colons")"
+    case "$pub_state" in
+        e|r|d|i|n)
+            err "Pinned MUpdate signing key $expected is expired, revoked, disabled or invalid (state $pub_state)."
+            rm -rf -- "$gpg_home"
+            return 1
+            ;;
+    esac
+    status_out="$(GNUPGHOME="$gpg_home" gpg --batch --status-fd 1 --verify "$sig" "$file" 2>&1)" || verify_rc=$?
+    if (( verify_rc != 0 )); then
+        if grep -q 'NO_PUBKEY' <<<"$status_out"; then
+            err "MUpdate release signature verification failed: untrusted or unknown signing key."
+        elif grep -q 'BADSIG' <<<"$status_out"; then
+            err "MUpdate release signature verification failed: invalid signature."
+        else
+            err "MUpdate release signature verification failed."
+        fi
+        rm -rf -- "$gpg_home"
+        return 1
+    fi
+    if grep -Eq '^\[GNUPG:\] (EXPKEYSIG|REVKEYSIG|BADSIG|ERRSIG|NO_PUBKEY|KEYEXPIRED|KEYREVOKED)' <<<"$status_out"; then
+        err "MUpdate release signature uses an expired, revoked, invalid or untrusted key."
+        rm -rf -- "$gpg_home"
+        return 1
+    fi
+    fpr_line="$(awk '/^\[GNUPG:\] VALIDSIG / {print $3; exit}' <<<"$status_out")"
+    if [[ "$fpr_line" != "$expected" ]]; then
+        err "MUpdate release signature fingerprint '${fpr_line:-missing}' does not match pinned key $expected."
+        rm -rf -- "$gpg_home"
+        return 1
+    fi
+    rm -rf -- "$gpg_home"
+    ok "Verified MUpdate release signature with pinned key $expected."
+    return 0
 }
 
 resolve_mupdate_release() {
@@ -1244,6 +2182,7 @@ resolve_mupdate_release() {
     MUPDATE_ASSET_DIGEST=""
     MUPDATE_SUMS_URL=""
     MUPDATE_SIG_URL=""
+    MUPDATE_SUMS_SIG_URL=""
 
     if ! github_api_get "https://api.github.com/repos/$UPDATE_OWNER/$UPDATE_REPO/releases?per_page=30" "$releases"; then
         MUPDATE_CONSISTENCY_DETAIL="Unable to read update repository releases."
@@ -1265,13 +2204,23 @@ resolve_mupdate_release() {
         return 1
     fi
 
-    local best_ver="" best_json="" version tag
+    # Self-update channel policy: MUpdate is released on the stable infrastructure
+    # channel only. Prerelease releases and beta/dev/rc tags are rejected for all hosts.
+    local best_ver="" best_json="" version tag name
     while IFS= read -r line; do
         [[ -n "$line" ]] || continue
+        if [[ "$(jq -r '.prerelease // false' <<<"$line")" == "true" ]]; then
+            continue
+        fi
         tag="$(jq -r '.tag_name // ""' <<<"$line")"
+        name="$(jq -r '.name // ""' <<<"$line")"
+        if grep -Eiq -- '(beta|dev|rc|alpha)' <<<"$tag $name"; then
+            continue
+        fi
         version="$(extract_mupdate_version "$tag")"
-        [[ -n "$version" ]] || version="$(extract_mupdate_version "$(jq -r '.name // ""' <<<"$line")")"
+        [[ -n "$version" ]] || version="$(extract_mupdate_version "$name")"
         is_valid_mupdate_version "$version" || continue
+        [[ "$tag" == "$version" || -z "$tag" ]] || continue
         [[ -n "$(jq -r '.assets[]? | select(.name == "mupdate") | .browser_download_url' <<<"$line" | head -n 1)" ]] || continue
         if [[ -z "$best_ver" ]] || compare_mupdate_versions "$version" "$best_ver"; then
             best_ver="$version"
@@ -1280,7 +2229,7 @@ resolve_mupdate_release() {
     done < <(jq -c '.[] | select(.draft != true)' "$releases")
 
     if [[ -z "$best_ver" ]]; then
-        MUPDATE_CONSISTENCY_DETAIL="No valid published MUpdate release was found."
+        MUPDATE_CONSISTENCY_DETAIL="No valid stable published MUpdate release was found."
         return 1
     fi
     if [[ "$best_ver" != "$canonical_ver" ]]; then
@@ -1292,7 +2241,8 @@ resolve_mupdate_release() {
     MUPDATE_ASSET_URL="$(jq -r '.assets[] | select(.name == "mupdate") | .browser_download_url' <<<"$best_json" | head -n 1)"
     MUPDATE_ASSET_DIGEST="$(jq -r '.assets[] | select(.name == "mupdate") | .digest // ""' <<<"$best_json" | head -n 1)"
     MUPDATE_SUMS_URL="$(jq -r '.assets[] | select(.name == "SHA256SUMS") | .browser_download_url' <<<"$best_json" | head -n 1)"
-    MUPDATE_SIG_URL="$(jq -r '.assets[] | select(.name == "mupdate.sig" or .name == "SHA256SUMS.sig") | .browser_download_url' <<<"$best_json" | head -n 1)"
+    MUPDATE_SIG_URL="$(jq -r '.assets[] | select(.name == "mupdate.sig") | .browser_download_url' <<<"$best_json" | head -n 1)"
+    MUPDATE_SUMS_SIG_URL="$(jq -r '.assets[] | select(.name == "SHA256SUMS.sig") | .browser_download_url' <<<"$best_json" | head -n 1)"
     MUPDATE_CONSISTENCY="ok"
     MUPDATE_CONSISTENCY_DETAIL=""
 
@@ -1309,10 +2259,17 @@ resolve_mupdate_release() {
 download_verified_mupdate_release() {
     local expected_version="$1" destination="$2"
     ensure_workdir
-    local checksum_ok=0 digest="" sums_file="$WORKDIR/SHA256SUMS"
+    local checksum_ok=0 digest="" sums_file="$WORKDIR/SHA256SUMS" sig_file="$WORKDIR/mupdate.sig"
     [[ -n "$MUPDATE_ASSET_URL" ]] || die "MUpdate release asset URL is missing."
+    if [[ -z "$MUPDATE_SIG_URL" || "$MUPDATE_SIG_URL" == "null" ]]; then
+        die "Required MUpdate release signature asset mupdate.sig is missing; refusing checksum-only installation."
+    fi
     curl -fsSL --retry 3 --retry-all-errors -o "$destination" "$MUPDATE_ASSET_URL" ||
         die "Failed to download MUpdate $expected_version release asset."
+    curl -fsSL --retry 3 --retry-all-errors -o "$sig_file" "$MUPDATE_SIG_URL" ||
+        die "Failed to download required MUpdate release signature mupdate.sig."
+    verify_release_signature "$destination" "$sig_file" ||
+        die "Required MUpdate release signature verification failed; refusing installation."
 
     if [[ -n "$MUPDATE_ASSET_DIGEST" && "$MUPDATE_ASSET_DIGEST" == sha256:* ]]; then
         digest="${MUPDATE_ASSET_DIGEST#sha256:}"
@@ -1320,30 +2277,24 @@ download_verified_mupdate_release() {
             die "MUpdate release asset digest mismatch."
         checksum_ok=1
     fi
-    if [[ -n "$MUPDATE_SUMS_URL" ]]; then
-        if curl -fsSL --retry 3 --retry-all-errors -o "$sums_file" "$MUPDATE_SUMS_URL"; then
-            local expected
-            expected="$(awk '$2 == "mupdate" || $2 == "*mupdate" {print $1; exit}' "$sums_file")"
-            if [[ -n "$expected" ]]; then
-                [[ "$(sha256sum -- "$destination" | awk '{print $1}')" == "$expected" ]] ||
-                    die "MUpdate release SHA256SUMS mismatch."
-                checksum_ok=1
-            fi
+    if [[ -n "$MUPDATE_SUMS_URL" && "$MUPDATE_SUMS_URL" != "null" ]]; then
+        curl -fsSL --retry 3 --retry-all-errors -o "$sums_file" "$MUPDATE_SUMS_URL" ||
+            die "Failed to download required MUpdate SHA256SUMS asset."
+        local expected
+        expected="$(awk '$2 == "mupdate" || $2 == "*mupdate" {print $1; exit}' "$sums_file")"
+        [[ -n "$expected" ]] || die "MUpdate SHA256SUMS has no entry for mupdate."
+        [[ "$(sha256sum -- "$destination" | awk '{print $1}')" == "$expected" ]] ||
+            die "MUpdate release SHA256SUMS mismatch."
+        checksum_ok=1
+        if [[ -n "$MUPDATE_SUMS_SIG_URL" && "$MUPDATE_SUMS_SIG_URL" != "null" ]]; then
+            local sums_sig="$WORKDIR/SHA256SUMS.sig"
+            curl -fsSL --retry 3 --retry-all-errors -o "$sums_sig" "$MUPDATE_SUMS_SIG_URL" ||
+                die "Failed to download required SHA256SUMS signature."
+            verify_release_signature "$sums_file" "$sums_sig" ||
+                die "SHA256SUMS signature verification failed."
         fi
     fi
-    (( checksum_ok == 1 )) || die "No checksum was available for the MUpdate release asset; refusing to install it."
-
-    if [[ -n "$MUPDATE_SIG_URL" ]]; then
-        local sig="$WORKDIR/mupdate.sig"
-        if curl -fsSL --retry 3 --retry-all-errors -o "$sig" "$MUPDATE_SIG_URL"; then
-            if command -v gpg >/dev/null 2>&1; then
-                gpg --verify "$sig" "$destination" >/dev/null 2>&1 ||
-                    die "MUpdate release signature verification failed."
-            else
-                warn "MUpdate release has a signature, but gpg is not installed; checksum was verified."
-            fi
-        fi
-    fi
+    (( checksum_ok == 1 )) || die "No SHA-256 checksum was available for the MUpdate release asset; refusing to install it."
 
     local declared
     declared="$(parse_mupdate_version_from_file "$destination" || true)"
@@ -1469,6 +2420,7 @@ reset_assessment_state() {
     ASSESS_PRESERVED=()
     ASSESS_CHANGES=()
     ASSESS_RISKS=()
+    ASSESS_CHECKS=()
     ASSESS_BACKUP_REQUIRED=false
     ASSESS_BACKUP_VERIFIED=false
     ASSESS_METADATA_SOURCE="missing"
@@ -1476,6 +2428,11 @@ reset_assessment_state() {
     ASSESS_RELEASE_TAG=""
     ASSESS_RELEASE_URL=""
     ASSESS_TARGET_META=""
+    ASSESS_PACKAGE_PREFLIGHT="null"
+    ASSESS_BOOT_JSON="null"
+    ASSESS_FSTAB_JSON="null"
+    ASSESS_INITRAMFS_JSON="null"
+    ASSESS_KERNEL_JSON="null"
 }
 
 assess_cannot() {
@@ -1488,6 +2445,11 @@ assess_requires() {
     ASSESS_REQUIRES=1
     ASSESS_REASONS+=("$1")
     [[ -n "${2:-}" ]] && ASSESS_ACTIONS+=("$2")
+}
+
+metadata_has_package() {
+    local meta="$1" wanted="$2"
+    grep -qx -- "$wanted" <<<"$(metadata_package_list "$meta")"
 }
 
 assess_system_update() {
@@ -1503,19 +2465,23 @@ assess_system_update() {
     if [[ -z "$HOST_MULIOS_VERSION" ]]; then
         ASSESS_OUTCOME="unknown"
         ASSESS_REASONS+=("Installed MuliOS version could not be read from /etc/os-release.")
+        check_add "host_version" "fail" "true" "Installed MuliOS version could not be read from /etc/os-release."
         return 0
     fi
     if [[ "$HOST_CHANNEL" == "unknown" ]]; then
         ASSESS_OUTCOME="unknown"
         ASSESS_REASONS+=("Installed release channel could not be determined.")
+        check_add "channel" "fail" "true" "Installed release channel could not be determined."
         return 0
     fi
+    check_add "channel" "pass" "true" "Installed channel is $HOST_CHANNEL."
 
     local releases_file
     if ! releases_file="$(fetch_mulios_releases)"; then
         ONLINE_ERRORS+=("Unable to read official MuliOS releases.")
         ASSESS_OUTCOME="unknown"
         ASSESS_REASONS+=("Unable to read official MuliOS releases.")
+        check_add "release_discovery" "fail" "true" "Unable to read official MuliOS releases."
         return 0
     fi
     local any_tsv channel_tsv
@@ -1527,6 +2493,7 @@ assess_system_update() {
     if [[ -z "$channel_tsv" ]]; then
         ASSESS_OUTCOME="up_to_date"
         ASSESS_REASONS+=("No official $HOST_CHANNEL release is published yet; rolling updates use the $HOST_CHANNEL channel branch.")
+        check_add "release_selection" "pass" "true" "No official $HOST_CHANNEL release is published yet; rolling updates apply."
         return 0
     fi
 
@@ -1539,6 +2506,7 @@ assess_system_update() {
     if (( cmp_rc == 0 )); then
         ASSESS_OUTCOME="up_to_date"
         ASSESS_REASONS+=("Installed $HOST_MULIOS_VERSION is at or above the latest applicable release $ASSESS_TARGET.")
+        check_add "release_selection" "pass" "true" "No newer release applies."
         return 0
     fi
     cmp_rc=0
@@ -1546,6 +2514,7 @@ assess_system_update() {
     if (( cmp_rc != 0 )); then
         ASSESS_OUTCOME="unknown"
         ASSESS_REASONS+=("Installed or target version could not be compared.")
+        check_add "release_selection" "fail" "true" "Installed or target version could not be compared."
         return 0
     fi
 
@@ -1556,16 +2525,45 @@ assess_system_update() {
         assess_requires \
             "Release metadata for $ASSESS_TARGET (profile/release.json at tag $ASSESS_RELEASE_TAG) is missing or invalid; desktop and kernel transitions cannot be validated." \
             "Publish validated release metadata for this release or stay on the current version."
+        check_add "metadata" "fail" "true" "Target release metadata is missing or invalid."
         ASSESS_OUTCOME="requires_intervention"
         return 0
     fi
     local meta="$ASSESS_TARGET_META"
+    if ! jq -e '
+        .schema_version == 1 and
+        (.supported_arch | type == "array") and
+        ((.supported_filesystems // []) | type == "array") and
+        ((.supported_desktop_migrations // []) | type == "array") and
+        ((.required_packages // []) | type == "array") and
+        ((.install_packages // []) | type == "array") and
+        ((.min_mupdate // "") | type == "string") and
+        ((.desktop.id // "") | type == "string") and
+        ((.kernel.package // "") | type == "string")' "$meta" >/dev/null 2>&1; then
+        assess_requires "Release metadata for $ASSESS_TARGET has invalid or missing structured fields." "Publish corrected release metadata."
+        check_add "metadata" "fail" "true" "Release metadata schema fields are invalid."
+        ASSESS_OUTCOME="requires_intervention"
+        return 0
+    fi
+    local meta_version meta_channel
+    meta_version="$(jq -r '.version // ""' "$meta")"
+    meta_channel="$(jq -r '.channel // ""' "$meta")"
+    if [[ "$meta_version" != "$ASSESS_TARGET" || "$meta_channel" != "$HOST_CHANNEL" ]]; then
+        assess_requires "Release metadata declares version '${meta_version:-missing}' on channel '${meta_channel:-missing}', but the applicable target is $ASSESS_TARGET on channel $HOST_CHANNEL." "Publish release metadata with the matching version and channel."
+        check_add "metadata" "fail" "true" "Release metadata version/channel does not match target/channel."
+        ASSESS_OUTCOME="requires_intervention"
+        return 0
+    fi
+    check_add "metadata" "pass" "true" "Release metadata is valid for $ASSESS_TARGET."
 
     local arch supported_arch
     arch="$(uname -m 2>/dev/null || printf 'unknown')"
     supported_arch="$(jq -r '.supported_arch[]? // empty' "$meta")"
     if ! grep -qx "$arch" <<<"$supported_arch"; then
         assess_cannot "System architecture $arch is not listed as supported by $ASSESS_TARGET." "Use a release that supports this architecture."
+        check_add "architecture" "fail" "true" "System architecture $arch is not supported by $ASSESS_TARGET."
+    else
+        check_add "architecture" "pass" "true" "Architecture $arch is supported."
     fi
 
     local root_fs supported_fs
@@ -1576,30 +2574,153 @@ assess_system_update() {
     fi
     if ! grep -qx "$root_fs" <<<"$supported_fs"; then
         assess_cannot "Root filesystem $root_fs is not listed as supported by $ASSESS_TARGET." "Move the installation to a supported filesystem or contact support."
+        check_add "filesystem" "fail" "true" "Root filesystem $root_fs is not supported by $ASSESS_TARGET."
+    else
+        check_add "filesystem" "pass" "true" "Root filesystem $root_fs is supported."
+    fi
+
+    local missing_utils=""
+    if ! missing_utils="$(check_required_utilities)"; then
+        assess_requires "Missing required utilities: $missing_utils." "Install the missing utilities before updating."
+        check_add "utilities" "fail" "true" "Missing required utilities: $missing_utils."
+    else
+        check_add "utilities" "pass" "true" "Required update utilities are available."
+    fi
+
+    local fstab_json fstab_valid fstab_detail fstab_uefi
+    fstab_json="$(validate_fstab_json)"
+    ASSESS_FSTAB_JSON="$fstab_json"
+    fstab_valid="$(jq -r '.valid' <<<"$fstab_json")"
+    fstab_detail="$(jq -r '.detail' <<<"$fstab_json")"
+    fstab_uefi="$(jq -r '.uefi' <<<"$fstab_json")"
+    if [[ "$fstab_valid" != "true" ]]; then
+        assess_requires "Installation fstab check failed: $fstab_detail" "Repair /etc/fstab and the required mount points before updating."
+        check_add "fstab" "fail" "true" "$fstab_detail"
+    else
+        check_add "fstab" "pass" "true" "$fstab_detail"
+    fi
+
+    local boot_json boot_loader boot_config_valid boot_entries_valid boot_generator boot_detail boot_uefi
+    boot_json="$(validate_bootloader_json)"
+    ASSESS_BOOT_JSON="$boot_json"
+    boot_loader="$(jq -r '.loader' <<<"$boot_json")"
+    boot_config_valid="$(jq -r '.config_valid' <<<"$boot_json")"
+    boot_entries_valid="$(jq -r '.entries_valid' <<<"$boot_json")"
+    boot_generator="$(jq -r '.generator_available' <<<"$boot_json")"
+    boot_detail="$(jq -r '.detail' <<<"$boot_json")"
+    boot_uefi="$(jq -r '.uefi' <<<"$boot_json")"
+    if [[ "$boot_loader" == "unknown" ]]; then
+        assess_cannot "Bootloader configuration could not be identified for the system." "Configure a supported GRUB or systemd-boot installation."
+        check_add "bootloader" "fail" "true" "Bootloader identity could not be determined."
+    elif [[ "$boot_config_valid" != "true" ]]; then
+        assess_requires "Bootloader configuration validation failed: ${boot_detail:-$boot_loader}" "Repair the bootloader configuration before updating."
+        check_add "bootloader" "fail" "true" "${boot_detail:-$boot_loader}"
+    elif [[ "$boot_entries_valid" != "true" ]]; then
+        assess_requires "Bootloader entries validation failed: ${boot_detail:-$boot_loader}" "Repair missing kernel or boot entry files before updating."
+        check_add "bootloader_entries" "fail" "true" "${boot_detail:-$boot_loader}"
+    else
+        check_add "bootloader" "pass" "true" "Bootloader $boot_loader configuration and entries are valid."
+    fi
+
+    local init_json init_ok init_detail
+    init_json="$(validate_initramfs_json)"
+    ASSESS_INITRAMFS_JSON="$init_json"
+    init_ok="$(jq -r 'if .tool_available and .config_exists and .hooks_valid and (.presets > 0) and .writable then true else false end' <<<"$init_json")"
+    init_detail="$(jq -r '.detail' <<<"$init_json")"
+    if [[ "$init_ok" != "true" ]]; then
+        assess_requires "Initramfs validation failed: $init_detail" "Repair mkinitcpio configuration, hooks, presets and /boot writability before updating."
+        check_add "initramfs" "fail" "true" "$init_detail"
+        if [[ "$boot_loader" == "grub" && "$boot_generator" != "true" ]]; then
+            assess_requires "grub-mkconfig is unavailable; the bootloader cannot be regenerated after a kernel or initramfs change." "Install GRUB tools before updating."
+            check_add "bootloader_generator" "fail" "true" "grub-mkconfig is unavailable."
+        fi
+    else
+        check_add "initramfs" "pass" "true" "$init_detail"
+        if [[ "$boot_loader" == "grub" && "$boot_generator" != "true" ]]; then
+            assess_requires "grub-mkconfig is unavailable; the bootloader cannot be regenerated after a kernel or initramfs change." "Install GRUB tools before updating."
+            check_add "bootloader_generator" "fail" "true" "grub-mkconfig is unavailable."
+        fi
+    fi
+
+    local boot_mib esp_mib esp_path="" esp_candidate
+    boot_mib="$(space_available_mib "$(rooted_path /boot)" || true)"
+    if [[ ! "$boot_mib" =~ ^[0-9]+$ ]] || (( boot_mib < 128 )); then
+        assess_requires "/boot has ${boot_mib:-unknown} MiB free; at least 128 MiB is required for kernel and initramfs images." "Free space in /boot or enlarge the boot partition."
+        check_add "boot_space" "fail" "true" "/boot free space: ${boot_mib:-unknown} MiB (minimum 128 MiB)."
+    else
+        check_add "boot_space" "pass" "true" "/boot has $boot_mib MiB free."
+    fi
+    if [[ "$boot_uefi" == "true" || "$fstab_uefi" == "true" ]]; then
+        for esp_candidate in /boot/efi /efi /boot; do
+            if [[ -d "$(rooted_path "$esp_candidate")" ]]; then
+                esp_path="$esp_candidate"
+                break
+            fi
+        done
+        if [[ -z "$esp_path" ]]; then
+            assess_requires "UEFI system has no accessible EFI system partition mount." "Mount the EFI system partition at /boot/efi or /efi and add it to /etc/fstab."
+            check_add "efi_space" "fail" "true" "EFI system partition mount is missing."
+        else
+            esp_mib="$(space_available_mib "$(rooted_path "$esp_path")" || true)"
+            if [[ ! "$esp_mib" =~ ^[0-9]+$ ]] || (( esp_mib < 64 )); then
+                assess_requires "EFI system partition $esp_path has ${esp_mib:-unknown} MiB free; at least 64 MiB is required." "Free space on the EFI system partition."
+                check_add "efi_space" "fail" "true" "EFI space at $esp_path: ${esp_mib:-unknown} MiB (minimum 64 MiB)."
+            else
+                check_add "efi_space" "pass" "true" "EFI system partition $esp_path has $esp_mib MiB free."
+            fi
+        fi
+    else
+        check_add "efi_space" "skipped" "false" "Legacy BIOS boot does not use an EFI system partition."
     fi
 
     ASSESS_DESKTOP_FROM="$(detect_desktop_id)"
     ASSESS_DESKTOP_TO="$(jq -r '.desktop.id // "unknown"' "$meta")"
+    if [[ "$ASSESS_DESKTOP_FROM" == "unknown" ]]; then
+        assess_cannot "Installed desktop environment could not be identified." "Install a supported desktop or restore desktop detection metadata."
+        check_add "desktop_detection" "fail" "true" "Installed desktop environment could not be identified."
+    else
+        check_add "desktop_detection" "pass" "true" "Installed desktop is $ASSESS_DESKTOP_FROM; target is $ASSESS_DESKTOP_TO."
+    fi
     if [[ "$ASSESS_DESKTOP_FROM" != "$ASSESS_DESKTOP_TO" ]]; then
         local transition="$ASSESS_DESKTOP_FROM->$ASSESS_DESKTOP_TO"
         if jq -e --arg t "$transition" '(.supported_desktop_migrations // []) | index($t) != null' "$meta" >/dev/null; then
-            ASSESS_CHANGES+=("Migrate desktop environment from $ASSESS_DESKTOP_FROM to $ASSESS_DESKTOP_TO")
+            local desktop_pkg=""
+            desktop_pkg="$(jq -r '.desktop.package // ""' "$meta")"
+            if [[ -z "$desktop_pkg" ]]; then
+                if [[ "$ASSESS_DESKTOP_TO" == "essential" ]]; then
+                    for candidate in essential-desktop essential-de; do
+                        if metadata_has_package "$meta" "$candidate"; then desktop_pkg="$candidate"; break; fi
+                    done
+                else
+                    for candidate in "${ASSESS_DESKTOP_TO}-desktop" "$ASSESS_DESKTOP_TO"; do
+                        if metadata_has_package "$meta" "$candidate"; then desktop_pkg="$candidate"; break; fi
+                    done
+                fi
+            fi
+            if [[ -z "$desktop_pkg" ]] || ! metadata_has_package "$meta" "$desktop_pkg"; then
+                assess_requires "Release metadata declares desktop migration $transition but does not include its desktop package in install_packages or required_packages." "Publish target release metadata with the desktop package, or keep the current desktop."
+                check_add "desktop_migration_packages" "fail" "true" "No executable desktop migration package is listed for $transition."
+            else
+                ASSESS_CHANGES+=("Migrate desktop environment from $ASSESS_DESKTOP_FROM to $ASSESS_DESKTOP_TO using package $desktop_pkg")
+                check_add "desktop_migration" "pass" "true" "Desktop transition $transition has package $desktop_pkg."
+            fi
         else
             assess_cannot "Desktop transition $transition is not supported by $ASSESS_TARGET." "Keep the current desktop or use a target release that declares this transition."
+            check_add "desktop_migration" "fail" "true" "Desktop transition $transition is not supported."
         fi
-    fi
-    if [[ "$ASSESS_DESKTOP_FROM" == "unknown" ]]; then
-        assess_cannot "Installed desktop environment could not be identified." "Install a supported desktop or restore desktop detection metadata."
+    else
+        check_add "desktop_migration" "pass" "true" "No desktop migration is required."
     fi
 
     ASSESS_KERNEL_FROM="$(uname -r 2>/dev/null || true)"
-    local kernel_kind target_kernel_pkg target_kernel_release allow_universal
-    kernel_kind="$(detect_kernel_kind | head -n 1)"
+    local target_kernel_pkg target_kernel_release allow_universal kernel_kind kernel_json
     target_kernel_pkg="$(jq -r '.kernel.package // "linux-mulios"' "$meta")"
     target_kernel_release="$(jq -r '.kernel.release // ""' "$meta")"
-    allow_universal="$(jq -r '.kernel.allow_profile_to_universal // true' "$meta")"
+    allow_universal="$(jq -r '.kernel | if has("allow_profile_to_universal") then .allow_profile_to_universal else true end' "$meta")"
     ASSESS_KERNEL_TO="$target_kernel_release"
-
+    kernel_kind="$(detect_kernel_kind | head -n 1)"
+    kernel_json="$(validate_kernel_json "$target_kernel_pkg" "$target_kernel_release")"
+    ASSESS_KERNEL_JSON="$kernel_json"
     local kernel_change=""
     if [[ "$kernel_kind" == "profile-specific" ]]; then
         if [[ "$allow_universal" == "true" && "$target_kernel_pkg" == "linux-mulios" ]]; then
@@ -1608,6 +2729,7 @@ assess_system_update() {
             ASSESS_RISKS+=("Profile-specific kernel packages remain installed as a fallback; select the universal kernel in the bootloader.")
         else
             assess_cannot "Kernel transition from profile-specific kernel to $target_kernel_pkg is not supported by $ASSESS_TARGET." "Use a release that supports the universal kernel migration."
+            check_add "kernel_transition" "fail" "true" "Profile-specific kernel to $target_kernel_pkg transition is not supported."
         fi
     elif [[ "$kernel_kind" == "universal" ]]; then
         if [[ -n "$target_kernel_release" && "$ASSESS_KERNEL_FROM" != "$target_kernel_release" ]]; then
@@ -1616,18 +2738,31 @@ assess_system_update() {
         fi
     else
         assess_cannot "Installed kernel type '$kernel_kind' is not supported for migration to $ASSESS_TARGET." "Install the universal MuliOS kernel before updating."
+        check_add "kernel_transition" "fail" "true" "Installed kernel type '$kernel_kind' is not supported."
     fi
-
     if [[ -n "$kernel_change" ]]; then
-        local bootloader
-        bootloader="$(detect_bootloader | head -n 1)"
-        if [[ "$bootloader" == "unknown" ]]; then
-            assess_cannot "Bootloader configuration could not be identified for the kernel transition." "Verify GRUB or systemd-boot configuration before updating."
+        local kernel_pkg_ok=true
+        if ! metadata_has_package "$meta" "$target_kernel_pkg"; then
+            assess_requires "Release metadata declares a kernel change to $target_kernel_release but does not include kernel package $target_kernel_pkg in install_packages or required_packages." "Publish target release metadata with the kernel package, or keep the current kernel."
+            check_add "kernel_migration_packages" "fail" "true" "Release metadata does not include kernel package $target_kernel_pkg."
+            kernel_pkg_ok=false
         fi
-        if ! command -v mkinitcpio >/dev/null 2>&1; then
-            assess_requires "mkinitcpio is missing; initramfs verification cannot run." "Install mkinitcpio before updating."
+        if [[ "$(jq -r '.target_package_available' <<<"$kernel_json")" != "true" ]]; then
+            assess_requires "Kernel package $target_kernel_pkg is not available in the configured repositories." "Refresh repositories or configure a repository that provides $target_kernel_pkg."
+            check_add "kernel_package_available" "fail" "true" "Kernel package $target_kernel_pkg is unavailable."
+            kernel_pkg_ok=false
         fi
-        ASSESS_RISKS+=("Kernel or initramfs changes need a reboot after verification; /boot and EFI are not rolled back by file backups.")
+        if [[ "$boot_generator" != "true" ]]; then
+            assess_requires "Bootloader generator for $boot_loader is unavailable; kernel changes cannot be validated." "Install the required bootloader tools before updating."
+            check_add "bootloader_generator" "fail" "true" "Bootloader generator is unavailable."
+            kernel_pkg_ok=false
+        fi
+        if [[ "$kernel_pkg_ok" == "true" ]]; then
+            check_add "kernel_transition" "pass" "true" "Kernel change $kernel_change has package $target_kernel_pkg."
+            ASSESS_RISKS+=("Kernel or initramfs changes need a reboot after verification; /boot and EFI are restored from the verified recovery point on failure.")
+        fi
+    else
+        check_add "kernel_transition" "pass" "true" "No kernel package installation is required."
     fi
 
     if [[ "$ASSESS_DESKTOP_FROM" != "$ASSESS_DESKTOP_TO" && -n "$kernel_change" ]]; then
@@ -1647,24 +2782,34 @@ assess_system_update() {
         compare_mupdate_versions "$VERSION" "$min_mupdate" || m_rc=$?
         if [[ "$m_rc" -eq 1 ]]; then
             assess_requires "MUpdate >= $min_mupdate is required by $ASSESS_TARGET; running $VERSION." "Update MUpdate first, then retry."
+            check_add "mupdate_version" "fail" "true" "MUpdate $VERSION is older than required $min_mupdate."
+        else
+            check_add "mupdate_version" "pass" "true" "MUpdate $VERSION satisfies the release requirement."
         fi
     fi
 
-    local package
-    while IFS= read -r package; do
-        [[ -n "$package" ]] || continue
-        if command -v pacman >/dev/null 2>&1 && pacman -Q "$package" >/dev/null 2>&1; then
-            continue
-        fi
-        ASSESS_CHANGES+=("Install package $package")
-        if ! command -v pacman >/dev/null 2>&1; then
-            assess_cannot "pacman is missing; required package $package cannot be installed." "Restore pacman before updating."
-            continue
-        fi
-        if ! pacman -Si "$package" >/dev/null 2>&1; then
-            assess_requires "Required package $package is not available in the configured repositories." "Refresh package databases with 'sudo pacman -Sy' and retry."
-        fi
-    done < <(jq -r '((.required_packages // []) + (.install_packages // []))[]? // empty' "$meta" | sort -u)
+    local preflight_json preflight_ok preflight_detail required_root_mib
+    preflight_json="$(preflight_packages_json "$meta")"
+    ASSESS_PACKAGE_PREFLIGHT="$preflight_json"
+    preflight_ok="$(jq -r '.preflight_ok' <<<"$preflight_json")"
+    preflight_detail="$(jq -r '.detail' <<<"$preflight_json")"
+    required_root_mib="$(jq -r '.required_root_mib // 2048' <<<"$preflight_json")"
+    if [[ "$preflight_ok" != "true" ]]; then
+        assess_requires "Package transaction preflight failed: $preflight_detail" "Refresh the package database, resolve unavailable or conflicting packages, then retry."
+        check_add "package_preflight" "fail" "true" "$preflight_detail"
+    else
+        check_add "package_preflight" "pass" "true" "$preflight_detail"
+    fi
+
+    local available_kib required_root_mib_int=2048
+    available_kib="$(df -Pk "$(rooted_path /)" 2>/dev/null | awk 'NR==2 {print $4; exit}' || true)"
+    if [[ "$required_root_mib" =~ ^[0-9]+$ ]]; then required_root_mib_int="$required_root_mib"; fi
+    if [[ ! "$available_kib" =~ ^[0-9]+$ ]] || (( available_kib < required_root_mib_int * 1024 )); then
+        assess_requires "Less than $required_root_mib_int MiB is free on the root filesystem." "Free disk space before updating."
+        check_add "root_space" "fail" "true" "Root free space: $(awk -v k="${available_kib:-0}" 'BEGIN {printf "%.0f", k/1024}') MiB; required: $required_root_mib_int MiB."
+    else
+        check_add "root_space" "pass" "true" "Root filesystem has enough free space for the estimated transaction ($required_root_mib_int MiB required)."
+    fi
 
     local min_essential installed_essential
     min_essential="$(jq -r '.desktop.min_essential_version // ""' "$meta")"
@@ -1673,47 +2818,76 @@ assess_system_update() {
         if [[ -n "$installed_essential" ]]; then
             if semver_lt "$installed_essential" "$min_essential"; then
                 assess_requires "Essential Desktop $min_essential or newer is required; installed is $installed_essential." "Install a compatible Essential Desktop release first or let a release that packages Essential handle it."
+                check_add "essential_compatibility" "fail" "true" "Essential Desktop $installed_essential is older than required $min_essential."
+            else
+                check_add "essential_compatibility" "pass" "true" "Essential Desktop $installed_essential satisfies $min_essential."
             fi
         elif [[ "$ASSESS_DESKTOP_TO" == "essential" && "$ASSESS_DESKTOP_FROM" != "essential" ]]; then
             ASSESS_CHANGES+=("Install Essential Desktop >= $min_essential as part of the desktop migration")
+            check_add "essential_compatibility" "pass" "true" "Essential Desktop migration package is declared."
+        else
+            check_add "essential_compatibility" "pass" "true" "No installed Essential Desktop version requirement applies."
         fi
     fi
 
     if command -v mulios-policy >/dev/null 2>&1; then
         local policy_out policy_rc=0
         policy_out="$(mulios-policy compat --target "$ASSESS_TARGET" --json 2>/dev/null)" || policy_rc=$?
-        if [[ "$policy_rc" -eq 0 ]] && jq -e 'type == "object"' <<<"$policy_out" >/dev/null; then
+        if [[ "$policy_rc" -eq 0 ]] && jq -e 'type == "object" and (.outcome | type == "string")' <<<"$policy_out" >/dev/null; then
             ASSESS_POLICY_JSON="$policy_out"
             local policy_outcome policy_reasons policy_actions
-            policy_outcome="$(jq -r '.outcome // "safe"' <<<"$policy_out")"
+            policy_outcome="$(jq -r '.outcome // "unknown"' <<<"$policy_out")"
             policy_reasons="$(jq -r '.reasons[]? // empty' <<<"$policy_out")"
             policy_actions="$(jq -r '.actions[]? // empty' <<<"$policy_out")"
-            if [[ "$policy_outcome" == "cannot_safe" ]]; then
-                assess_cannot "System Policy Engine: $(printf '%s' "$policy_reasons" | paste -sd ';' -)" "$(printf '%s' "$policy_actions" | paste -sd ';' -)"
-            elif [[ "$policy_outcome" == "requires_intervention" ]]; then
-                assess_requires "System Policy Engine: $(printf '%s' "$policy_reasons" | paste -sd ';' -)" "$(printf '%s' "$policy_actions" | paste -sd ';' -)"
-            elif [[ "$(jq -r '.requires_reconcile // false' <<<"$policy_out")" == "true" ]]; then
-                ASSESS_CHANGES+=("Reconcile System Policy Engine state during migration")
-            fi
+            case "$policy_outcome" in
+                cannot_safe|cannot-safe)
+                    assess_cannot "System Policy Engine: $(printf '%s' "$policy_reasons" | paste -sd ';' -)" "$(printf '%s' "$policy_actions" | paste -sd ';' -)"
+                    check_add "policy_engine" "fail" "true" "Policy compatibility outcome: $policy_outcome."
+                    ;;
+                requires_intervention)
+                    assess_requires "System Policy Engine: $(printf '%s' "$policy_reasons" | paste -sd ';' -)" "$(printf '%s' "$policy_actions" | paste -sd ';' -)"
+                    check_add "policy_engine" "fail" "true" "Policy compatibility outcome: requires_intervention."
+                    ;;
+                safe)
+                    if [[ "$(jq -r '.requires_reconcile // false' <<<"$policy_out")" == "true" ]]; then
+                        ASSESS_CHANGES+=("Reconcile System Policy Engine state during migration")
+                        check_add "policy_engine" "pass" "true" "Policy state is compatible and will be reconciled during migration."
+                    else
+                        check_add "policy_engine" "pass" "true" "Policy state is compatible."
+                    fi
+                    ;;
+                *)
+                    assess_requires "System Policy Engine returned an unknown compatibility outcome: $policy_outcome" "Run 'mulios-policy compat --target $ASSESS_TARGET --json' and repair the reported issue."
+                    check_add "policy_engine" "fail" "true" "Unknown policy compatibility outcome: $policy_outcome."
+                    ;;
+            esac
         else
             assess_requires "System Policy Engine compatibility check failed (exit $policy_rc)." "Run 'mulios-policy compat --target $ASSESS_TARGET --json' and repair the reported issue."
+            check_add "policy_engine" "fail" "true" "System Policy Engine compatibility check failed."
         fi
+    else
+        check_add "policy_engine" "skipped" "false" "mulios-policy is not installed; policy checks are skipped."
     fi
 
     local home_dir
     home_dir="$(rooted_path /home)"
     if [[ -e "$home_dir" && ! -r "$home_dir" ]]; then
         assess_requires "Personal files under /home cannot be read reliably." "Check /home permissions and mounts before updating."
-    fi
-    local available_kib
-    available_kib="$(df -Pk / 2>/dev/null | awk 'END {print $4}' || true)"
-    if [[ "$available_kib" =~ ^[0-9]+$ ]] && (( available_kib < 2048 * 1024 )); then
-        assess_requires "Less than 2 GiB is free on the root filesystem." "Free disk space before updating."
+        check_add "home_access" "fail" "true" "/home is not readable."
+    else
+        check_add "home_access" "pass" "true" "/home is accessible."
     fi
 
-    ASSESS_BACKUP_VERIFIED=false
-    if btrfs_snapshot_possible; then
+    if check_verified_backup_marker; then
         ASSESS_BACKUP_VERIFIED=true
+        check_add "backup" "pass" "true" "A verified recovery point exists for this installed version."
+    else
+        ASSESS_BACKUP_VERIFIED=false
+        check_add "backup" "pending" "false" "A recovery point will be created and verified before packages or files are changed."
+    fi
+
+    if [[ "$ASSESS_MIGRATION_TYPE" != "release-sync" ]]; then
+        ASSESS_BACKUP_REQUIRED=true
     fi
     if [[ "$BACKUP_CONFIRMED" == "1" ]]; then
         ASSESS_BACKUP_REQUIRED=true
@@ -1732,12 +2906,17 @@ assess_system_update() {
 }
 
 assessment_json() {
-    local reasons actions preserved changes risks
+    local reasons actions preserved changes risks checks
     reasons="$(json_array "${ASSESS_REASONS[@]}")"
     actions="$(json_array "${ASSESS_ACTIONS[@]}")"
     preserved="$(json_array "${ASSESS_PRESERVED[@]}")"
     changes="$(json_array "${ASSESS_CHANGES[@]}")"
     risks="$(json_array "${ASSESS_RISKS[@]}")"
+    if (( ${#ASSESS_CHECKS[@]} > 0 )); then
+        checks="$(printf '%s\n' "${ASSESS_CHECKS[@]}" | jq -s '.')"
+    else
+        checks='[]'
+    fi
     local policy_engine="$ASSESS_POLICY_JSON"
     [[ -n "$policy_engine" ]] || policy_engine="null"
     local recovery
@@ -1756,12 +2935,18 @@ assessment_json() {
         --argjson preserved "$preserved" \
         --argjson changes "$changes" \
         --argjson risks "$risks" \
+        --argjson checks "$checks" \
         --argjson backup_required "$ASSESS_BACKUP_REQUIRED" \
         --argjson backup_confirmed "$([[ "$BACKUP_CONFIRMED" == "1" ]] && echo true || echo false)" \
         --argjson backup_verified "$ASSESS_BACKUP_VERIFIED" \
         --arg metadata_source "$ASSESS_METADATA_SOURCE" \
         --argjson policy_engine "$policy_engine" \
         --argjson recovery "$recovery" \
+        --argjson package_preflight "$ASSESS_PACKAGE_PREFLIGHT" \
+        --argjson boot "$ASSESS_BOOT_JSON" \
+        --argjson fstab "$ASSESS_FSTAB_JSON" \
+        --argjson initramfs "$ASSESS_INITRAMFS_JSON" \
+        --argjson kernel "$ASSESS_KERNEL_JSON" \
         --arg host_version "$HOST_MULIOS_VERSION" \
         --arg channel "$HOST_CHANNEL" \
         --arg release_tag "$ASSESS_RELEASE_TAG" \
@@ -1782,12 +2967,18 @@ assessment_json() {
             preserved: $preserved,
             changes: $changes,
             risks: $risks,
+            checks: $checks,
             backup_required: $backup_required,
             backup_confirmed: $backup_confirmed,
             backup_verified: $backup_verified,
             recovery: $recovery,
             target_metadata_source: $metadata_source,
             policy_engine: $policy_engine,
+            package_preflight: $package_preflight,
+            boot: $boot,
+            fstab: $fstab,
+            initramfs: $initramfs,
+            kernel: $kernel,
             release_tag: (if $release_tag == "" then null else $release_tag end),
             release_url: (if $release_url == "" then null else $release_url end)
         }'
@@ -1812,12 +3003,18 @@ offline_assessment_json() {
             preserved: [],
             changes: [],
             risks: [],
+            checks: [],
             backup_required: false,
             backup_confirmed: false,
             backup_verified: false,
             recovery: $recovery,
             target_metadata_source: "missing",
             policy_engine: null,
+            package_preflight: null,
+            boot: null,
+            fstab: null,
+            initramfs: null,
+            kernel: null,
             release_tag: null,
             release_url: null
         }'
@@ -1955,15 +3152,14 @@ EOF_OSRELEASE
 
 install_release_packages() {
     local meta="$1"
-    local packages=()
-    local package
-    while IFS= read -r package; do
-        [[ -n "$package" ]] || continue
-        if command -v pacman >/dev/null 2>&1 && pacman -Q "$package" >/dev/null 2>&1; then
+    local packages=() pkg before_ver
+    while IFS= read -r pkg; do
+        [[ -n "$pkg" ]] || continue
+        if command -v pacman >/dev/null 2>&1 && pacman -Q "$pkg" >/dev/null 2>&1; then
             continue
         fi
-        packages+=("$package")
-    done < <(jq -r '((.required_packages // []) + (.install_packages // []))[]? // empty' "$meta" | sort -u)
+        packages+=("$pkg")
+    done < <(metadata_package_list "$meta")
     if (( ${#packages[@]} == 0 )); then
         return 0
     fi
@@ -1972,17 +3168,97 @@ install_release_packages() {
         printf 'PACKAGES %s\n' "${packages[*]}"
         return 0
     fi
-    local pkg
+    if ! command -v pacman >/dev/null 2>&1; then
+        err "pacman is required to install release packages."
+        return 1
+    fi
+    if ! pacman -Sw --noconfirm -- "${packages[@]}"; then
+        err "Package download preflight failed for: ${packages[*]}"
+        return 1
+    fi
     for pkg in "${packages[@]}"; do
+        before_ver="$(pacman -Q "$pkg" 2>/dev/null | awk '{print $2}' | head -n 1 || true)"
+        printf '%s\tinstall\t%s\t\n' "$pkg" "$before_ver" >> "${TX_PACKAGE_ACTIONS:-/dev/null}"
         journal_record package "$pkg" "" "install"
     done
-    pacman -S --needed --noconfirm -- "${packages[@]}" ||
-        die "Package installation for $ASSESS_TARGET failed. No packages were removed."
+    journal_save "in_progress"
+    if ! pacman -S --needed --noconfirm -- "${packages[@]}"; then
+        err "Package installation failed for: ${packages[*]}"
+        return 1
+    fi
+    for pkg in "${packages[@]}"; do
+        before_ver="$(pacman -Q "$pkg" 2>/dev/null | awk '{print $2}' | head -n 1 || true)"
+        printf '%s\tinstalled\t\t%s\n' "$pkg" "$before_ver" >> "${TX_PACKAGE_ACTIONS:-/dev/null}"
+    done
+    journal_save "in_progress"
+    return 0
+}
+
+run_initramfs_update() {
+    if [[ "$DRY_RUN" == "1" || "$SAFE_MODE" == "1" ]]; then
+        printf 'INITRAMFS regenerate all presets\n'
+        return 0
+    fi
+    if ! command -v mkinitcpio >/dev/null 2>&1; then
+        err "mkinitcpio is required to generate initramfs images."
+        return 1
+    fi
+    if ! mkinitcpio -P; then
+        err "mkinitcpio failed to generate initramfs images."
+        return 1
+    fi
+    local images=() image
+    shopt -s nullglob
+    images=("$(rooted_path /boot)"/initramfs-*.img)
+    shopt -u nullglob
+    if (( ${#images[@]} == 0 )); then
+        err "No initramfs image was generated in /boot."
+        return 1
+    fi
+    for image in "${images[@]}"; do
+        if [[ ! -s "$image" ]]; then
+            err "Generated initramfs image is empty: $image"
+            return 1
+        fi
+    done
+    return 0
+}
+
+regenerate_bootloader() {
+    local boot_json loader
+    if [[ "$DRY_RUN" == "1" || "$SAFE_MODE" == "1" ]]; then
+        printf 'BOOTLOADER regenerate if required\n'
+        return 0
+    fi
+    boot_json="$(validate_bootloader_json)"
+    loader="$(jq -r '.loader' <<<"$boot_json")"
+    case "$loader" in
+        grub)
+            if ! command -v grub-mkconfig >/dev/null 2>&1; then
+                err "grub-mkconfig is unavailable."
+                return 1
+            fi
+            if ! grub-mkconfig -o "$(rooted_path /boot/grub/grub.cfg)"; then
+                err "grub-mkconfig failed to regenerate the GRUB configuration."
+                return 1
+            fi
+            ;;
+        systemd-boot)
+            if [[ "$(jq -r '.uefi' <<<"$boot_json")" == "true" ]] && ! command -v bootctl >/dev/null 2>&1; then
+                err "bootctl is unavailable; systemd-boot entries cannot be validated."
+                return 1
+            fi
+            ;;
+        *)
+            err "Unsupported or unknown bootloader; cannot regenerate configuration."
+            return 1
+            ;;
+    esac
     return 0
 }
 
 verify_update_state() {
-    local target="${1:-}" errors=()
+    local target="${1:-}" meta="${2:-}" errors=() boot_json fstab_json init_json
     [[ -x "$MUPDATE_INSTALL_PATH" ]] || errors+=("MUpdate executable is missing or not executable: $MUPDATE_INSTALL_PATH")
     if [[ -f "$MUPDATE_INSTALL_PATH" ]]; then
         bash -n -- "$MUPDATE_INSTALL_PATH" 2>/dev/null || errors+=("MUpdate failed syntax verification")
@@ -1993,18 +3269,61 @@ verify_update_state() {
         ver="$(sed -n 's/^VERSION_ID=//p' "$osr" 2>/dev/null | tr -d '"' | tr -d '[:space:]' | head -n 1 || true)"
         [[ "$ver" == "$target" ]] || errors+=("/etc/os-release version is '${ver:-missing}', expected $target")
     fi
-    local bootloader
-    bootloader="$(detect_bootloader | head -n 1)"
-    if [[ "$bootloader" == "grub" && ! -f "$(rooted_path /boot/grub/grub.cfg)" ]]; then
-        errors+=("GRUB configuration is missing")
-    elif [[ "$bootloader" == "systemd-boot" && ! -f "$(rooted_path /boot/loader/loader.conf)" ]]; then
-        errors+=("systemd-boot loader.conf is missing")
+
+    fstab_json="$(validate_fstab_json)"
+    [[ "$(jq -r '.valid' <<<"$fstab_json")" == "true" ]] || errors+=("fstab validation failed: $(jq -r '.detail' <<<"$fstab_json")")
+
+    boot_json="$(validate_bootloader_json)"
+    if [[ "$(jq -r '.config_valid' <<<"$boot_json")" != "true" || "$(jq -r '.entries_valid' <<<"$boot_json")" != "true" ]]; then
+        errors+=("Bootloader validation failed: $(jq -r '.detail' <<<"$boot_json")")
     fi
-    if [[ -z "$MUPDATE_SYSROOT" ]] && command -v pacman >/dev/null 2>&1 && pacman -Q linux-mulios >/dev/null 2>&1; then
-        if ! compgen -G '/boot/initramfs-linux-mulios*.img' >/dev/null && ! compgen -G '/boot/initramfs-*.img' >/dev/null; then
-            errors+=("No initramfs image was found in /boot after kernel update")
+
+    init_json="$(validate_initramfs_json)"
+    if [[ "$(jq -r 'if .tool_available and .config_exists and .hooks_valid and (.presets > 0) and .writable then true else false end' <<<"$init_json")" != "true" ]]; then
+        errors+=("Initramfs configuration validation failed: $(jq -r '.detail' <<<"$init_json")")
+    fi
+    local images=()
+    shopt -s nullglob
+    images=("$(rooted_path /boot)"/initramfs-*.img)
+    shopt -u nullglob
+    if (( ${#images[@]} == 0 )); then
+        errors+=("No initramfs image was found in /boot after kernel or initramfs update")
+    else
+        local image
+        for image in "${images[@]}"; do
+            [[ -s "$image" ]] || errors+=("Initramfs image is empty: $image")
+        done
+    fi
+
+    if [[ -n "$meta" && -r "$meta" ]]; then
+        local pkg
+        while IFS= read -r pkg; do
+            [[ -n "$pkg" ]] || continue
+            if ! command -v pacman >/dev/null 2>&1 || ! pacman -Q "$pkg" >/dev/null 2>&1; then
+                errors+=("Release package is not installed after update: $pkg")
+            fi
+        done < <(metadata_package_list "$meta")
+        local kernel_pkg kernel_rel modules_ok=0
+        kernel_pkg="$(jq -r '.kernel.package // ""' "$meta")"
+        kernel_rel="$(jq -r '.kernel.release // ""' "$meta")"
+        if [[ -n "$kernel_pkg" ]] && command -v pacman >/dev/null 2>&1; then
+            pacman -Q "$kernel_pkg" >/dev/null 2>&1 || errors+=("Kernel package is not installed after update: $kernel_pkg")
+        fi
+        if [[ -n "$kernel_rel" && -n "${ASSESS_KERNEL_FROM:-}" && "$kernel_rel" != "$ASSESS_KERNEL_FROM" ]]; then
+            [[ -d "$(rooted_path "/usr/lib/modules/$kernel_rel")" || -d "$(rooted_path "/lib/modules/$kernel_rel")" ]] && modules_ok=1
+            (( modules_ok == 1 )) || errors+=("Kernel modules directory for $kernel_rel is missing after kernel update")
+        fi
+        local entries_json
+        entries_json="$(validate_bootloader_json)"
+        [[ "$(jq -r '.entries_valid' <<<"$entries_json")" == "true" ]] || errors+=("Boot entries are not consistent with installed kernels: $(jq -r '.detail' <<<"$entries_json")")
+    fi
+
+    if command -v mulios-policy >/dev/null 2>&1; then
+        if ! MULIOS_POLICY_SYSROOT="${MUPDATE_SYSROOT:-/}" mulios-policy drift --json >/dev/null 2>&1; then
+            errors+=("System Policy Engine reports drift after migration")
         fi
     fi
+
     if (( ${#errors[@]} > 0 )); then
         printf '%s\n' "${errors[@]}" >&2
         return 1
@@ -2241,25 +3560,39 @@ sync_repository() {
     curl -fsSL --retry 3 --retry-all-errors \
         -H "Accept: application/vnd.github+json" \
         -o "$commit_json" \
-        "https://api.github.com/repos/$GITHUB_OWNER/$GITHUB_REPO/commits/$branch" ||
-        die "Unable to resolve the latest commit on $branch."
+        "https://api.github.com/repos/$GITHUB_OWNER/$GITHUB_REPO/commits/$branch" || {
+        err "Unable to resolve the latest commit on $branch."
+        return 1
+    }
     REMOTE_COMMIT="$(jq -r '.sha // empty' "$commit_json")"
     REMOTE_COMMIT_SUMMARY="$(jq -r '.commit.message // "" | split("\n")[0]' "$commit_json")"
-    [[ -n "$REMOTE_COMMIT" ]] || die "GitHub returned no commit for $branch."
+    [[ -n "$REMOTE_COMMIT" ]] || { err "GitHub returned no commit for $branch."; return 1; }
     # Dynamic scope: tree, raw and LFS downloads below all use this exact commit.
     local GITHUB_BRANCH="$REMOTE_COMMIT"
-    get_tree > "$tree_file" || die "Unable to read the MuliOS-Arch repository."
-    jq -e '.tree | type == "array"' "$tree_file" >/dev/null || die "Invalid repository tree."
-    [[ "$(jq -r '.truncated // false' "$tree_file")" == "false" ]] || die "Truncated repository tree."
+    get_tree > "$tree_file" || { err "Unable to read the MuliOS-Arch repository."; return 1; }
+    jq -e '.tree | type == "array"' "$tree_file" >/dev/null || { err "Invalid repository tree."; return 1; }
+    [[ "$(jq -r '.truncated // false' "$tree_file")" == "false" ]] || { err "Truncated repository tree."; return 1; }
 
     REMOTE_TREE_SHA="$(jq -r '.sha' "$tree_file")"
-    REMOTE_VERSION="$(curl -fsSL --retry 3 --retry-all-errors "$(raw_url profile/version)")" ||
-        die "Unable to read profile/version."
+    REMOTE_VERSION="$(curl -fsSL --retry 3 --retry-all-errors "$(raw_url profile/version)")" || {
+        err "Unable to read profile/version."
+        return 1
+    }
     REMOTE_VERSION="$(printf '%s' "$REMOTE_VERSION" | tr -d '\r\n')"
     if [[ -n "${RELEASE_TARGET_VERSION:-}" ]]; then
-        [[ "$REMOTE_VERSION" == "$RELEASE_TARGET_VERSION" ]] ||
-            die "Release tag profile/version '$REMOTE_VERSION' does not match target '$RELEASE_TARGET_VERSION'."
+        if [[ "$REMOTE_VERSION" != "$RELEASE_TARGET_VERSION" ]]; then
+            err "Release tag profile/version '$REMOTE_VERSION' does not match target '$RELEASE_TARGET_VERSION'."
+            return 1
+        fi
         REMOTE_VERSION="$RELEASE_TARGET_VERSION"
+    fi
+    local remote_channel_suffix=""
+    if [[ "$REMOTE_VERSION" =~ -(stable|beta|dev)(\.[0-9]+)?$ ]]; then
+        remote_channel_suffix="${BASH_REMATCH[1]}"
+    fi
+    if [[ "$HOST_CHANNEL" != "unknown" && -n "$HOST_CHANNEL" && "$remote_channel_suffix" != "$HOST_CHANNEL" ]]; then
+        err "Remote profile/version '$REMOTE_VERSION' (channel '${remote_channel_suffix:-unknown}') does not match installed channel '$HOST_CHANNEL'; refusing mixed-channel sync."
+        return 1
     fi
 
     info "Remote version: $REMOTE_VERSION"
@@ -2623,7 +3956,7 @@ cmd_update() {
 
     check_sync_dependencies
     detect_host_mulios_version || die "Cannot read MuliOS version from $OS_RELEASE_PATH."
-    detect_host_channel || die "Cannot determine the installed MuliOS release channel; refusing to mix stable and beta sources."
+    detect_host_channel || die "Cannot determine the installed MuliOS release channel; refusing to mix stable, beta and development sources."
 
     local branch
     if [[ "$BETA_MODE" == "1" ]]; then
@@ -2636,7 +3969,7 @@ cmd_update() {
         case "$HOST_CHANNEL" in
             stable) branch="main" ;;
             beta) branch="beta" ;;
-            dev) branch="main" ;;
+            dev) branch="dev" ;;
             *) die "Unsupported release channel: $HOST_CHANNEL" ;;
         esac
     fi
@@ -2650,6 +3983,15 @@ cmd_update() {
     resolve_mupdate_release || true
     online_assess_essential || true
     assess_system_update
+
+    # Transaction phase 4-6: storage calculation, package database refresh and
+    # package preflight. Reassess after the refresh so package evidence is live.
+    if [[ "$ASSESS_AVAILABLE" == "true" && "$ASSESS_OUTCOME" != "cannot_safe" && "$ASSESS_OUTCOME" != "unknown" ]]; then
+        if [[ "$PACKAGE_DB_REFRESHED" != "1" ]]; then
+            refresh_package_database || true
+            assess_system_update
+        fi
+    fi
 
     if [[ "$ASSESS_OUTCOME" == "unknown" && ${#ONLINE_ERRORS[@]} -gt 0 ]]; then
         die "Update assessment failed: ${ONLINE_ERRORS[*]}"
@@ -2698,47 +4040,52 @@ cmd_update() {
         fi
 
         journal_begin "release-$ASSESS_TARGET"
+        if ! tx_create_recovery "$ASSESS_TARGET"; then
+            tx_abort "recovery point creation or verification failed"
+            return $?
+        fi
+
         if ! install_release_packages "$ASSESS_TARGET_META"; then
-            journal_finalize "failed" "release package installation failed"
-            rollback_journal "$CURRENT_JOURNAL_ID" || true
-            die "Release package installation failed."
+            tx_abort "release package installation failed"
+            return $?
         fi
 
         RELEASE_TARGET_VERSION="$ASSESS_TARGET"
         DEFER_SYNC_STATE=1
         GITHUB_BRANCH="$ASSESS_RELEASE_TAG"
-        local release_sync_rc=0
-        sync_repository || release_sync_rc=$?
-        if (( release_sync_rc != 0 )); then
+        if ! sync_repository; then
             record_sync_state "partial" "$ASSESS_RELEASE_TAG" || true
-            journal_finalize "failed" "release file sync was partial or failed"
-            rollback_journal "$CURRENT_JOURNAL_ID" || true
-            die "Release file synchronization failed; file changes were rolled back where possible."
+            tx_abort "release file synchronization failed"
+            return $?
         fi
 
         if ! update_os_release_for_release "$ASSESS_TARGET" "$HOST_CHANNEL"; then
-            record_sync_state "partial" "$ASSESS_RELEASE_TAG" || true
-            journal_finalize "failed" "os-release update failed"
-            rollback_journal "$CURRENT_JOURNAL_ID" || true
-            die "Could not update /etc/os-release for $ASSESS_TARGET."
+            tx_abort "os-release update failed"
+            return $?
         fi
 
         if ! run_policy_migration "$ASSESS_TARGET"; then
-            record_sync_state "partial" "$ASSESS_RELEASE_TAG" || true
-            journal_finalize "failed" "policy migration failed"
-            rollback_journal "$CURRENT_JOURNAL_ID" || true
-            die "System Policy Engine migration failed; file changes were rolled back where possible."
+            tx_abort "System Policy Engine migration failed"
+            return $?
         fi
 
-        if ! verify_update_state "$ASSESS_TARGET"; then
-            record_sync_state "partial" "$ASSESS_RELEASE_TAG" || true
-            journal_finalize "failed" "post-update verification failed"
-            rollback_journal "$CURRENT_JOURNAL_ID" || true
-            die "Post-update verification failed. Recover with 'sudo mupdate rollback' or the documented recovery procedure."
+        if ! run_initramfs_update; then
+            tx_abort "initramfs generation failed"
+            return $?
+        fi
+
+        if ! regenerate_bootloader; then
+            tx_abort "bootloader configuration regeneration failed"
+            return $?
+        fi
+
+        if ! verify_update_state "$ASSESS_TARGET" "$ASSESS_TARGET_META"; then
+            tx_abort "post-update verification failed"
+            return $?
         fi
 
         record_sync_state "complete" "$ASSESS_RELEASE_TAG"
-        journal_finalize "complete" "updated to $ASSESS_TARGET"
+        tx_commit "updated to $ASSESS_TARGET"
         ok "MuliOS updated to $ASSESS_TARGET."
         warn "Review the update result, then reboot when you are ready. MUpdate does not reboot automatically."
         return 0
@@ -2746,38 +4093,45 @@ cmd_update() {
 
     if [[ "$DRY_RUN" == "1" ]]; then
         warn "Dry-run: no files will be changed."
-    elif [[ "$SAFE_MODE" == "1" ]]; then
+        DEFER_SYNC_STATE=1
+        GITHUB_BRANCH="$branch"
+        sync_repository || true
+        return 0
+    fi
+    if [[ "$SAFE_MODE" == "1" ]]; then
         warn "Safe mode: changes will be listed but not applied."
+        DEFER_SYNC_STATE=1
+        GITHUB_BRANCH="$branch"
+        sync_repository || true
+        return 0
     fi
 
     journal_begin "rolling-$branch"
+    if ! tx_create_recovery "$branch"; then
+        tx_abort "recovery point creation or verification failed"
+        return $?
+    fi
     DEFER_SYNC_STATE=1
     GITHUB_BRANCH="$branch"
-    local sync_rc=0
-    sync_repository || sync_rc=$?
-    if [[ "$DRY_RUN" == "1" || "$SAFE_MODE" == "1" ]]; then
-        return 0
-    fi
-    if (( sync_rc != 0 )); then
+    if ! sync_repository; then
         record_sync_state "partial" "$branch" || true
-        journal_finalize "partial" "some files were skipped or failed"
-        warn "Rolling update finished partially; review skipped/failed items."
-        return 1
+        tx_abort "rolling file synchronization failed"
+        return $?
     fi
     if ! run_policy_migration "$HOST_MULIOS_VERSION"; then
-        record_sync_state "partial" "$branch" || true
-        journal_finalize "failed" "policy reconciliation failed"
-        rollback_journal "$CURRENT_JOURNAL_ID" || true
-        die "System Policy Engine reconciliation failed; file changes were rolled back where possible."
+        tx_abort "System Policy Engine reconciliation failed"
+        return $?
     fi
-    if ! verify_update_state ""; then
-        record_sync_state "partial" "$branch" || true
-        journal_finalize "failed" "post-update verification failed"
-        rollback_journal "$CURRENT_JOURNAL_ID" || true
-        die "Post-update verification failed; file changes were rolled back where possible."
+    if ! run_initramfs_update; then
+        tx_abort "initramfs generation failed"
+        return $?
+    fi
+    if ! verify_update_state "" ""; then
+        tx_abort "post-update verification failed"
+        return $?
     fi
     record_sync_state "complete" "$branch"
-    journal_finalize "complete" "rolling update from $branch"
+    tx_commit "rolling update from $branch"
     ok "MuliOS rolling changes from $branch merged into the installed OS."
 }
 
@@ -2911,25 +4265,22 @@ status_json() {
     journals_json="$(collect_journals_json)"
     policy_engine="$(collect_policy_engine_json)"
 
-    local backup_method="file-backup" snapshot_available=false
-    local root_fs
-    root_fs="$(detect_root_fs)"
-    if btrfs_snapshot_possible; then
-        backup_method="btrfs-snapshot+file-backup"
-        snapshot_available=true
-    fi
+    local recovery_json_str
+    recovery_json_str="$(recovery_json)"
+    local backup_method backup_verified snapshot_available
+    backup_method="$(jq -r '.method' <<<"$recovery_json_str")"
+    snapshot_available="$(jq -r '.snapshot_available' <<<"$recovery_json_str")"
+    if check_verified_backup_marker; then backup_verified=true; else backup_verified=false; fi
     local journal_ids
     journal_ids="$(collect_journals_json | jq '[.[].id]')"
     local backup_limitations
-    backup_limitations="$(json_array \
-        "File backups and Btrfs snapshots do not roll back /boot, EFI, firmware, bootloader state or pacman packages." \
-        "Kernel, initramfs and bootloader recovery may need the documented recovery procedure.")"
+    backup_limitations="$(jq -c '.limitations' <<<"$recovery_json_str")"
     local backup_json
-    backup_json="$(jq -n --arg method "$backup_method" --arg root_fs "$root_fs" \
+    backup_json="$(jq -n --arg method "$backup_method" --argjson verified "$backup_verified" \
         --argjson snapshot "$snapshot_available" --arg dir "$STATE_DIR/backups" \
         --arg last "$(read_state last-backup)" --argjson journals "$journal_ids" \
-        --argjson limitations "$backup_limitations" \
-        '{method: $method, root_filesystem: $root_fs, snapshot_available: $snapshot, backup_dir: $dir, last_backup: (if $last == "" then null else $last end), journals: $journals, limitations: $limitations}')"
+        --argjson limitations "$backup_limitations" --argjson recovery "$recovery_json_str" \
+        '{method: $method, verified: $verified, snapshot_available: $snapshot, backup_dir: $dir, last_backup: (if $last == "" then null else $last end), journals: $journals, limitations: $limitations, recovery: $recovery}')"
 
     local recent_log=() line
     if [[ -r "$LOG_FILE" ]]; then
@@ -2947,6 +4298,8 @@ status_json() {
 
     local latest_mulios="${LATEST_MULIOS_RELEASE:-}"
     local latest_applicable="${LATEST_APPLICABLE_RELEASE:-}"
+    local last_transaction_json="null"
+    last_transaction_json="$(jq -c 'if type == "array" and length > 0 then (sort_by(.started_at // "") | last) else null end' <<<"$journals_json" 2>/dev/null || echo null)"
     local essential_json
     essential_json="$(jq -n --arg installed "$ESS_INSTALLED" --arg available "$ESS_AVAILABLE" \
         --argjson update_available "$(as_json_bool "$ESS_UPDATE_AVAILABLE")" \
@@ -2993,6 +4346,7 @@ status_json() {
         --argjson history "$history_json" \
         --argjson journals "$journals_json" \
         --argjson policy_engine "$policy_engine" \
+        --argjson last_transaction "$last_transaction_json" \
         --arg log_file "$LOG_FILE" \
         --argjson recent "$recent_json" \
         --arg last_error "$last_error" \
@@ -3028,6 +4382,7 @@ status_json() {
             last_changes: (if $changed == "" then null else
                 {changed: ($changed | tonumber), added: ($added | tonumber), skipped: ($skipped | tonumber), failed: ($failed | tonumber)} end),
             system_update: ($assessment | del(.host_version, .release_channel) + {
+                channel: $channel,
                 target_metadata_source: $metadata_source,
                 policy_engine: (if .policy_engine == null then null else .policy_engine end)
             }),
@@ -3040,6 +4395,7 @@ status_json() {
             history: $history,
             journals: $journals,
             policy_engine: $policy_engine,
+            last_transaction: $last_transaction,
             errors: $errors
         }'
 }

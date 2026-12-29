@@ -18,9 +18,9 @@ Usage:
 Runs static MuliOS profile checks without building the ISO.
 --clean removes generated build output and temporary directories.
 
-The checks cover the KDE-free Essential-DE + niri + Aluminium stack, greetd
-boot/login configuration, the MuliOS installer/MUpdate integration and the
-installed desktop service contract.
+The checks cover the COSMIC desktop with Essential defaults, cosmic-greeter
+boot/login configuration, the COSMIC live session, Plymouth, the MuliOS
+installer/MUpdate integration and the installed desktop service contract.
 EOF
 }
 
@@ -58,7 +58,7 @@ check_file() {
 check_absent() {
     local path="$1"
     if [[ -e "$path" || -L "$path" ]]; then
-        bad "KDE artifact still present: $path"
+        bad "KDE or retired artifact still present: $path"
     else
         ok "absent: $path"
     fi
@@ -113,7 +113,7 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# Required files (KDE-free Essential-DE stack)
+# Required files for the COSMIC + Essential stack
 # ---------------------------------------------------------------------------
 for path in \
     "$PROFILE/profiledef.sh" \
@@ -122,37 +122,37 @@ for path in \
     "$PROFILE/grub/grub.cfg" \
     "$PROFILE/efiboot/loader" \
     "$PROFILE/syslinux/syslinux.cfg" \
-    "$AIROOTFS/usr/share/backgrounds/mulios/wallpaper.png" \
     "$AIROOTFS/usr/share/applications/taskmanager.desktop" \
     "$AIROOTFS/usr/share/applications/mulios-credits.desktop" \
     "$AIROOTFS/usr/share/applications/mulios-installer.desktop" \
-    "$AIROOTFS/etc/greetd/config.toml" \
+    "$AIROOTFS/etc/greetd/cosmic-greeter.toml" \
     "$AIROOTFS/etc/polkit-1/rules.d/50-mulios-power.rules" \
     "$AIROOTFS/etc/systemd/system/display-manager.service" \
     "$AIROOTFS/etc/systemd/system/mulios-first-pacman-sync.service" \
     "$AIROOTFS/etc/NetworkManager/dispatcher.d/90-mulios-first-sync" \
+    "$AIROOTFS/etc/xdg/autostart/mulios-welcome.desktop" \
+    "$AIROOTFS/etc/plymouth/plymouthd.conf" \
+    "$AIROOTFS/etc/mkinitcpio.conf.d/archiso.conf" \
+    "$AIROOTFS/etc/mkinitcpio.conf.d/plymouth.conf" \
     "$AIROOTFS/usr/share/themes/Mulios-Polkit/index.theme" \
     "$AIROOTFS/usr/share/themes/Mulios-Polkit/gtk-3.0/gtk.css" \
-    "$AIROOTFS/usr/local/bin/mulios-first-pacman-sync" \
-    "$AIROOTFS/usr/local/bin/essential-session" \
-    "$AIROOTFS/usr/local/bin/essential-session" \
-    "$AIROOTFS/usr/local/bin/mulios-session" \
+    "$AIROOTFS/usr/share/plymouth/themes/mulios/mulios.plymouth" \
+    "$AIROOTFS/usr/share/plymouth/themes/mulios/mulios.script" \
+    "$AIROOTFS/usr/share/plymouth/themes/mulios/logo.png" \
+    "$AIROOTFS/usr/share/mulios/fastfetch/logo.txt" \
+    "$AIROOTFS/usr/share/mulios-policy/profiles.json" \
+    "$AIROOTFS/usr/share/mulios-policy/bundles.json" \
+    "$AIROOTFS/etc/skel/.config/fastfetch/config.jsonc" \
+    "$AIROOTFS/etc/skel/.config/kitty/kitty.conf" \
+    "$AIROOTFS/etc/skel/Desktop/mulios-installer.desktop" \
+    "$AIROOTFS/etc/skel/Desktop/taskmanager.desktop" \
+    "$AIROOTFS/usr/local/bin/mulios-live-session" \
     "$AIROOTFS/usr/local/bin/mulios-polkit-agent" \
-    "$AIROOTFS/usr/local/bin/mulios-logout" \
-    "$AIROOTFS/usr/share/wayland-sessions/essential.desktop" \
-    "$AIROOTFS/etc/skel/.config/niri/config.kdl" \
-    "$AIROOTFS/etc/skel/.config/niri/essential-glass.kdl" \
-    "$AIROOTFS/etc/skel/.config/niri/aluminium-glass.kdl" \
-    "$AIROOTFS/usr/share/mulios/niri/config.kdl" \
-    "$AIROOTFS/usr/share/mulios/niri/aluminium-glass.kdl" \
-    "$AIROOTFS/etc/skel/.config/essential-de/layout.toml" \
-    "$AIROOTFS/etc/skel/.config/essential-de/appearance.toml" \
-    "$AIROOTFS/etc/skel/.config/essential-de/wallpaper.toml" \
-    "$AIROOTFS/etc/skel/.config/essential-de/widgets.toml" \
-    "$AIROOTFS/usr/share/essential-de/distros/mulios.png" \
-    "$AIROOTFS/etc/xdg/xdg-desktop-portal/portals.conf" \
-    "$AIROOTFS/usr/share/applications/essential-lock.desktop" \
-    "$AIROOTFS/usr/share/applications/essential-logout.desktop"
+    "$AIROOTFS/usr/local/bin/mulios-first-pacman-sync" \
+    "$AIROOTFS/usr/local/bin/cosmic-comp" \
+    "$AIROOTFS/usr/local/bin/cosmic-launcher" \
+    "$AIROOTFS/usr/local/bin/cosmic-app-library" \
+    "$AIROOTFS/usr/local/bin/cosmic-workspaces"
 do
     check_file "$path"
 done
@@ -161,17 +161,20 @@ for path in \
     "$AIROOTFS/usr/local/bin/mulios-installer" \
     "$AIROOTFS/usr/local/bin/mulios-taskmanager" \
     "$AIROOTFS/usr/local/bin/mulios-credits" \
-    "$AIROOTFS/usr/local/bin/mulios-session" \
     "$AIROOTFS/usr/local/bin/mulios-polkit-agent" \
-    "$AIROOTFS/usr/local/bin/mulios-logout" \
     "$AIROOTFS/usr/local/bin/mulios-first-pacman-sync" \
+    "$AIROOTFS/usr/local/bin/mulios-live-session" \
+    "$AIROOTFS/usr/local/bin/cosmic-comp" \
+    "$AIROOTFS/usr/local/bin/cosmic-launcher" \
+    "$AIROOTFS/usr/local/bin/cosmic-app-library" \
+    "$AIROOTFS/usr/local/bin/cosmic-workspaces" \
     "$AIROOTFS/etc/NetworkManager/dispatcher.d/90-mulios-first-sync"
 do
     check_executable "$path"
 done
 
 # ---------------------------------------------------------------------------
-# KDE artifacts that must not remain in the overlay
+# KDE artifacts and retired desktop overlay files that must not remain
 # ---------------------------------------------------------------------------
 for path in \
     "$AIROOTFS/etc/sddm.conf" \
@@ -183,7 +186,6 @@ for path in \
     "$AIROOTFS/usr/share/kstyle" \
     "$AIROOTFS/usr/share/kservices6" \
     "$AIROOTFS/usr/share/color-schemes" \
-    "$AIROOTFS/usr/share/wallpapers/MuliOS/metadata.json" \
     "$AIROOTFS/usr/share/icons/WhiteSur" \
     "$AIROOTFS/usr/share/icons/WhiteSur-dark" \
     "$AIROOTFS/usr/share/icons/WhiteSur-light" \
@@ -213,7 +215,13 @@ for path in \
     "$AIROOTFS/etc/skel/.config/plasmarc" \
     "$AIROOTFS/etc/skel/.config/ksplashrc" \
     "$AIROOTFS/etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc" \
-    "$AIROOTFS/etc/skel/.config/baloofilerc"
+    "$AIROOTFS/etc/skel/.config/baloofilerc" \
+    "$AIROOTFS/etc/skel/.config/niri" \
+    "$AIROOTFS/usr/share/mulios/niri" \
+    "$AIROOTFS/usr/local/bin/essential-session" \
+    "$AIROOTFS/usr/local/bin/mulios-session" \
+    "$AIROOTFS/usr/local/bin/mulios-logout" \
+    "$AIROOTFS/usr/share/wayland-sessions/essential.desktop"
 do
     check_absent "$path"
 done
@@ -230,7 +238,7 @@ do
 done
 
 # ---------------------------------------------------------------------------
-# Shell syntax: every shell helper in scripts/ and the airootfs launchers
+# Shell syntax: scripts/ and airootfs launchers
 # ---------------------------------------------------------------------------
 if command -v bash >/dev/null 2>&1; then
     while IFS= read -r -d '' file; do
@@ -281,12 +289,11 @@ if command -v desktop-file-validate >/dev/null 2>&1; then
         "$AIROOTFS/usr/share/applications" \
         "$AIROOTFS/etc/xdg/autostart" \
         "$AIROOTFS/etc/skel/Desktop" \
-        "$AIROOTFS/usr/share/wayland-sessions" \
         -type f -name '*.desktop' -print0 2>/dev/null)
 fi
 
 # ---------------------------------------------------------------------------
-# Wallpaper and launcher invariants carried over from previous phases
+# Wallpaper and launcher invariants
 # ---------------------------------------------------------------------------
 if grep -RInE 'wallpaper\.(jpg|jpeg)' "$AIROOTFS" "$ROOT/docs" >/dev/null 2>&1; then
     bad "stale wallpaper.jpg reference found"
@@ -308,6 +315,15 @@ fi
 
 check_desktop_launcher "$AIROOTFS/usr/share/applications/taskmanager.desktop" "/usr/bin/mulios-taskmanager"
 check_desktop_launcher "$AIROOTFS/usr/share/applications/mulios-credits.desktop" "/usr/local/bin/mulios-credits"
+
+if command -v python3 >/dev/null 2>&1; then
+    if python3 -m py_compile "$AIROOTFS"/usr/lib/mulios_policy/*.py; then
+        ok "policy engine compiles"
+    else
+        bad "policy engine compile"
+    fi
+    find "$AIROOTFS/usr/lib/mulios_policy" -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
+fi
 
 # ---------------------------------------------------------------------------
 # MUpdate invariants
@@ -476,20 +492,19 @@ else
 fi
 
 if ! python3 "$ROOT/scripts/check-installer-order.py" "$WORKER" profile; then
-    bad "Profile kernel must be installed before initramfs and GRUB generation"
+    bad "Profile kernel is installed before initramfs and GRUB generation"
 else
     ok "Profile kernel is installed before initramfs and GRUB generation"
 fi
 
 # ---------------------------------------------------------------------------
-# KDE-free runtime overlay scan (active configs, launchers and desktop files)
+# KDE-free runtime overlay scan
 # ---------------------------------------------------------------------------
 KDE_RUNTIME_RE='plasma|sddm|KWin|kwin|kdialog|kbuildsycoca|qdbus|kwriteconfig|kdeglobals|kwinrc|plasmarc|ksplash|kscreenlocker|org\.kde|WhiteSur|darkly|systemsettings'
 if grep -RInE --binary-files=without-match "$KDE_RUNTIME_RE" \
     "$AIROOTFS/etc" \
     "$AIROOTFS/usr/local/bin" \
     "$AIROOTFS/usr/share/applications" \
-    "$AIROOTFS/usr/share/wayland-sessions" \
     --exclude='mupdate' \
     >/tmp/mulios-kde-runtime-scan.$$ 2>/dev/null; then
     bad "active MuliOS overlay files still reference KDE components:"
@@ -507,38 +522,12 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# niri config validation when a niri binary is available
-# ---------------------------------------------------------------------------
-NIRI_BIN=""
-if [[ -n "${MULIOS_NIRI_BIN:-}" && -x "${MULIOS_NIRI_BIN}" ]]; then
-    NIRI_BIN="$MULIOS_NIRI_BIN"
-elif [[ -x /usr/local/bin/niri ]]; then
-    NIRI_BIN=/usr/local/bin/niri
-elif command -v niri >/dev/null 2>&1; then
-    NIRI_BIN="$(command -v niri)"
-fi
-
-if [[ -n "$NIRI_BIN" ]]; then
-    for cfg in \
-        "$AIROOTFS/etc/skel/.config/niri/config.kdl" \
-        "$AIROOTFS/usr/share/mulios/niri/config.kdl"
-    do
-        if [[ -f "$cfg" ]] && "$NIRI_BIN" validate --config "$cfg" >/dev/null 2>&1; then
-            ok "niri config validates: $cfg"
-        else
-            bad "niri config is missing or invalid: $cfg"
-        fi
-    done
-else
-    ok "niri binary not available; skipped KDL validation"
-fi
-
-# ---------------------------------------------------------------------------
-# Contract checks that are clearer and safer in Python (TOML, AST, symlinks)
+# Current COSMIC/Settings/installer contract checks in Python
 # ---------------------------------------------------------------------------
 if command -v python3 >/dev/null 2>&1; then
     if ! MULIOS_TEST_ROOT="$ROOT" python3 - <<'PY'
 import ast
+import json
 import os
 import re
 import sys
@@ -563,7 +552,7 @@ def check(condition, ok_message, fail_message=None):
 def text(path):
     try:
         return path.read_text(encoding="utf-8-sig")
-    except FileNotFoundError:
+    except (FileNotFoundError, IsADirectoryError):
         return ""
 
 
@@ -579,26 +568,37 @@ packages = {
     if line.strip() and not line.strip().startswith("#")
 }
 required_packages = [
-    "niri-mulios", "aluminium", "essential-de", "greetd", "cage", "plymouth",
-    "thunar", "gvfs", "gvfs-mtp", "tumbler", "udisks2", "os-prober",
-    "intel-media-driver", "libva-intel-driver", "alsa-ucm-conf",
-    "bluez", "bluez-utils", "blueman",
+    "linux-mulios", "linux-mulios-profiles", "archiso", "mkinitcpio",
+    "grub", "efibootmgr", "os-prober",
+    "cosmic-session", "cosmic-greeter", "cosmic-settings-daemon",
+    "cosmic-settings", "cosmic-terminal", "cosmic-store", "cosmic-text-editor",
+    "cosmic-viewer", "cosmic-player", "cosmic-monitor", "cosmic-sound-theme",
+    "cosmic-theme-bundles", "xdg-desktop-portal-cosmic", "essential-de",
+    "vitrine", "greetd", "plymouth",
+    "xdg-desktop-portal", "xdg-desktop-portal-gtk", "gnome-keyring",
     "pipewire", "pipewire-pulse", "wireplumber",
     "networkmanager", "upower", "power-profiles-daemon", "brightnessctl",
-    "vitrine", "gstreamer", "gst-plugins-base", "gst-plugins-good",
+    "polkit", "polkit-gnome", "zenity", "xdg-utils", "xdg-terminal-exec",
+    "qt6-wayland", "wl-clipboard", "grim", "slurp", "mesa", "vulkan-swrast",
+    "webkit2gtk-4.1", "gstreamer", "gst-plugins-base", "gst-plugins-good",
     "gst-plugins-bad", "gst-plugins-ugly", "gst-libav", "gst-plugin-va",
-    "polkit", "polkit-gnome",
-    "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-desktop-portal-gnome",
-    "gnome-keyring", "zenity", "xdg-utils", "xdg-terminal-exec",
-    "qt6-wayland", "wl-clipboard", "grim", "slurp",
-    "xwayland-satellite", "vulkan-swrast", "mesa", "webkit2gtk-4.1",
+    "python", "pyside6", "jq", "unzip", "7zip", "fastfetch", "kitty", "git",
+    "intel-media-driver", "libva-intel-driver", "alsa-ucm-conf",
+    "bluez", "bluez-utils", "udisks2", "gvfs", "gvfs-mtp", "tumbler",
 ]
 missing_packages = sorted(p for p in required_packages if p not in packages)
 check(
     not missing_packages,
-    "Essential-DE, Aluminium, niri, greetd and required system integration packages are listed",
+    "COSMIC, Essential Desktop, greetd, Plymouth and required system packages are listed",
     "missing required packages in packages.x86_64: " + ", ".join(missing_packages),
 )
+
+for obsolete in ("niri-mulios", "aluminium", "cage", "xdg-desktop-portal-gnome"):
+    check(
+        obsolete not in packages,
+        f"retired package is no longer listed: {obsolete}",
+        f"retired pre-COSMIC package is still listed: {obsolete}",
+    )
 
 forbidden_pkg_re = re.compile(
     r"^(?:plasma(?:$|-)|kwin(?:$|-)|sddm(?:$|-)|kde(?:$|-)|kf6(?:-|$)|"
@@ -619,11 +619,12 @@ check(
 # --- profiledef file permissions and build script --------------------------
 profiledef = text(profile / "profiledef.sh")
 for permission_entry in (
-    '["/usr/local/bin/mulios-session"]="0:0:0755"',
-    '["/usr/local/bin/essential-session"]="0:0:0755"',
+    '["/usr/local/bin/mulios-installer"]="0:0:0755"',
+    '["/usr/local/bin/mulios-taskmanager"]="0:0:0755"',
+    '["/usr/bin/mulios-taskmanager"]="0:0:0755"',
+    '["/usr/local/bin/mulios-credits"]="0:0:0755"',
     '["/etc/polkit-1/rules.d/50-mulios-power.rules"]="0:0:0644"',
     '["/usr/local/bin/mulios-polkit-agent"]="0:0:0755"',
-    '["/usr/local/bin/mulios-logout"]="0:0:0755"',
     '["/usr/local/bin/mulios-first-pacman-sync"]="0:0:0755"',
     '["/etc/NetworkManager/dispatcher.d/90-mulios-first-sync"]="0:0:0755"',
 ):
@@ -646,9 +647,14 @@ check(
     "scripts/build.sh is not executable",
 )
 check(
-    "mkarchiso" in build_text and "refresh-local-repo" in build_text,
-    "scripts/build.sh runs local repository refresh and mkarchiso",
-    "scripts/build.sh no longer refreshes the local repository or invokes mkarchiso",
+    "mkarchiso" in build_text and "refresh-local-repo.sh" in build_text and "stage_profile" in build_text,
+    "scripts/build.sh refreshes the local repository, stages the profile and invokes mkarchiso",
+    "scripts/build.sh no longer refreshes the local repository, stages the profile or invokes mkarchiso",
+)
+check(
+    "MULIOS_RELEASE_BRANCH=" in build_text and "RELEASE_BRANCH" in build_text,
+    "scripts/build.sh writes the release branch into the ISO os-release",
+    "scripts/build.sh does not write MULIOS_RELEASE_BRANCH into os-release",
 )
 for forbidden_build_word in (
     "MULIOS_THEME_VARIANT", "kwin", "KWin", "glowbuild", "liquidbuild",
@@ -661,63 +667,90 @@ for forbidden_build_word in (
         f"scripts/build.sh still references KDE theme build input: {forbidden_build_word}",
     )
 
-packaging_vitrine = root / "packaging" / "vitrine" / "PKGBUILD"
+# --- current MuliOS-owned packaging ----------------------------------------
+profiles_pkgbuild = text(root / "packaging" / "linux-mulios-profiles" / "PKGBUILD")
 check(
-    packaging_vitrine.is_file(),
-    "Vitrine local package recipe exists",
-    "missing packaging/vitrine/PKGBUILD",
-)
-build_packages_text = text(root / "scripts" / "build-packages.sh")
-check(
-    "MULIOS_VITRINE_SRC" in build_packages_text and "vitrine" in build_packages_text,
-    "scripts/build-packages.sh builds the Vitrine package",
-    "scripts/build-packages.sh does not build vitrine",
-)
-essential_pkgbuild = text(root / "packaging" / "essential-de" / "PKGBUILD")
-check(
-    all(token in essential_pkgbuild for token in (
-        "--bin essential-lock", "--bin essential-pam-helper", "--bin essential-idle",
-        "--bin essential-widgets", "--bin essential-notifications",
-        "essential-pam-helper", "greeter/Cargo.toml", "essential-greeter",
-        "gstreamer", "pam", "bluez", "udisks2", "power-profiles-daemon",
+    all(token in profiles_pkgbuild for token in (
+        "pkgname=linux-mulios-profiles", "mulios-profile.py",
+        "/usr/bin/mulios-profile", "/usr/bin/mulios-benchmark",
+        "profile-schema.json", "builder", "mulios-profile.service",
+        "gamemode-hook", "gamemode.ini",
     )),
-    "essential-de PKGBUILD installs all Phase 8 binaries, the Essential Greeter and declares real dependencies",
-    "essential-de PKGBUILD is missing Phase 8 binaries, the Essential Greeter or dependencies",
+    "linux-mulios-profiles PKGBUILD installs the profile engine, schema, builder, service and gamemode hook",
+    "linux-mulios-profiles PKGBUILD is missing runtime profile engine pieces",
+)
+schema_path = root / "packaging" / "linux-mulios-profiles" / "profile-schema.json"
+try:
+    schema_data = json.loads(text(schema_path))
+    schema_ok = isinstance(schema_data, dict) and schema_data.get("schema_version") == 1 and "schedulers" in schema_data
+except (ValueError, TypeError):
+    schema_ok = False
+check(
+    schema_ok,
+    "linux-mulios-profiles profile-schema.json is valid schema version 1",
+    "linux-mulios-profiles profile-schema.json is missing or invalid",
+)
+profile_py = root / "packaging" / "linux-mulios-profiles" / "mulios-profile.py"
+try:
+    ast.parse(text(profile_py))
+    profile_py_ok = True
+except SyntaxError:
+    profile_py_ok = False
+check(
+    profile_py_ok and profile_py.is_file(),
+    "linux-mulios-profiles mulios-profile.py parses as Python",
+    "linux-mulios-profiles mulios-profile.py is missing or has a syntax error",
+)
+check(
+    not file_exists(ai / "usr" / "local" / "bin" / "mulios-profile")
+    and "linux-mulios-profiles" in packages,
+    "MuliOS profiles are provided by the packaged linux-mulios-profiles engine",
+)
+check(
+    not (root / "packaging" / "vitrine").exists()
+    and not (root / "packaging" / "essential-de").exists(),
+    "desktop application packaging is owned outside MuliOS-Arch",
+    "obsolete duplicate vitrine or essential-de packaging remains in MuliOS-Arch",
 )
 
 # --- greetd live session config --------------------------------------------
-greetd_path = ai / "etc/greetd/config.toml"
+greetd_path = ai / "etc/greetd/cosmic-greeter.toml"
 try:
     greetd = tomllib.loads(text(greetd_path))
 except Exception as exc:  # noqa: BLE001
     greetd = {}
-    check(False, "greetd live config is valid TOML", f"greetd live config is invalid TOML: {exc}")
+    check(False, "cosmic-greeter live config is valid TOML", f"cosmic-greeter live config is invalid TOML: {exc}")
 
 default_session = greetd.get("default_session", {}) if isinstance(greetd, dict) else {}
 initial_session = greetd.get("initial_session", {}) if isinstance(greetd, dict) else {}
 default_command = str(default_session.get("command", ""))
 initial_command = str(initial_session.get("command", ""))
 check(
-    "essential-greeter" in default_command
-    and "cage" in default_command
+    "cosmic-greeter-start" in default_command
+    and "cage" not in default_command
+    and "essential-greeter" not in default_command
     and "regreet" not in default_command
     and "tuigreet" not in default_command,
-    "greetd default_session runs Essential Greeter under Cage",
-    f"greetd default_session is not set up for cage + essential-greeter: {default_command!r}",
+    "greetd default_session runs cosmic-greeter without cage or legacy greeters",
+    f"greetd default_session is not the COSMIC Greeter: {default_command!r}",
 )
 check(
-    default_session.get("user") == "greeter",
-    "greetd default_session runs as the greeter user",
-    f"greetd default_session user is not greeter: {default_session.get('user')!r}",
+    default_session.get("user") == "cosmic-greeter",
+    "greetd default_session runs as the cosmic-greeter user",
+    f"greetd default_session user is not cosmic-greeter: {default_session.get('user')!r}",
 )
 check(
     initial_session.get("user") == "liveuser"
-    and "/usr/local/bin/essential-session" in initial_command
-    and "tuigreet" not in initial_command
-    and "regreet" not in initial_command,
-    "greetd live initial_session autologs liveuser into essential-session",
-    f"greetd initial_session is not the live autologin: user={initial_session.get('user')!r} command={initial_command!r}",
+    and initial_command == "/usr/local/bin/mulios-live-session",
+    "greetd live initial_session autologs liveuser into the COSMIC live session",
+    f"greetd initial_session is not the live COSMIC autologin: user={initial_session.get('user')!r} command={initial_command!r}",
 )
+check(
+    not (ai / "etc/greetd/config.toml").exists(),
+    "legacy /etc/greetd/config.toml is removed from the live overlay",
+    "legacy /etc/greetd/config.toml is still present",
+)
+
 power_rules = ai / "etc/polkit-1/rules.d/50-mulios-power.rules"
 check(
     power_rules.is_file()
@@ -734,9 +767,9 @@ check(
 dm = ai / "etc/systemd/system/display-manager.service"
 dm_target = os.readlink(dm) if dm.is_symlink() else ""
 check(
-    dm.is_symlink() and Path(dm_target).name == "greetd.service",
-    "display-manager.service points to greetd.service",
-    f"display-manager.service must be a symlink to greetd.service (got {dm_target!r})",
+    dm.is_symlink() and Path(dm_target).name == "cosmic-greeter.service",
+    "display-manager.service points to cosmic-greeter.service",
+    f"display-manager.service must be a symlink to cosmic-greeter.service (got {dm_target!r})",
 )
 
 check(
@@ -760,141 +793,149 @@ for service in (
         f"{service} enablement symlink is missing or wrong (got {target!r})",
     )
 
-# --- portals ----------------------------------------------------------------
+# --- portals and COSMIC session --------------------------------------------
 portal_conf = ai / "etc/xdg/xdg-desktop-portal/portals.conf"
-portal_text = text(portal_conf)
+if portal_conf.exists():
+    portal_text = text(portal_conf)
+    check(
+        "cosmic" in portal_text,
+        "desktop portal configuration selects the COSMIC backend",
+        "desktop portal configuration does not select the COSMIC backend",
+    )
+else:
+    check(
+        "xdg-desktop-portal-cosmic" in packages
+        and "xdg-desktop-portal" in packages
+        and "xdg-desktop-portal-gtk" in packages,
+        "COSMIC portal packages are selected without a conflicting portals.conf override",
+        "COSMIC portal packages are missing",
+    )
+
+live_session = text(ai / "usr/local/bin/mulios-live-session")
 check(
-    portal_conf.is_file()
-    and "[preferred]" in portal_text
-    and "gnome" in portal_text
-    and "gtk" in portal_text
-    and "gnome-keyring" in portal_text,
-    "desktop portal configuration selects gnome, gtk and gnome-keyring backends",
-    "desktop portal configuration is missing or lacks gnome/gtk/gnome-keyring backends",
+    "MULIOS_LIVE_SESSION=1" in live_session and "/usr/bin/start-cosmic" in live_session,
+    "mulios-live-session starts the COSMIC session",
+    "mulios-live-session does not start the COSMIC session",
+)
+for wrapper, target in (
+    ("cosmic-comp", "/usr/bin/cosmic-comp"),
+    ("cosmic-launcher", "/usr/bin/cosmic-launcher"),
+    ("cosmic-app-library", "/usr/bin/cosmic-app-library"),
+    ("cosmic-workspaces", "/usr/bin/cosmic-workspaces"),
+):
+    wrapper_text = text(ai / "usr/local/bin" / wrapper)
+    check(
+        target in wrapper_text,
+        f"{wrapper} wrapper invokes the packaged COSMIC binary",
+        f"{wrapper} wrapper does not invoke {target}",
+    )
+check(
+    "MULIOS_LIVE_SESSION" in text(ai / "usr/local/bin/cosmic-comp")
+    and "--no-xwayland" in text(ai / "usr/local/bin/cosmic-comp"),
+    "cosmic-comp wrapper applies the live-session XWayland policy",
+    "cosmic-comp wrapper does not apply the live-session XWayland policy",
 )
 
-# --- session/niri/essential configuration ------------------------------------
-niri_cfg_path = ai / "etc/skel/.config/niri/config.kdl"
-niri_cfg = text(niri_cfg_path)
-niri_active = "\n".join(re.sub(r"//.*$", "", line) for line in niri_cfg.splitlines())
-niri_spawns = [
-    line.strip() for line in niri_active.splitlines()
-    if line.strip().startswith("spawn-at-startup")
-]
+# --- skel and shell configuration ------------------------------------------
+for cfg_path in (
+    ai / "etc/skel/.config/fastfetch/config.jsonc",
+    ai / "etc/fastfetch/config.jsonc",
+):
+    try:
+        cfg_data = json.loads(text(cfg_path))
+        cfg_ok = (
+            isinstance(cfg_data, dict)
+            and isinstance(cfg_data.get("logo"), dict)
+            and cfg_data["logo"].get("source") == "/usr/share/mulios/fastfetch/logo.txt"
+            and isinstance(cfg_data.get("modules"), list)
+            and len(cfg_data["modules"]) > 0
+        )
+    except (ValueError, TypeError):
+        cfg_ok = False
+    check(
+        cfg_ok,
+        f"fastfetch config is valid JSON and uses the MuliOS logo: {cfg_path.relative_to(ai)}",
+        f"fastfetch config is invalid or lacks the MuliOS logo: {cfg_path.relative_to(ai)}",
+    )
 check(
-    "include" in niri_active and "essential-glass.kdl" in niri_active,
-    "niri config includes essential-glass.kdl",
-    "niri config does not include essential-glass.kdl",
+    (ai / "usr/share/mulios/fastfetch/logo.txt").is_file()
+    and (ai / "usr/share/mulios/fastfetch/logo.txt").stat().st_size > 0,
+    "MuliOS fastfetch logo is present and non-empty",
+    "MuliOS fastfetch logo is missing or empty",
 )
+kitty_cfg = text(ai / "etc/skel/.config/kitty/kitty.conf")
 check(
-    "include" in niri_active
-    and "aluminium-glass.kdl" in niri_active
-    and "essential-widgets-editor" in niri_active
-    and "essential-notifications" in niri_active
-    and "aluminium-glass" in niri_active
-    and re.search(r"aluminium-glass\s*\{\s*enabled\s+false", niri_active),
-    "niri config includes shared aluminium-glass.kdl, authorizes all shell layers and disables duplicate automatic glass",
-    "niri config lacks aluminium-glass include, shell layer authorization or automatic-glass exclusion",
+    len(kitty_cfg.strip()) > 0,
+    "default kitty configuration is present",
+    "default kitty configuration is missing or empty",
 )
-for spawn_token, label in (
-    ("essential-de", "Essential-DE shell"),
-    ("essential-notifications", "notification daemon"),
-    ("mulios-polkit-agent", "polkit authentication agent"),
-    ("essential-idle", "idle/lock manager"),
-    ("essential-widgets", "desktop widgets"),
-    ("blueman-applet", "Bluetooth tray applet"),
+for desktop_rel in (
+    "etc/skel/Desktop/mulios-installer.desktop",
+    "etc/skel/Desktop/taskmanager.desktop",
 ):
     check(
-        any(spawn_token in line for line in niri_spawns),
-        f"niri config starts {label} ({spawn_token})",
-        f"niri config has no spawn-at-startup entry for {spawn_token}",
-    )
-for legacy_token in ("mako", "swaylock", "swayidle"):
-    check(
-        legacy_token not in niri_active,
-        f"niri config no longer references legacy tool ({legacy_token})",
-        f"niri config still references legacy tool: {legacy_token}",
+        (ai / desktop_rel).is_file(),
+        f"live desktop shortcut exists: {desktop_rel}",
+        f"live desktop shortcut is missing: {desktop_rel}",
     )
 check(
-    "layer-rule" in niri_active
-    and "essential-panel" in niri_active
-    and "background-snapshot" in niri_active
-    and re.search(r"background-snapshot\s+true", niri_active),
-    "niri config enables background-snapshot for Essential-DE layer surfaces",
-    "niri config lacks the Essential-DE background-snapshot layer rule",
-)
-check(
-    "essential-settings" in niri_active
-    and "geometry-corner-radius" in niri_active
-    and "background-effect" in niri_active,
-    "niri config has the glass window rule for essential-settings",
-    "niri config lacks the essential-settings window rule",
-)
-check(
-    niri_active.count("geometry-corner-radius 22") >= 4
-    and niri_active.count("open-floating true") >= 4
-    and "essential-widgets" in niri_active,
-    "niri config rounds all windows with the shared 22px radius, opens them floating and includes widgets",
-    "niri config lacks global window rounding, floating windows or the widgets layer rule",
-)
-check(
-    "Mod+Return" in niri_active and "kitty" in niri_active,
-    "niri config binds Mod+Return to kitty",
-    "niri config does not bind Mod+Return to kitty",
-)
-check(
-    "Mod+D" in niri_active and "essential-de" in niri_active and "--launcher" in niri_active,
-    "niri config binds the Essential-DE launcher",
-    "niri config does not bind the Essential-DE launcher",
-)
-check(
-    "essential-de" in niri_active and "--lock" in niri_active and "quit" in niri_active,
-    "niri config binds the Essential lock screen and quit",
-    "niri config lacks the Essential lock or quit binds",
+    (ai / "etc/xdg/autostart/mulios-welcome.desktop").is_file()
+    and "mulios-changelog" in text(ai / "etc/xdg/autostart/mulios-welcome.desktop"),
+    "MuliOS welcome autostart entry launches the changelog application",
+    "MuliOS welcome autostart entry is missing or wrong",
 )
 
-glass_text = text(ai / "etc/skel/.config/niri/essential-glass.kdl")
-check(
-    "blur" in glass_text and "passes" in glass_text and "offset" in glass_text,
-    "essential-glass.kdl defines niri blur parameters",
-    "essential-glass.kdl is missing blur parameters",
-)
-
-fallback_cfg = ai / "usr/share/mulios/niri/config.kdl"
-fallback_text = text(fallback_cfg)
-check(
-    fallback_cfg.is_file() and "essential-de" in fallback_text,
-    "fallback niri config exists and starts Essential-DE",
-    "fallback niri config is missing or incomplete",
+# --- Plymouth logo and throbber theme --------------------------------------
+plymouth_dir = ai / "usr/share/plymouth/themes/mulios"
+plymouth_script = text(plymouth_dir / "mulios.script")
+plymouth_theme = text(plymouth_dir / "mulios.plymouth")
+plymouth_daemon = text(ai / "etc/plymouth/plymouthd.conf")
+plymouth_hook = text(ai / "etc/mkinitcpio.conf.d/archiso.conf")
+plymouth_plymouth = text(ai / "etc/mkinitcpio.conf.d/plymouth.conf")
+plymouth_assets_ok = all(
+    (plymouth_dir / f"throbber-{index:04d}.png").is_file()
+    and (plymouth_dir / f"throbber-{index:04d}.png").stat().st_size > 0
+    for index in range(1, 37)
 )
 check(
-    "essential-glass.kdl" not in fallback_text
-    or (fallback_cfg.parent / "essential-glass.kdl").is_file(),
-    "fallback niri config resolves its glass include when present",
-    "fallback niri config includes essential-glass.kdl but the fallback directory lacks it",
-)
-
-session_script = text(ai / "usr/local/bin/essential-session")
-check(
-    "niri-session" in session_script and "config.kdl" in session_script,
-    "essential-session starts niri-session and references the niri config",
-    "essential-session does not start niri-session or reference config.kdl",
+    "Theme=mulios" in plymouth_daemon
+    and "Name=MuliOS" in plymouth_theme
+    and "ModuleName=script" in plymouth_theme
+    and "ScriptFile=/usr/share/plymouth/themes/mulios/mulios.script" in plymouth_theme,
+    "Plymouth theme configuration selects the MuliOS script theme",
+    "Plymouth theme configuration is missing or incomplete",
 )
 check(
-    any(token in session_script for token in (
-        "niri validate", "config.kdl.broken", "/usr/share/mulios/niri/config.kdl",
-        "fallback", "Fallback",
-    )),
-    "essential-session handles niri config startup/recovery",
-    "essential-session lacks niri config startup/recovery handling",
+    "Window.SetBackgroundTopColor(0, 0, 0)" in plymouth_script
+    and "Window.SetBackgroundBottomColor(0, 0, 0)" in plymouth_script
+    and 'Image("logo.png")' in plymouth_script
+    and "for (i = 1; i <= 36; i++)" in plymouth_script
+    and "throbber-" in plymouth_script,
+    "Plymouth MuliOS theme intentionally renders the black background with logo and throbber animation",
+    "Plymouth MuliOS theme no longer renders the expected logo and throbber animation",
 )
 check(
-    "XDG_SESSION_DESKTOP=essential" in session_script
-    and "MuliOS Essential" not in session_script,
-    "essential-session uses the Essential desktop identity",
-    "essential-session still uses the old MuliOS Essential identity",
+    plymouth_assets_ok
+    and (plymouth_dir / "logo.png").is_file()
+    and (plymouth_dir / "logo.png").stat().st_size > 0,
+    "Plymouth logo and all 36 throbber frames are present and non-empty",
+    "Plymouth logo or throbber frames are missing or empty",
 )
-
+check(
+    "plymouth" in plymouth_hook
+    and "HOOKS=(base udev microcode modconf kms plymouth" in plymouth_hook
+    and "filesystems" in plymouth_hook
+    and "logo.png" in plymouth_hook
+    and "throbber-0001.png" in plymouth_hook
+    and "throbber-0036.png" in plymouth_hook,
+    "archiso mkinitcpio hook embeds the Plymouth theme assets",
+    "archiso mkinitcpio hook does not embed the Plymouth assets",
+)
+check(
+    plymouth_plymouth.strip() != "" and "Theme" not in plymouth_plymouth,
+    "Plymouth drop-in keeps the archiso hooks intact without overriding them",
+    "Plymouth mkinitcpio drop-in is missing or overrides the archiso config",
+)
 for plymouth_unit in ("plymouth-quit.service", "plymouth-quit-wait.service"):
     check(
         not (ai / "etc/systemd/system" / plymouth_unit).is_symlink(),
@@ -902,104 +943,7 @@ for plymouth_unit in ("plymouth-quit.service", "plymouth-quit-wait.service"):
         f"profile masks {plymouth_unit}; installed graphical greeter cannot start while plymouthd holds tty1",
     )
 
-# --- Essential-DE default look and layout ----------------------------------
-appearance_path = ai / "etc/skel/.config/essential-de/appearance.toml"
-layout_path = ai / "etc/skel/.config/essential-de/layout.toml"
-try:
-    appearance = tomllib.loads(text(appearance_path))
-except Exception as exc:  # noqa: BLE001
-    appearance = {}
-    check(False, "Essential-DE default appearance.toml is valid TOML",
-          f"appearance.toml is invalid TOML: {exc}")
-check(
-    appearance.get("mode") == "dark",
-    "MuliOS defaults Essential-DE to the dark palette on the dark Liquid Glass wallpaper",
-    f"appearance.toml mode is {appearance.get('mode')!r}, expected 'dark'",
-)
-check(
-    appearance.get("material") == "liquid_glass",
-    "MuliOS defaults Essential-DE to the Liquid Glass material",
-    f"appearance.toml material is {appearance.get('material')!r}, expected 'liquid_glass'",
-)
-try:
-    blur_value = float(appearance.get("blur", -1.0))
-except (TypeError, ValueError):
-    blur_value = -1.0
-check(
-    0.0 <= blur_value <= 0.05,
-    "Liquid Glass default blur slider matches the Liquid Glass preset",
-    f"appearance.toml blur is {appearance.get('blur')!r}, expected 0.0",
-)
-try:
-    transparency_value = float(appearance.get("transparency", 0.0))
-except (TypeError, ValueError):
-    transparency_value = 0.0
-check(
-    transparency_value >= 0.85,
-    "Liquid Glass default transparency is clear-lens",
-    f"appearance.toml transparency is {appearance.get('transparency')!r}, expected >= 0.85",
-)
-check(
-    appearance.get("hardware_acceleration") is True
-    and appearance.get("reduced_effects") is False
-    and appearance.get("fallback") == "auto",
-    "Essential-DE defaults to hardware acceleration with automatic fallback",
-    "appearance.toml hardware acceleration/fallback defaults are wrong",
-)
-
-try:
-    layout = tomllib.loads(text(layout_path))
-except Exception as exc:  # noqa: BLE001
-    layout = {}
-    check(False, "Essential-DE default layout.toml is valid TOML",
-          f"layout.toml is invalid TOML: {exc}")
-check(
-    layout.get("wallpaper") == "/usr/share/backgrounds/mulios/wallpaper.png",
-    "Essential-DE default layout uses the MuliOS wallpaper",
-    f"layout.toml wallpaper is {layout.get('wallpaper')!r}",
-)
-check(
-    isinstance(layout.get("monitors"), dict),
-    "Essential-DE default layout defines the monitors table",
-    "layout.toml has no monitors table",
-)
-wallpaper_path = ai / "etc/skel/.config/essential-de/wallpaper.toml"
-try:
-    wallpaper_cfg = tomllib.loads(text(wallpaper_path))
-except Exception as exc:  # noqa: BLE001
-    wallpaper_cfg = {}
-    check(False, "Essential-DE default wallpaper.toml is valid TOML",
-          f"wallpaper.toml is invalid TOML: {exc}")
-check(
-    wallpaper_cfg.get("mode") == "fill"
-    and wallpaper_cfg.get("image") == "/usr/share/backgrounds/mulios/wallpaper.png",
-    "MuliOS defaults Essential-DE wallpaper settings",
-    f"wallpaper.toml defaults are wrong: {wallpaper_cfg!r}",
-)
-widgets_path = ai / "etc/skel/.config/essential-de/widgets.toml"
-try:
-    widgets_cfg = tomllib.loads(text(widgets_path))
-except Exception as exc:  # noqa: BLE001
-    widgets_cfg = {}
-    check(False, "Essential-DE default widgets.toml is valid TOML",
-          f"widgets.toml is invalid TOML: {exc}")
-widgets = widgets_cfg.get("widgets", [])
-widget_kinds = {item.get("kind") for item in widgets if isinstance(item, dict)}
-check(
-    len(widgets) >= 2
-    and "clock" in widget_kinds
-    and "system_monitor" in widget_kinds,
-    "MuliOS defaults Essential-DE widgets (clock and system monitor)",
-    f"widgets.toml defaults are wrong: {widgets_cfg!r}",
-)
-logo = ai / "usr/share/essential-de/distros/mulios.png"
-check(
-    logo.is_file() and logo.stat().st_size > 0,
-    "MuliOS distribution logo is installed for Essential Settings",
-    "MuliOS distribution logo for Essential Settings is missing or empty",
-)
-
-# --- system helper scripts and desktop entries -----------------------------
+# --- system helper scripts and policy assets -------------------------------
 polkit_agent = text(ai / "usr/local/bin/mulios-polkit-agent")
 check(
     "polkit-gnome" in polkit_agent,
@@ -1020,43 +964,32 @@ check(
 check(
     not (ai / "etc/gtk-3.0/gtk.css").exists()
     and not (ai / "etc/skel/.config/gtk-3.0/gtk.css").exists(),
-    "global GTK CSS overrides are removed so blueman and other apps keep their UI",
+    "global GTK CSS overrides are removed so GTK applications keep their UI",
     "global GTK CSS overrides still affect every GTK application",
 )
 pacman_init = text(ai / "etc/systemd/system/pacman-init.service")
 check(
     re.search(r"(?m)^After=.*time-sync\.target", pacman_init) is None
+    and re.search(r"(?m)^Before=.*cosmic-greeter\.service", pacman_init) is not None
     and re.search(r"(?m)^Before=.*greetd\.service", pacman_init) is not None,
-    "pacman-init does not wait for time sync and finishes before the live session",
-    "pacman-init can stall on time-sync.target or race the live session",
-)
-logout_script = text(ai / "usr/local/bin/mulios-logout")
-check(
-    "niri" in logout_script or "loginctl" in logout_script,
-    "mulios-logout implements niri/logind session termination",
-    "mulios-logout does not implement session termination",
+    "pacman-init does not wait for time sync and finishes before cosmic-greeter/greetd",
+    "pacman-init can stall on time-sync.target or race cosmic-greeter/greetd",
 )
 
-lock_desktop = text(ai / "usr/share/applications/essential-lock.desktop")
-logout_desktop = text(ai / "usr/share/applications/essential-logout.desktop")
-wayland_desktop = text(ai / "usr/share/wayland-sessions/essential.desktop")
-check(
-    re.search(r"(?m)^Exec=essential-lock(?:\s|$)", lock_desktop) is not None,
-    "essential-lock.desktop launches essential-lock",
-    "essential-lock.desktop does not launch essential-lock",
-)
-check(
-    re.search(r"(?m)^Exec=/usr/local/bin/mulios-logout(?:\s|$)", logout_desktop) is not None,
-    "essential-logout.desktop launches mulios-logout",
-    "essential-logout.desktop does not launch /usr/local/bin/mulios-logout",
-)
-check(
-    re.search(r"(?m)^Name=Essential$", wayland_desktop) is not None
-    and re.search(r"(?m)^Exec=/usr/local/bin/essential-session(?:\s|$)", wayland_desktop) is not None
-    and not (ai / "usr/share/wayland-sessions/mulios-essential.desktop").exists(),
-    "essential.desktop launches Essential without MuliOS branding",
-    "essential.desktop is missing, misnamed or launches the old session",
-)
+for policy_file in (
+    "usr/share/mulios-policy/profiles.json",
+    "usr/share/mulios-policy/bundles.json",
+):
+    try:
+        policy_data = json.loads(text(ai / policy_file))
+        policy_ok = isinstance(policy_data, dict) and policy_data.get("schema_version") == 1
+    except (ValueError, TypeError):
+        policy_ok = False
+    check(
+        policy_ok,
+        f"System Policy Engine data is valid JSON: {policy_file}",
+        f"System Policy Engine data is missing or invalid: {policy_file}",
+    )
 
 credits_wrapper = text(ai / "usr/local/bin/mulios-credits")
 taskmanager_wrapper = text(ai / "usr/local/bin/mulios-taskmanager")
@@ -1074,9 +1007,10 @@ check(
 # --- MUpdate KDE-free contract ---------------------------------------------
 mupdate_text = text(ai / "usr/local/bin/mupdate")
 check(
-    "profile/airootfs/etc/greetd/config.toml" in mupdate_text,
-    "MUpdate protects the live greetd autologin configuration",
-    "MUpdate does not protect profile/airootfs/etc/greetd/config.toml",
+    "profile/airootfs/etc/greetd/cosmic-greeter.toml" in mupdate_text
+    and "profile/airootfs/etc/greetd/config.toml" in mupdate_text,
+    "MUpdate protects the live greetd cosmic-greeter and legacy config paths",
+    "MUpdate does not protect the live greetd configuration paths",
 )
 for forbidden_mupdate_token in (
     "sync_glow_material", "migrate_rounded_user_configs", "install-glow-material",
@@ -1100,10 +1034,11 @@ worker_py = text(installer_dir / "backend/native_installer_worker.py")
 readme = text(installer_dir / "README.md")
 
 check(
-    re.search(r"Essential[- ]DE", desktop_py, re.IGNORECASE) is not None
+    re.search(r"COSMIC", desktop_py, re.IGNORECASE) is not None
+    and re.search(r"Essential", desktop_py, re.IGNORECASE) is not None
     and not re.search(r"KWin|kwin|Better Blur|refresh_effects", desktop_py),
-    "installer desktop page describes the fixed Essential-DE desktop with no KWin effects",
-    "installer desktop page still references KWin effects or lacks Essential-DE",
+    "installer desktop page describes the fixed COSMIC + Essential DE desktop",
+    "installer desktop page does not describe COSMIC + Essential DE or references KWin",
 )
 check(
     "desktop_effect" not in summary_py and not re.search(r"KWin|kwin", summary_py),
@@ -1111,9 +1046,12 @@ check(
     "installer summary still contains desktop effect or KWin fields",
 )
 check(
-    re.search(r"Essential[- ]DE", readme, re.IGNORECASE) is not None and "niri" in readme.lower(),
-    "installer README describes the Essential-DE + niri installation",
-    "installer README was not updated for Essential-DE + niri",
+    "COSMIC" in readme
+    and "cosmic-greeter" in readme
+    and "greetd" in readme
+    and "niri" not in readme.lower(),
+    "installer README describes the COSMIC + cosmic-greeter installation",
+    "installer README is not updated for the COSMIC + cosmic-greeter installation",
 )
 
 try:
@@ -1129,9 +1067,10 @@ try:
     settings_repr = ast.unparse(settings_value) if settings_value is not None else ""
     check(
         bool(settings_repr) and "essential" in settings_repr.lower()
+        and "cosmic" in settings_repr.lower()
         and "kde" not in settings_repr.lower() and "plasma" not in settings_repr.lower(),
-        "installer settings list Essential-DE as the only desktop environment",
-        f"DESKTOP_ENVIRONMENTS is not fixed to Essential-DE: {settings_repr!r}",
+        "installer settings list COSMIC with Essential DE as the only desktop environment",
+        f"DESKTOP_ENVIRONMENTS is not fixed to COSMIC + Essential DE: {settings_repr!r}",
     )
 except SyntaxError as exc:
     check(False, "installer settings.py parses", f"installer settings.py syntax error: {exc}")
@@ -1177,7 +1116,7 @@ try:
     missing_functions = [name for name in required_worker_functions if name not in worker_functions]
     check(
         not missing_functions,
-        "installer worker implements Essential-DE configuration methods",
+        "installer worker implements COSMIC + Essential customization methods",
         "installer worker is missing methods: " + ", ".join(missing_functions),
     )
     for removed_function in (
@@ -1210,22 +1149,40 @@ try:
         "installer worker pacman_install still requests KDE packages: "
         + ", ".join(sorted(pacman_bad_packages)),
     )
-    greeter_strings = [
-        node.value for node in ast.walk(worker_tree)
-        if isinstance(node, ast.Constant) and isinstance(node.value, str)
-        and ("essential-greeter" in node.value or "regreet" in node.value or "cage" in node.value)
-    ]
     check(
-        any("cage" in value and "essential-greeter" in value
-            and "regreet" not in value and "tuigreet" not in value
-            for value in greeter_strings),
-        "installer worker writes a graphical cage + Essential Greeter command",
-        "installer worker has no graphical cage + Essential Greeter command",
+        "cosmic-greeter-start" in worker_py
+        and "cosmic-greeter.service" in worker_py
+        and "GREETER_CONFIG_TOML" in worker_py
+        and "essential-greeter" not in worker_py
+        and "cage" not in worker_py,
+        "installer worker writes the COSMIC Greeter login config and display manager alias",
+        "installer worker lacks the COSMIC Greeter config, display manager alias or contains legacy greeter code",
     )
     check(
-        all("initial_session" not in value for value in greeter_strings),
-        "installed greetd configuration has no live initial_session autologin",
-        "installed greetd configuration still includes initial_session autologin",
+        "cosmic-greeter.toml" in worker_py
+        and "/usr/lib/systemd/system/cosmic-greeter.service" in worker_py,
+        "installer worker targets /etc/greetd/cosmic-greeter.toml and cosmic-greeter.service",
+        "installer worker does not target the COSMIC Greeter paths",
+    )
+    check(
+        "systemctl" in worker_py
+        and re.search(r'enable.{0,200}cosmic-greeter', worker_py, re.DOTALL) is not None,
+        "installer enables cosmic-greeter as the display manager",
+        "installer does not enable cosmic-greeter",
+    )
+    for service_token in (
+        "cosmic-session", "cosmic-greeter", "cosmic-comp", "cosmic-panel",
+        "essential-de", "vitrine", "plymouth", "greetd",
+    ):
+        check(
+            f'"{service_token}"' in worker_py or f"'{service_token}'" in worker_py,
+            f"installer verifies or installs required package: {service_token}",
+            f"installer worker does not reference required package: {service_token}",
+        )
+    check(
+        "update-desktop-database" in worker_py and "kbuildsycoca" not in worker_py and "ksycoca" not in worker_py,
+        "installer finalize refreshes the desktop database without KDE caches",
+        "installer finalize still uses KDE caches or lacks update-desktop-database",
     )
     check(
         "driver_packages_for_lspci" in worker_py
@@ -1262,12 +1219,6 @@ check(
     "desktop installer shortcut uses the privileged launcher silently",
     "desktop installer shortcut is not the privileged Terminal=false launcher",
 )
-check(
-    not (ai / "usr/share/wayland-sessions/mulios-essential.desktop").exists()
-    and "MuliOS Essential" not in text(ai / "usr/local/bin/essential-session"),
-    "Essential naming is no longer tied to MuliOS",
-    "old MuliOS Essential naming remains",
-)
 for boot_name in (
     "grub/grub.cfg",
     "grub/loopback.cfg",
@@ -1284,14 +1235,6 @@ for boot_name in (
         f"live boot hides command lines behind the black screen: {boot_name}",
         f"live boot still shows command lines: {boot_name}",
     )
-plymouth_script = text(ai / "usr/share/plymouth/themes/mulios/mulios.script")
-check(
-    "Window.SetBackgroundTopColor(0, 0, 0)" in plymouth_script
-    and "Window.SetBackgroundBottomColor(0, 0, 0)" in plymouth_script
-    and "Image(" not in plymouth_script,
-    "Plymouth theme is a plain black screen with no command line or logo",
-    "Plymouth theme is not a plain black screen",
-)
 check(
     "efibootmgr" in worker_py
     and "--bootorder" in worker_py
@@ -1309,32 +1252,10 @@ check(
     "installer installs the quiet Plymouth cmdline and hook",
     "installer does not configure the quiet installed boot",
 )
-
 check(
     "self.configure_installed_essential(" in worker_py,
-    "installer create_user applies the installed Essential-DE configuration",
+    "installer create_user applies the installed Essential configuration",
     "installer create_user does not call configure_installed_essential",
-)
-check(
-    "etc/greetd/config.toml" in worker_py,
-    "installer writes the installed greetd configuration",
-    "installer worker does not reference etc/greetd/config.toml",
-)
-check(
-    re.search(r"enable.{0,120}greetd", worker_py, re.DOTALL) is not None,
-    "installer enables greetd as the display manager",
-    "installer does not enable greetd",
-)
-for service_token in ("essential-de", "niri-mulios", "vitrine"):
-    check(
-        service_token in worker_py,
-        f"installer verifies required desktop package: {service_token}",
-        f"installer worker does not verify required desktop package: {service_token}",
-    )
-check(
-    "update-desktop-database" in worker_py and "kbuildsycoca" not in worker_py and "ksycoca" not in worker_py,
-    "installer finalize refreshes the desktop database without KDE caches",
-    "installer finalize still uses KDE caches or lacks update-desktop-database",
 )
 for forbidden_worker_token in (
     "configure_installed_plasma", "install_desktop_effect", "configure_desktop_effect",
@@ -1356,7 +1277,7 @@ PY
 fi
 
 # ---------------------------------------------------------------------------
-# Flush scan, check result
+# Check result
 # ---------------------------------------------------------------------------
 if [[ "$fail" -ne 0 ]]; then
     echo "Static checks failed."

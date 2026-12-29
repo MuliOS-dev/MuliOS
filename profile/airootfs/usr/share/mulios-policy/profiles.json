@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "profiles": {
+    "balanced": {
+      "description": "Do not force settings. Keep the current kernel and CPU governor defaults.",
+      "sysctl": {}
+    },
+    "interactive": {
+      "description": "Prefer lower latency when the CPU exposes the performance governor and the kernel exposes vm.swappiness.",
+      "cpu_governor": "performance",
+      "sysctl": {
+        "vm.swappiness": 10
+      }
+    },
+    "powersave": {
+      "description": "Prefer the powersave CPU governor when the CPU exposes it.",
+      "cpu_governor": "powersave",
+      "sysctl": {}
+    }
+  }
+}

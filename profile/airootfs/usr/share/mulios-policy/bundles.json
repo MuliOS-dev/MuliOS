@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "bundles": {
+    "essential-desktop": {
+      "description": "Install the Essential Desktop metapackage from the configured package repositories.",
+      "packages": ["essential-desktop"]
+    },
+    "development": {
+      "description": "Install basic development tools from the configured package repositories.",
+      "packages": ["git", "base-devel"]
+    }
+  }
+}

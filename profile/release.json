@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "version": "26.12.29-stable",
+  "channel": "stable",
+  "min_mupdate": "a1.1.0",
+  "desktop": {
+    "id": "essential",
+    "min_essential_version": "0.1.0"
+  },
+  "kernel": {
+    "package": "linux-mulios",
+    "release": "7.3.10-MULIOS",
+    "profiles_package": "linux-mulios-profiles",
+    "allow_profile_to_universal": true
+  },
+  "supported_arch": ["x86_64"],
+  "supported_filesystems": ["btrfs", "ext4", "xfs"],
+  "supported_desktop_migrations": ["kde-plasma->essential", "cosmic->essential"],
+  "required_packages": [],
+  "install_packages": [],
+  "notes": [
+    "Release metadata consumed by MUpdate before a system release migration.",
+    "Update version and kernel fields together with profile/version and release tags."
+  ]
+}

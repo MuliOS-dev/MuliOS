@@ -1,18 +1,22 @@
-$[2]                              #    
-$[2]   =                         ##   
-$[2]  ==                        ####  
-$[2] =====                    ####### 
-$[2]========               ###########
-$[2]===========         ##############
-$[2]=============     ################
-$[2]==============   #################
-$[2]==============  ##################
-$[2]  ======== === ####### ########## 
-$[2]   =========== ##### ############ 
-$[2]      ======== #### ###########   
-$[2]          ==== ##############     
-$[2]            == #  #########       
-$[2]             =   ######           
-$[2]                ###               
-$[2]               ##                 
-$[2]               #                  
+                                      $2|
+                                      $2MM
+   $1ML                                $2qMMM
+  $1MMM_                             $2_MMMMMM
+ $1MMMMMM_                         $2_MMMMMMMMM
+$1qMMMMMMMMq_                  $2_,qMMMMMMMMMMM
+$1MMMMMMMMMMMMM,            $2_aMMMMMMMMMMMMMMMM
+$1MMMMMM,"MMMMMMMq        $2,MMMMMMMMMM"qMMMMMMM
+$1MMMMMMMM_MMMMMMMM     $2,MMMMMMMMMMF_MMMMMMMMM
+$1JMMMMMMMMq MMMMMMM   $2qMMMMMMMMMM pMMMMMMMMMM
+ $1MMMMMMMMMM_^MMMMM   $2MMMMMMMMM`_MMMMMMMMMMML
+  $1"MMMMMMMMMM "MMML $2MMMMMMMM` aMMMMMMMMMMMM
+    $1MMMMMMMMMM_ MML $2MMMMMM^ ,MMMMMMMMMMMMM
+      $1"MMMMMMMM, M  $2MMMMF _MMMMMMMMMMMMMM
+         $1`"MMMMM,   $2MMM^ qMMMMMMMMMMMMM^
+              $1"MM   $2MM  MMMMMMMMMMMMM^
+                $1"M  $2J  MMMMMMMMMMM"
+                 $1^    $2MMMMMMM"`
+                     $2qMMM"`
+                     $2MM`
+                    $2q"
+                    $2'

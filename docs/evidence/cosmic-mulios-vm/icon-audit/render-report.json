@@ -1,0 +1,5911 @@
+{
+  "total_svg": 964,
+  "rendered": 964,
+  "failures": [],
+  "sheets": [
+    "scalable-actions-1.png",
+    "scalable-apps-1.png",
+    "scalable-apps-2.png",
+    "scalable-categories-1.png",
+    "scalable-devices-1.png",
+    "scalable-emblems-1.png",
+    "scalable-mimetypes-1.png",
+    "scalable-mimetypes-2.png",
+    "scalable-places-1.png",
+    "scalable-status-1.png",
+    "scalable-status-2.png",
+    "scalable-status-3.png",
+    "symbolic-actions-1.png",
+    "symbolic-actions-2.png",
+    "symbolic-actions-3.png",
+    "symbolic-apps-1.png",
+    "symbolic-apps-2.png",
+    "symbolic-categories-1.png",
+    "symbolic-devices-1.png",
+    "symbolic-emblems-1.png",
+    "symbolic-mimetypes-1.png",
+    "symbolic-places-1.png",
+    "symbolic-status-1.png",
+    "symbolic-status-2.png",
+    "symbolic-status-3.png",
+    "symbolic-status-4.png"
+  ],
+  "min_ink": [
+    {
+      "file": "symbolic/actions/list-remove-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.05047,
+      "bytes": 379
+    },
+    {
+      "file": "symbolic/actions/window-minimize-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.05047,
+      "bytes": 379
+    },
+    {
+      "file": "symbolic/emblems/emblem-important-symbolic.svg",
+      "group": "symbolic/emblems",
+      "ink": 0.05475,
+      "bytes": 597
+    },
+    {
+      "file": "symbolic/status/network-wireless-signal-none-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.0558,
+      "bytes": 773
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-display-brightness-off-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.06038,
+      "bytes": 1453
+    },
+    {
+      "file": "symbolic/status/display-brightness-off-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.06038,
+      "bytes": 1453
+    },
+    {
+      "file": "symbolic/actions/view-more-horizontal-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.06585,
+      "bytes": 738
+    },
+    {
+      "file": "symbolic/actions/view-more-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.06585,
+      "bytes": 693
+    },
+    {
+      "file": "symbolic/status/network-wired-acquiring-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.06585,
+      "bytes": 738
+    },
+    {
+      "file": "symbolic/actions/pan-start-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.0756,
+      "bytes": 595
+    },
+    {
+      "file": "symbolic/actions/pan-up-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.07566,
+      "bytes": 595
+    },
+    {
+      "file": "symbolic/actions/pan-end-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.07574,
+      "bytes": 613
+    },
+    {
+      "file": "symbolic/actions/pan-down-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.07587,
+      "bytes": 612
+    },
+    {
+      "file": "symbolic/status/network-wireless-signal-weak-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.07589,
+      "bytes": 759
+    },
+    {
+      "file": "symbolic/actions/format-text-italic-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.07633,
+      "bytes": 692
+    }
+  ],
+  "stats": [
+    {
+      "file": "scalable/actions/appointment-new.svg",
+      "group": "scalable/actions",
+      "ink": 0.72733,
+      "bytes": 6385
+    },
+    {
+      "file": "scalable/actions/date.svg",
+      "group": "scalable/actions",
+      "ink": 0.72733,
+      "bytes": 6372
+    },
+    {
+      "file": "scalable/actions/document-print-preview.svg",
+      "group": "scalable/actions",
+      "ink": 0.72733,
+      "bytes": 4142
+    },
+    {
+      "file": "scalable/actions/edit-clear.svg",
+      "group": "scalable/actions",
+      "ink": 0.72733,
+      "bytes": 3558
+    },
+    {
+      "file": "scalable/actions/edit-paste.svg",
+      "group": "scalable/actions",
+      "ink": 0.72733,
+      "bytes": 3541
+    },
+    {
+      "file": "scalable/actions/help-about.svg",
+      "group": "scalable/actions",
+      "ink": 0.72733,
+      "bytes": 3314
+    },
+    {
+      "file": "scalable/actions/mail-forward.svg",
+      "group": "scalable/actions",
+      "ink": 0.72733,
+      "bytes": 3029
+    },
+    {
+      "file": "scalable/actions/mail-mark-important.svg",
+      "group": "scalable/actions",
+      "ink": 0.72733,
+      "bytes": 3806
+    },
+    {
+      "file": "scalable/actions/mail-mark-junk.svg",
+      "group": "scalable/actions",
+      "ink": 0.72733,
+      "bytes": 3727
+    },
+    {
+      "file": "scalable/actions/mail-mark-notjunk.svg",
+      "group": "scalable/actions",
+      "ink": 0.72733,
+      "bytes": 3358
+    },
+    {
+      "file": "scalable/actions/mail-mark-read.svg",
+      "group": "scalable/actions",
+      "ink": 0.72733,
+      "bytes": 3358
+    },
+    {
+      "file": "scalable/actions/mail-mark-unread.svg",
+      "group": "scalable/actions",
+      "ink": 0.72733,
+      "bytes": 3806
+    },
+    {
+      "file": "scalable/actions/mail-reply-all.svg",
+      "group": "scalable/actions",
+      "ink": 0.72733,
+      "bytes": 3520
+    },
+    {
+      "file": "scalable/actions/mail-send-receive.svg",
+      "group": "scalable/actions",
+      "ink": 0.72733,
+      "bytes": 3788
+    },
+    {
+      "file": "scalable/actions/process-stop.svg",
+      "group": "scalable/actions",
+      "ink": 0.72733,
+      "bytes": 3727
+    },
+    {
+      "file": "scalable/actions/system-lock-screen.svg",
+      "group": "scalable/actions",
+      "ink": 0.72733,
+      "bytes": 2971
+    },
+    {
+      "file": "scalable/actions/system-log-out.svg",
+      "group": "scalable/actions",
+      "ink": 0.72733,
+      "bytes": 3530
+    },
+    {
+      "file": "scalable/actions/system-reboot.svg",
+      "group": "scalable/actions",
+      "ink": 0.72733,
+      "bytes": 3395
+    },
+    {
+      "file": "scalable/actions/system-shutdown.svg",
+      "group": "scalable/actions",
+      "ink": 0.72733,
+      "bytes": 3176
+    },
+    {
+      "file": "scalable/actions/system-suspend.svg",
+      "group": "scalable/actions",
+      "ink": 0.72733,
+      "bytes": 3015
+    },
+    {
+      "file": "scalable/actions/view-refresh.svg",
+      "group": "scalable/actions",
+      "ink": 0.72733,
+      "bytes": 3395
+    },
+    {
+      "file": "scalable/actions/zoom-in.svg",
+      "group": "scalable/actions",
+      "ink": 0.72733,
+      "bytes": 3644
+    },
+    {
+      "file": "scalable/actions/zoom-original.svg",
+      "group": "scalable/actions",
+      "ink": 0.72733,
+      "bytes": 3951
+    },
+    {
+      "file": "scalable/actions/zoom-out.svg",
+      "group": "scalable/actions",
+      "ink": 0.72733,
+      "bytes": 3336
+    },
+    {
+      "file": "scalable/apps/accessories-calculator.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3588
+    },
+    {
+      "file": "scalable/apps/accessories-character-map.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3903
+    },
+    {
+      "file": "scalable/apps/accessories-clock.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 2944
+    },
+    {
+      "file": "scalable/apps/accessories-dictionary.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3210
+    },
+    {
+      "file": "scalable/apps/accessories-screenshot.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 4955
+    },
+    {
+      "file": "scalable/apps/accessories-text-editor.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3589
+    },
+    {
+      "file": "scalable/apps/addressbook.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3047
+    },
+    {
+      "file": "scalable/apps/application-default.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3560
+    },
+    {
+      "file": "scalable/apps/application-font.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3903
+    },
+    {
+      "file": "scalable/apps/applications-accessibility.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 2867
+    },
+    {
+      "file": "scalable/apps/avatar-default.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3070
+    },
+    {
+      "file": "scalable/apps/chat.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3078
+    },
+    {
+      "file": "scalable/apps/cheese.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3617
+    },
+    {
+      "file": "scalable/apps/disk-usage-analyzer.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 2890
+    },
+    {
+      "file": "scalable/apps/disks.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3229
+    },
+    {
+      "file": "scalable/apps/document-viewer.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 4142
+    },
+    {
+      "file": "scalable/apps/firmware-manager.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3196
+    },
+    {
+      "file": "scalable/apps/help-browser.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3541
+    },
+    {
+      "file": "scalable/apps/help-contents.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3210
+    },
+    {
+      "file": "scalable/apps/help-faq.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3541
+    },
+    {
+      "file": "scalable/apps/mail-archive-app.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3304
+    },
+    {
+      "file": "scalable/apps/mulios-installer.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3340
+    },
+    {
+      "file": "scalable/apps/mulios-mupdate.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3396
+    },
+    {
+      "file": "scalable/apps/multimedia-audio-player.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 2931
+    },
+    {
+      "file": "scalable/apps/multimedia-equalizer.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 4508
+    },
+    {
+      "file": "scalable/apps/multimedia-photo-manager.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3775
+    },
+    {
+      "file": "scalable/apps/multimedia-photo-viewer.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3332
+    },
+    {
+      "file": "scalable/apps/multimedia-video-player.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 6203
+    },
+    {
+      "file": "scalable/apps/multimedia-volume-control.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 4174
+    },
+    {
+      "file": "scalable/apps/office-calendar.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 5884
+    },
+    {
+      "file": "scalable/apps/password-manager.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3522
+    },
+    {
+      "file": "scalable/apps/preferences-X11-applications.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3680
+    },
+    {
+      "file": "scalable/apps/preferences-about.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3314
+    },
+    {
+      "file": "scalable/apps/preferences-appearance.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3607
+    },
+    {
+      "file": "scalable/apps/preferences-applications.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3560
+    },
+    {
+      "file": "scalable/apps/preferences-bluetooth.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 2754
+    },
+    {
+      "file": "scalable/apps/preferences-date-and-time.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 2944
+    },
+    {
+      "file": "scalable/apps/preferences-default-applications.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3560
+    },
+    {
+      "file": "scalable/apps/preferences-desktop-accessibility.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 2867
+    },
+    {
+      "file": "scalable/apps/preferences-desktop-keyboard.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 7856
+    },
+    {
+      "file": "scalable/apps/preferences-desktop-locale.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 5104
+    },
+    {
+      "file": "scalable/apps/preferences-desktop-screensaver.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3015
+    },
+    {
+      "file": "scalable/apps/preferences-desktop-wallpaper.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3332
+    },
+    {
+      "file": "scalable/apps/preferences-desktop.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 4508
+    },
+    {
+      "file": "scalable/apps/preferences-displays.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3465
+    },
+    {
+      "file": "scalable/apps/preferences-dock.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3229
+    },
+    {
+      "file": "scalable/apps/preferences-input-devices.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 7856
+    },
+    {
+      "file": "scalable/apps/preferences-mouse.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 4215
+    },
+    {
+      "file": "scalable/apps/preferences-network-and-wireless.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3636
+    },
+    {
+      "file": "scalable/apps/preferences-panel.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3680
+    },
+    {
+      "file": "scalable/apps/preferences-power-and-battery.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3913
+    },
+    {
+      "file": "scalable/apps/preferences-region-and-language.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 5104
+    },
+    {
+      "file": "scalable/apps/preferences-sound.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 4174
+    },
+    {
+      "file": "scalable/apps/preferences-startup-applications.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 6596
+    },
+    {
+      "file": "scalable/apps/preferences-system-and-accounts.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3084
+    },
+    {
+      "file": "scalable/apps/preferences-time-and-language.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 5104
+    },
+    {
+      "file": "scalable/apps/preferences-touchpad.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3229
+    },
+    {
+      "file": "scalable/apps/preferences-updates-and-recovery.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3395
+    },
+    {
+      "file": "scalable/apps/preferences-users.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3292
+    },
+    {
+      "file": "scalable/apps/preferences-vpn.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3522
+    },
+    {
+      "file": "scalable/apps/preferences-window-management.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3680
+    },
+    {
+      "file": "scalable/apps/preferences-wired.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3234
+    },
+    {
+      "file": "scalable/apps/preferences-wireless.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3636
+    },
+    {
+      "file": "scalable/apps/preferences-workspaces.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 2976
+    },
+    {
+      "file": "scalable/apps/preferences-x11-applications-compatibility.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3680
+    },
+    {
+      "file": "scalable/apps/setroubleshoot_icon.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3251
+    },
+    {
+      "file": "scalable/apps/sparkleshare.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3467
+    },
+    {
+      "file": "scalable/apps/system-file-manager.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 2917
+    },
+    {
+      "file": "scalable/apps/system-software-install.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 2949
+    },
+    {
+      "file": "scalable/apps/system-users.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3292
+    },
+    {
+      "file": "scalable/apps/user-info.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 2867
+    },
+    {
+      "file": "scalable/apps/utilities-system-monitor.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 3090
+    },
+    {
+      "file": "scalable/apps/utilities-terminal.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 2991
+    },
+    {
+      "file": "scalable/apps/utilities-tweak-tool.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 4508
+    },
+    {
+      "file": "scalable/apps/vitrine.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 2949
+    },
+    {
+      "file": "scalable/apps/weather.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 4234
+    },
+    {
+      "file": "scalable/apps/web-browser.svg",
+      "group": "scalable/apps",
+      "ink": 0.72733,
+      "bytes": 5104
+    },
+    {
+      "file": "scalable/categories/applications-engineering.svg",
+      "group": "scalable/categories",
+      "ink": 0.72733,
+      "bytes": 4029
+    },
+    {
+      "file": "scalable/categories/applications-games.svg",
+      "group": "scalable/categories",
+      "ink": 0.72733,
+      "bytes": 4150
+    },
+    {
+      "file": "scalable/categories/applications-graphics.svg",
+      "group": "scalable/categories",
+      "ink": 0.72733,
+      "bytes": 3607
+    },
+    {
+      "file": "scalable/categories/applications-multimedia.svg",
+      "group": "scalable/categories",
+      "ink": 0.72733,
+      "bytes": 6203
+    },
+    {
+      "file": "scalable/categories/applications-science.svg",
+      "group": "scalable/categories",
+      "ink": 0.72733,
+      "bytes": 3173
+    },
+    {
+      "file": "scalable/categories/applications-system.svg",
+      "group": "scalable/categories",
+      "ink": 0.72733,
+      "bytes": 4072
+    },
+    {
+      "file": "scalable/categories/applications-utilities.svg",
+      "group": "scalable/categories",
+      "ink": 0.72733,
+      "bytes": 4029
+    },
+    {
+      "file": "scalable/categories/applications-video.svg",
+      "group": "scalable/categories",
+      "ink": 0.72733,
+      "bytes": 6203
+    },
+    {
+      "file": "scalable/categories/preferences-desktop-online-accounts.svg",
+      "group": "scalable/categories",
+      "ink": 0.72733,
+      "bytes": 2747
+    },
+    {
+      "file": "scalable/categories/preferences-other.svg",
+      "group": "scalable/categories",
+      "ink": 0.72733,
+      "bytes": 4508
+    },
+    {
+      "file": "scalable/categories/preferences-system.svg",
+      "group": "scalable/categories",
+      "ink": 0.72733,
+      "bytes": 4072
+    },
+    {
+      "file": "scalable/categories/slideshow.svg",
+      "group": "scalable/categories",
+      "ink": 0.72733,
+      "bytes": 2895
+    },
+    {
+      "file": "scalable/categories/system-help.svg",
+      "group": "scalable/categories",
+      "ink": 0.72733,
+      "bytes": 3541
+    },
+    {
+      "file": "scalable/devices/audio-card-usb.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3349
+    },
+    {
+      "file": "scalable/devices/audio-card.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3563
+    },
+    {
+      "file": "scalable/devices/audio-headphones.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3518
+    },
+    {
+      "file": "scalable/devices/audio-headset.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3518
+    },
+    {
+      "file": "scalable/devices/audio-input-microphone.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3411
+    },
+    {
+      "file": "scalable/devices/audio-speaker-testing.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 4174
+    },
+    {
+      "file": "scalable/devices/audio-speaker.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 2937
+    },
+    {
+      "file": "scalable/devices/audio-speakers.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3563
+    },
+    {
+      "file": "scalable/devices/audio-subwoofer-testing.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 2937
+    },
+    {
+      "file": "scalable/devices/audio-subwoofer.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 2937
+    },
+    {
+      "file": "scalable/devices/battery.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 4138
+    },
+    {
+      "file": "scalable/devices/bluetooth.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 2754
+    },
+    {
+      "file": "scalable/devices/camera-photo.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3617
+    },
+    {
+      "file": "scalable/devices/camera-video.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3026
+    },
+    {
+      "file": "scalable/devices/camera-web.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3495
+    },
+    {
+      "file": "scalable/devices/computer.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3465
+    },
+    {
+      "file": "scalable/devices/display-projector.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3026
+    },
+    {
+      "file": "scalable/devices/display.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3465
+    },
+    {
+      "file": "scalable/devices/drive-harddisk-ieee1394.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3229
+    },
+    {
+      "file": "scalable/devices/drive-harddisk-solidstate.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3229
+    },
+    {
+      "file": "scalable/devices/drive-harddisk-system.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3229
+    },
+    {
+      "file": "scalable/devices/drive-harddisk-usb.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3349
+    },
+    {
+      "file": "scalable/devices/drive-harddisk.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3229
+    },
+    {
+      "file": "scalable/devices/drive-multidisk.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3862
+    },
+    {
+      "file": "scalable/devices/drive-optical.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 2830
+    },
+    {
+      "file": "scalable/devices/drive-removable-media.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3349
+    },
+    {
+      "file": "scalable/devices/input-dialpad.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 4285
+    },
+    {
+      "file": "scalable/devices/input-gaming.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 4150
+    },
+    {
+      "file": "scalable/devices/input-keyboard.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 7856
+    },
+    {
+      "file": "scalable/devices/input-mouse.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 4215
+    },
+    {
+      "file": "scalable/devices/input-tablet.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3384
+    },
+    {
+      "file": "scalable/devices/input-touchpad.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3229
+    },
+    {
+      "file": "scalable/devices/laptop.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3093
+    },
+    {
+      "file": "scalable/devices/media-flash.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3349
+    },
+    {
+      "file": "scalable/devices/media-floppy.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3349
+    },
+    {
+      "file": "scalable/devices/media-optical.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 2830
+    },
+    {
+      "file": "scalable/devices/media-removable.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3349
+    },
+    {
+      "file": "scalable/devices/media-tape.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3302
+    },
+    {
+      "file": "scalable/devices/media-zip.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3156
+    },
+    {
+      "file": "scalable/devices/multimedia-player.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3328
+    },
+    {
+      "file": "scalable/devices/payment-card.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3042
+    },
+    {
+      "file": "scalable/devices/phone.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3234
+    },
+    {
+      "file": "scalable/devices/printer-network.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3821
+    },
+    {
+      "file": "scalable/devices/printer.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3821
+    },
+    {
+      "file": "scalable/devices/scanner.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3951
+    },
+    {
+      "file": "scalable/devices/sim-card.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3042
+    },
+    {
+      "file": "scalable/devices/smartphone.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3234
+    },
+    {
+      "file": "scalable/devices/speaker.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 2937
+    },
+    {
+      "file": "scalable/devices/tablet.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3294
+    },
+    {
+      "file": "scalable/devices/tv.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 2909
+    },
+    {
+      "file": "scalable/devices/uninterruptible-power-supply.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 2839
+    },
+    {
+      "file": "scalable/devices/video-display.svg",
+      "group": "scalable/devices",
+      "ink": 0.72733,
+      "bytes": 3465
+    },
+    {
+      "file": "scalable/emblems/emblem-default.svg",
+      "group": "scalable/emblems",
+      "ink": 0.72733,
+      "bytes": 3106
+    },
+    {
+      "file": "scalable/emblems/emblem-documents.svg",
+      "group": "scalable/emblems",
+      "ink": 0.72733,
+      "bytes": 3426
+    },
+    {
+      "file": "scalable/emblems/emblem-favorite.svg",
+      "group": "scalable/emblems",
+      "ink": 0.72733,
+      "bytes": 2825
+    },
+    {
+      "file": "scalable/emblems/emblem-important.svg",
+      "group": "scalable/emblems",
+      "ink": 0.72733,
+      "bytes": 2885
+    },
+    {
+      "file": "scalable/emblems/emblem-photos.svg",
+      "group": "scalable/emblems",
+      "ink": 0.72733,
+      "bytes": 3332
+    },
+    {
+      "file": "scalable/emblems/emblem-shared.svg",
+      "group": "scalable/emblems",
+      "ink": 0.72733,
+      "bytes": 3543
+    },
+    {
+      "file": "scalable/emblems/emblem-synchronizing.svg",
+      "group": "scalable/emblems",
+      "ink": 0.72733,
+      "bytes": 3467
+    },
+    {
+      "file": "scalable/emblems/emblem-system.svg",
+      "group": "scalable/emblems",
+      "ink": 0.72733,
+      "bytes": 4072
+    },
+    {
+      "file": "scalable/mimetypes/application-certificate.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 2985
+    },
+    {
+      "file": "scalable/mimetypes/application-json.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/application-octet-stream.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1145
+    },
+    {
+      "file": "scalable/mimetypes/application-pdf.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 2662
+    },
+    {
+      "file": "scalable/mimetypes/application-pgp.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 2002
+    },
+    {
+      "file": "scalable/mimetypes/application-x-addon.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1880
+    },
+    {
+      "file": "scalable/mimetypes/application-x-cd-image.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 963
+    },
+    {
+      "file": "scalable/mimetypes/application-x-desktop.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 2573
+    },
+    {
+      "file": "scalable/mimetypes/application-x-ebook.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1577
+    },
+    {
+      "file": "scalable/mimetypes/application-x-epub+zip.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1577
+    },
+    {
+      "file": "scalable/mimetypes/application-x-epub.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1577
+    },
+    {
+      "file": "scalable/mimetypes/application-x-executable.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 924
+    },
+    {
+      "file": "scalable/mimetypes/application-x-firmware.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1218
+    },
+    {
+      "file": "scalable/mimetypes/application-x-php.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/application-zip.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1489
+    },
+    {
+      "file": "scalable/mimetypes/audio-x-generic.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 864
+    },
+    {
+      "file": "scalable/mimetypes/font-x-generic.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1836
+    },
+    {
+      "file": "scalable/mimetypes/image-x-generic.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1265
+    },
+    {
+      "file": "scalable/mimetypes/image-x-xcf.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 2510
+    },
+    {
+      "file": "scalable/mimetypes/media-optical.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 963
+    },
+    {
+      "file": "scalable/mimetypes/package-x-deb.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 2047
+    },
+    {
+      "file": "scalable/mimetypes/package-x-generic.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 2047
+    },
+    {
+      "file": "scalable/mimetypes/package-x-rpm.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 2047
+    },
+    {
+      "file": "scalable/mimetypes/playlist.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1608
+    },
+    {
+      "file": "scalable/mimetypes/text-html.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-c#.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-c++.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-c.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-cheader.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-cmake.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-css.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-csv.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-dockerfile.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-flatpak.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-generic-template.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1616
+    },
+    {
+      "file": "scalable/mimetypes/text-x-generic.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1616
+    },
+    {
+      "file": "scalable/mimetypes/text-x-go.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-godot.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-haskell.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-html.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-java.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-javascript.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-json.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-just.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-kotlin.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-lua.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-makefile.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-markdown.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-perl.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-python.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-r.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-ron.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-ruby.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-rust.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-script.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/text-x-xml.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1246
+    },
+    {
+      "file": "scalable/mimetypes/video-x-generic.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 3812
+    },
+    {
+      "file": "scalable/mimetypes/x-office-address-book.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1262
+    },
+    {
+      "file": "scalable/mimetypes/x-office-calendar.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 3817
+    },
+    {
+      "file": "scalable/mimetypes/x-office-database.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 2273
+    },
+    {
+      "file": "scalable/mimetypes/x-office-document.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1616
+    },
+    {
+      "file": "scalable/mimetypes/x-office-drawing.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1657
+    },
+    {
+      "file": "scalable/mimetypes/x-office-presentation.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1094
+    },
+    {
+      "file": "scalable/mimetypes/x-office-spreadsheet.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1272
+    },
+    {
+      "file": "scalable/mimetypes/x-office.svg",
+      "group": "scalable/mimetypes",
+      "ink": 0.591,
+      "bytes": 1616
+    },
+    {
+      "file": "scalable/places/applications-office.svg",
+      "group": "scalable/places",
+      "ink": 0.72733,
+      "bytes": 3277
+    },
+    {
+      "file": "scalable/places/folder-documents.svg",
+      "group": "scalable/places",
+      "ink": 0.56251,
+      "bytes": 1366
+    },
+    {
+      "file": "scalable/places/folder-download.svg",
+      "group": "scalable/places",
+      "ink": 0.56251,
+      "bytes": 1280
+    },
+    {
+      "file": "scalable/places/folder-drag-accept.svg",
+      "group": "scalable/places",
+      "ink": 0.56251,
+      "bytes": 2059
+    },
+    {
+      "file": "scalable/places/folder-games.svg",
+      "group": "scalable/places",
+      "ink": 0.56251,
+      "bytes": 2090
+    },
+    {
+      "file": "scalable/places/folder-music.svg",
+      "group": "scalable/places",
+      "ink": 0.56251,
+      "bytes": 871
+    },
+    {
+      "file": "scalable/places/folder-open.svg",
+      "group": "scalable/places",
+      "ink": 0.56251,
+      "bytes": 262
+    },
+    {
+      "file": "scalable/places/folder-pictures.svg",
+      "group": "scalable/places",
+      "ink": 0.56251,
+      "bytes": 1272
+    },
+    {
+      "file": "scalable/places/folder-projects.svg",
+      "group": "scalable/places",
+      "ink": 0.56251,
+      "bytes": 1253
+    },
+    {
+      "file": "scalable/places/folder-publicshare.svg",
+      "group": "scalable/places",
+      "ink": 0.56251,
+      "bytes": 1232
+    },
+    {
+      "file": "scalable/places/folder-recent.svg",
+      "group": "scalable/places",
+      "ink": 0.56251,
+      "bytes": 884
+    },
+    {
+      "file": "scalable/places/folder-remote.svg",
+      "group": "scalable/places",
+      "ink": 0.56251,
+      "bytes": 3044
+    },
+    {
+      "file": "scalable/places/folder-saved-search.svg",
+      "group": "scalable/places",
+      "ink": 0.56251,
+      "bytes": 1020
+    },
+    {
+      "file": "scalable/places/folder-templates.svg",
+      "group": "scalable/places",
+      "ink": 0.56251,
+      "bytes": 1500
+    },
+    {
+      "file": "scalable/places/folder-videos.svg",
+      "group": "scalable/places",
+      "ink": 0.56251,
+      "bytes": 4143
+    },
+    {
+      "file": "scalable/places/folder-visiting.svg",
+      "group": "scalable/places",
+      "ink": 0.56251,
+      "bytes": 857
+    },
+    {
+      "file": "scalable/places/folder.svg",
+      "group": "scalable/places",
+      "ink": 0.56251,
+      "bytes": 262
+    },
+    {
+      "file": "scalable/places/inode-directory.svg",
+      "group": "scalable/places",
+      "ink": 0.56251,
+      "bytes": 262
+    },
+    {
+      "file": "scalable/places/network-server.svg",
+      "group": "scalable/places",
+      "ink": 0.72733,
+      "bytes": 3862
+    },
+    {
+      "file": "scalable/places/network-workgroup.svg",
+      "group": "scalable/places",
+      "ink": 0.72733,
+      "bytes": 3234
+    },
+    {
+      "file": "scalable/places/user-bookmarks.svg",
+      "group": "scalable/places",
+      "ink": 0.56251,
+      "bytes": 851
+    },
+    {
+      "file": "scalable/places/user-desktop.svg",
+      "group": "scalable/places",
+      "ink": 0.56251,
+      "bytes": 1405
+    },
+    {
+      "file": "scalable/places/user-home.svg",
+      "group": "scalable/places",
+      "ink": 0.56251,
+      "bytes": 1542
+    },
+    {
+      "file": "scalable/places/user-trash.svg",
+      "group": "scalable/places",
+      "ink": 0.72733,
+      "bytes": 3897
+    },
+    {
+      "file": "scalable/status/ac-adapter.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3176
+    },
+    {
+      "file": "scalable/status/airplane-mode-disabled.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3250
+    },
+    {
+      "file": "scalable/status/airplane-mode.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3250
+    },
+    {
+      "file": "scalable/status/appointment-missed.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 5884
+    },
+    {
+      "file": "scalable/status/appointment-soon.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 5884
+    },
+    {
+      "file": "scalable/status/audio-volume-high.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4174
+    },
+    {
+      "file": "scalable/status/audio-volume-low.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3349
+    },
+    {
+      "file": "scalable/status/audio-volume-medium.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3749
+    },
+    {
+      "file": "scalable/status/audio-volume-muted.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3199
+    },
+    {
+      "file": "scalable/status/audio-volume-overamplified.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4174
+    },
+    {
+      "file": "scalable/status/battery-caution-charging.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4254
+    },
+    {
+      "file": "scalable/status/battery-caution.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4100
+    },
+    {
+      "file": "scalable/status/battery-empty-charging.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3862
+    },
+    {
+      "file": "scalable/status/battery-empty.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3708
+    },
+    {
+      "file": "scalable/status/battery-full-charging.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4878
+    },
+    {
+      "file": "scalable/status/battery-full.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4118
+    },
+    {
+      "file": "scalable/status/battery-good-charging.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4444
+    },
+    {
+      "file": "scalable/status/battery-good.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4138
+    },
+    {
+      "file": "scalable/status/battery-level-0-charging.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3862
+    },
+    {
+      "file": "scalable/status/battery-level-0.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3708
+    },
+    {
+      "file": "scalable/status/battery-level-10-charging.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4254
+    },
+    {
+      "file": "scalable/status/battery-level-10.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4100
+    },
+    {
+      "file": "scalable/status/battery-level-100-charged.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4878
+    },
+    {
+      "file": "scalable/status/battery-level-100.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4118
+    },
+    {
+      "file": "scalable/status/battery-level-20-charging.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4487
+    },
+    {
+      "file": "scalable/status/battery-level-20.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4108
+    },
+    {
+      "file": "scalable/status/battery-level-30-charging.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4480
+    },
+    {
+      "file": "scalable/status/battery-level-30.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4114
+    },
+    {
+      "file": "scalable/status/battery-level-40-charging.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4400
+    },
+    {
+      "file": "scalable/status/battery-level-40.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4104
+    },
+    {
+      "file": "scalable/status/battery-level-50-charging.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4304
+    },
+    {
+      "file": "scalable/status/battery-level-50.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4126
+    },
+    {
+      "file": "scalable/status/battery-level-60-charging.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4304
+    },
+    {
+      "file": "scalable/status/battery-level-60.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4126
+    },
+    {
+      "file": "scalable/status/battery-level-70-charging.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4439
+    },
+    {
+      "file": "scalable/status/battery-level-70.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4132
+    },
+    {
+      "file": "scalable/status/battery-level-80-charging.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4678
+    },
+    {
+      "file": "scalable/status/battery-level-80.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4126
+    },
+    {
+      "file": "scalable/status/battery-level-90-charging.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4893
+    },
+    {
+      "file": "scalable/status/battery-level-90.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4132
+    },
+    {
+      "file": "scalable/status/battery-low-charging.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4487
+    },
+    {
+      "file": "scalable/status/battery-low.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4108
+    },
+    {
+      "file": "scalable/status/battery-missing.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4547
+    },
+    {
+      "file": "scalable/status/bluetooth-active.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 2968
+    },
+    {
+      "file": "scalable/status/bluetooth-disabled.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 2766
+    },
+    {
+      "file": "scalable/status/changes-allow.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3063
+    },
+    {
+      "file": "scalable/status/changes-prevent.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 2971
+    },
+    {
+      "file": "scalable/status/checkbox-checked.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3188
+    },
+    {
+      "file": "scalable/status/checkbox-mixed.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 2934
+    },
+    {
+      "file": "scalable/status/checkbox.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 2696
+    },
+    {
+      "file": "scalable/status/connection-secure.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3522
+    },
+    {
+      "file": "scalable/status/dialog-error.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3382
+    },
+    {
+      "file": "scalable/status/dialog-information.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3314
+    },
+    {
+      "file": "scalable/status/dialog-password.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 2971
+    },
+    {
+      "file": "scalable/status/dialog-question.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3541
+    },
+    {
+      "file": "scalable/status/dialog-warning.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3251
+    },
+    {
+      "file": "scalable/status/display-brightness-high.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4508
+    },
+    {
+      "file": "scalable/status/display-brightness-low.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4334
+    },
+    {
+      "file": "scalable/status/display-brightness-medium.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4508
+    },
+    {
+      "file": "scalable/status/display-brightness-off.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3741
+    },
+    {
+      "file": "scalable/status/display-brightness.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4508
+    },
+    {
+      "file": "scalable/status/do-not-disturb-night.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3015
+    },
+    {
+      "file": "scalable/status/do-not-disturb.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 2858
+    },
+    {
+      "file": "scalable/status/focus-mode.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3909
+    },
+    {
+      "file": "scalable/status/folder-drag-accept.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4119
+    },
+    {
+      "file": "scalable/status/folder-open.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 2917
+    },
+    {
+      "file": "scalable/status/folder-visiting.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 2917
+    },
+    {
+      "file": "scalable/status/image-loading.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 5440
+    },
+    {
+      "file": "scalable/status/keyboard-brightness.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3833
+    },
+    {
+      "file": "scalable/status/mail-attachment.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3366
+    },
+    {
+      "file": "scalable/status/mail-read.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3358
+    },
+    {
+      "file": "scalable/status/mail-replied.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3030
+    },
+    {
+      "file": "scalable/status/mail-unread.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3806
+    },
+    {
+      "file": "scalable/status/media-playlist-repeat.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3589
+    },
+    {
+      "file": "scalable/status/media-playlist-shuffle.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3935
+    },
+    {
+      "file": "scalable/status/microphone-sensitivity-high.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3411
+    },
+    {
+      "file": "scalable/status/microphone-sensitivity-low.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3411
+    },
+    {
+      "file": "scalable/status/microphone-sensitivity-medium.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3411
+    },
+    {
+      "file": "scalable/status/microphone-sensitivity-muted.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3845
+    },
+    {
+      "file": "scalable/status/network-disconnected.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3905
+    },
+    {
+      "file": "scalable/status/network-error.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3382
+    },
+    {
+      "file": "scalable/status/network-idle.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3787
+    },
+    {
+      "file": "scalable/status/network-offline.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3905
+    },
+    {
+      "file": "scalable/status/network-receive.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3108
+    },
+    {
+      "file": "scalable/status/network-transmit-receive.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3787
+    },
+    {
+      "file": "scalable/status/network-transmit.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3109
+    },
+    {
+      "file": "scalable/status/network-vpn.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3522
+    },
+    {
+      "file": "scalable/status/network-wired-acquiring.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3026
+    },
+    {
+      "file": "scalable/status/network-wired-disconnected.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3905
+    },
+    {
+      "file": "scalable/status/network-wired-error.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3382
+    },
+    {
+      "file": "scalable/status/network-wired-no-route.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3541
+    },
+    {
+      "file": "scalable/status/network-wired.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3234
+    },
+    {
+      "file": "scalable/status/network-wireless-acquiring.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3636
+    },
+    {
+      "file": "scalable/status/network-wireless-connected.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3636
+    },
+    {
+      "file": "scalable/status/network-wireless-disabled.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3905
+    },
+    {
+      "file": "scalable/status/network-wireless-disconnected.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3905
+    },
+    {
+      "file": "scalable/status/network-wireless-encrypted.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3636
+    },
+    {
+      "file": "scalable/status/network-wireless-error.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3928
+    },
+    {
+      "file": "scalable/status/network-wireless-hotspot.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 5099
+    },
+    {
+      "file": "scalable/status/network-wireless-no-route.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3928
+    },
+    {
+      "file": "scalable/status/network-wireless-offline.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3905
+    },
+    {
+      "file": "scalable/status/network-wireless-secure-signal-excellent.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3945
+    },
+    {
+      "file": "scalable/status/network-wireless-secure-signal-good.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3959
+    },
+    {
+      "file": "scalable/status/network-wireless-secure-signal-none.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3987
+    },
+    {
+      "file": "scalable/status/network-wireless-secure-signal-ok.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3959
+    },
+    {
+      "file": "scalable/status/network-wireless-secure-signal-weak.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3973
+    },
+    {
+      "file": "scalable/status/network-wireless-signal-excellent.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3019
+    },
+    {
+      "file": "scalable/status/network-wireless-signal-good.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3033
+    },
+    {
+      "file": "scalable/status/network-wireless-signal-none.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3061
+    },
+    {
+      "file": "scalable/status/network-wireless-signal-ok.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3033
+    },
+    {
+      "file": "scalable/status/network-wireless-signal-weak.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3047
+    },
+    {
+      "file": "scalable/status/network-wireless.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3636
+    },
+    {
+      "file": "scalable/status/night-light.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3015
+    },
+    {
+      "file": "scalable/status/notification-disabled.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3405
+    },
+    {
+      "file": "scalable/status/notification-new.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3644
+    },
+    {
+      "file": "scalable/status/notification.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3060
+    },
+    {
+      "file": "scalable/status/notifications-disabled.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3405
+    },
+    {
+      "file": "scalable/status/notifications.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3060
+    },
+    {
+      "file": "scalable/status/plugged-into-power.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3176
+    },
+    {
+      "file": "scalable/status/power-profile-balanced.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4508
+    },
+    {
+      "file": "scalable/status/power-profile-performance.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4732
+    },
+    {
+      "file": "scalable/status/power-profile-power-saver.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 5153
+    },
+    {
+      "file": "scalable/status/printer-error.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3821
+    },
+    {
+      "file": "scalable/status/printer-printing.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3821
+    },
+    {
+      "file": "scalable/status/radio-checked.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 2830
+    },
+    {
+      "file": "scalable/status/radio.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 2620
+    },
+    {
+      "file": "scalable/status/security-high.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3447
+    },
+    {
+      "file": "scalable/status/security-low.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3719
+    },
+    {
+      "file": "scalable/status/security-medium.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 2956
+    },
+    {
+      "file": "scalable/status/software-update-available.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3340
+    },
+    {
+      "file": "scalable/status/software-update-urgent.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3396
+    },
+    {
+      "file": "scalable/status/task-due.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 2944
+    },
+    {
+      "file": "scalable/status/task-past-due.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 2944
+    },
+    {
+      "file": "scalable/status/toggle-off.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 2620
+    },
+    {
+      "file": "scalable/status/toggle-on.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3106
+    },
+    {
+      "file": "scalable/status/user-available.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3106
+    },
+    {
+      "file": "scalable/status/user-away.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 2944
+    },
+    {
+      "file": "scalable/status/user-busy.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 2858
+    },
+    {
+      "file": "scalable/status/user-idle.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3015
+    },
+    {
+      "file": "scalable/status/user-offline.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 2620
+    },
+    {
+      "file": "scalable/status/user-trash-full.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3897
+    },
+    {
+      "file": "scalable/status/weather-clear-night.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3015
+    },
+    {
+      "file": "scalable/status/weather-clear.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4508
+    },
+    {
+      "file": "scalable/status/weather-few-clouds-night.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3185
+    },
+    {
+      "file": "scalable/status/weather-few-clouds.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4234
+    },
+    {
+      "file": "scalable/status/weather-fog.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3241
+    },
+    {
+      "file": "scalable/status/weather-overcast.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 2747
+    },
+    {
+      "file": "scalable/status/weather-severe-alert.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4197
+    },
+    {
+      "file": "scalable/status/weather-showers-scattered.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3766
+    },
+    {
+      "file": "scalable/status/weather-showers.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 3758
+    },
+    {
+      "file": "scalable/status/weather-snow.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 7703
+    },
+    {
+      "file": "scalable/status/weather-storm.svg",
+      "group": "scalable/status",
+      "ink": 0.72733,
+      "bytes": 4197
+    },
+    {
+      "file": "symbolic/actions/address-book-new-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.34162,
+      "bytes": 1041
+    },
+    {
+      "file": "symbolic/actions/application-exit-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.21206,
+      "bytes": 1414
+    },
+    {
+      "file": "symbolic/actions/application-menu-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.25955,
+      "bytes": 2352
+    },
+    {
+      "file": "symbolic/actions/appointment-new-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.37617,
+      "bytes": 4097
+    },
+    {
+      "file": "symbolic/actions/call-start-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.16152,
+      "bytes": 1884
+    },
+    {
+      "file": "symbolic/actions/call-stop-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.16063,
+      "bytes": 1471
+    },
+    {
+      "file": "symbolic/actions/close-menu-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.12737,
+      "bytes": 666
+    },
+    {
+      "file": "symbolic/actions/com.system76.CosmicAppletPower-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.16212,
+      "bytes": 888
+    },
+    {
+      "file": "symbolic/actions/contact-new-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.24646,
+      "bytes": 1783
+    },
+    {
+      "file": "symbolic/actions/date-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.32319,
+      "bytes": 4084
+    },
+    {
+      "file": "symbolic/actions/document-new-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.21348,
+      "bytes": 883
+    },
+    {
+      "file": "symbolic/actions/document-open-recent-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.20386,
+      "bytes": 878
+    },
+    {
+      "file": "symbolic/actions/document-open-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.25791,
+      "bytes": 1013
+    },
+    {
+      "file": "symbolic/actions/document-page-setup-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.25035,
+      "bytes": 1395
+    },
+    {
+      "file": "symbolic/actions/document-print-preview-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.25338,
+      "bytes": 1854
+    },
+    {
+      "file": "symbolic/actions/document-print-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.34615,
+      "bytes": 2137
+    },
+    {
+      "file": "symbolic/actions/document-properties-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.21479,
+      "bytes": 1248
+    },
+    {
+      "file": "symbolic/actions/document-revert-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.15107,
+      "bytes": 1105
+    },
+    {
+      "file": "symbolic/actions/document-save-as-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.37036,
+      "bytes": 1061
+    },
+    {
+      "file": "symbolic/actions/document-save-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.37036,
+      "bytes": 1061
+    },
+    {
+      "file": "symbolic/actions/document-send-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.19553,
+      "bytes": 1071
+    },
+    {
+      "file": "symbolic/actions/edit-clear-symbolic-rtl.svg",
+      "group": "symbolic/actions",
+      "ink": 0.23102,
+      "bytes": 1720
+    },
+    {
+      "file": "symbolic/actions/edit-clear-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.23103,
+      "bytes": 1673
+    },
+    {
+      "file": "symbolic/actions/edit-copy-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.29157,
+      "bytes": 1524
+    },
+    {
+      "file": "symbolic/actions/edit-cut-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.25298,
+      "bytes": 1881
+    },
+    {
+      "file": "symbolic/actions/edit-delete-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.27317,
+      "bytes": 1820
+    },
+    {
+      "file": "symbolic/actions/edit-find-replace-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.25338,
+      "bytes": 1854
+    },
+    {
+      "file": "symbolic/actions/edit-find-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.15538,
+      "bytes": 792
+    },
+    {
+      "file": "symbolic/actions/edit-paste-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.44532,
+      "bytes": 1201
+    },
+    {
+      "file": "symbolic/actions/edit-redo-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.1519,
+      "bytes": 1047
+    },
+    {
+      "file": "symbolic/actions/edit-select-all-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.15447,
+      "bytes": 884
+    },
+    {
+      "file": "symbolic/actions/edit-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.08362,
+      "bytes": 439
+    },
+    {
+      "file": "symbolic/actions/edit-undo-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.15196,
+      "bytes": 1044
+    },
+    {
+      "file": "symbolic/actions/emblem-ok-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.07779,
+      "bytes": 725
+    },
+    {
+      "file": "symbolic/actions/focus-windows-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.11364,
+      "bytes": 1663
+    },
+    {
+      "file": "symbolic/actions/folder-new-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.24611,
+      "bytes": 1831
+    },
+    {
+      "file": "symbolic/actions/font-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.19414,
+      "bytes": 1429
+    },
+    {
+      "file": "symbolic/actions/format-indent-less-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.17317,
+      "bytes": 1248
+    },
+    {
+      "file": "symbolic/actions/format-indent-more-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.17324,
+      "bytes": 1355
+    },
+    {
+      "file": "symbolic/actions/format-justify-center-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.17077,
+      "bytes": 1128
+    },
+    {
+      "file": "symbolic/actions/format-justify-fill-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.20972,
+      "bytes": 1112
+    },
+    {
+      "file": "symbolic/actions/format-justify-left-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.17078,
+      "bytes": 1112
+    },
+    {
+      "file": "symbolic/actions/format-justify-right-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.17078,
+      "bytes": 1128
+    },
+    {
+      "file": "symbolic/actions/format-text-bold-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.20755,
+      "bytes": 832
+    },
+    {
+      "file": "symbolic/actions/format-text-direction-ltr-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.23811,
+      "bytes": 681
+    },
+    {
+      "file": "symbolic/actions/format-text-direction-symbolic-rtl.svg",
+      "group": "symbolic/actions",
+      "ink": 0.23808,
+      "bytes": 728
+    },
+    {
+      "file": "symbolic/actions/format-text-italic-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.07633,
+      "bytes": 692
+    },
+    {
+      "file": "symbolic/actions/format-text-strikethrough-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.12859,
+      "bytes": 1448
+    },
+    {
+      "file": "symbolic/actions/format-text-underline-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.13101,
+      "bytes": 862
+    },
+    {
+      "file": "symbolic/actions/go-bottom-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.1585,
+      "bytes": 1075
+    },
+    {
+      "file": "symbolic/actions/go-down-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.11198,
+      "bytes": 820
+    },
+    {
+      "file": "symbolic/actions/go-first-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.14933,
+      "bytes": 1071
+    },
+    {
+      "file": "symbolic/actions/go-home-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.29377,
+      "bytes": 1370
+    },
+    {
+      "file": "symbolic/actions/go-jump-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.12824,
+      "bytes": 1011
+    },
+    {
+      "file": "symbolic/actions/go-last-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.14933,
+      "bytes": 1073
+    },
+    {
+      "file": "symbolic/actions/go-next-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.11058,
+      "bytes": 821
+    },
+    {
+      "file": "symbolic/actions/go-previous-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.11061,
+      "bytes": 820
+    },
+    {
+      "file": "symbolic/actions/go-top-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.15849,
+      "bytes": 1060
+    },
+    {
+      "file": "symbolic/actions/go-up-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.11198,
+      "bytes": 821
+    },
+    {
+      "file": "symbolic/actions/grip-lines-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.0847,
+      "bytes": 640
+    },
+    {
+      "file": "symbolic/actions/help-about-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.21479,
+      "bytes": 1248
+    },
+    {
+      "file": "symbolic/actions/help-contents-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.22451,
+      "bytes": 1356
+    },
+    {
+      "file": "symbolic/actions/help-faq-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.21211,
+      "bytes": 1460
+    },
+    {
+      "file": "symbolic/actions/image-crop-rotate-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.20522,
+      "bytes": 2142
+    },
+    {
+      "file": "symbolic/actions/image-red-eye-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.25811,
+      "bytes": 972
+    },
+    {
+      "file": "symbolic/actions/insert-arrow-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.10994,
+      "bytes": 728
+    },
+    {
+      "file": "symbolic/actions/insert-drawing-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.16625,
+      "bytes": 1436
+    },
+    {
+      "file": "symbolic/actions/insert-ellipse-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.17248,
+      "bytes": 536
+    },
+    {
+      "file": "symbolic/actions/insert-image-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.43491,
+      "bytes": 1044
+    },
+    {
+      "file": "symbolic/actions/insert-line-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.20221,
+      "bytes": 1096
+    },
+    {
+      "file": "symbolic/actions/insert-link-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.20454,
+      "bytes": 1236
+    },
+    {
+      "file": "symbolic/actions/insert-object-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.24841,
+      "bytes": 1032
+    },
+    {
+      "file": "symbolic/actions/insert-polygon-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.18046,
+      "bytes": 941
+    },
+    {
+      "file": "symbolic/actions/insert-rectangle-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.2105,
+      "bytes": 667
+    },
+    {
+      "file": "symbolic/actions/insert-star-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.19997,
+      "bytes": 1749
+    },
+    {
+      "file": "symbolic/actions/insert-text-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.22231,
+      "bytes": 1953
+    },
+    {
+      "file": "symbolic/actions/list-add-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.09642,
+      "bytes": 672
+    },
+    {
+      "file": "symbolic/actions/list-remove-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.05047,
+      "bytes": 379
+    },
+    {
+      "file": "symbolic/actions/mail-forward-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.17786,
+      "bytes": 1460
+    },
+    {
+      "file": "symbolic/actions/mail-mark-important-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.31914,
+      "bytes": 1466
+    },
+    {
+      "file": "symbolic/actions/mail-mark-junk-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.23661,
+      "bytes": 1972
+    },
+    {
+      "file": "symbolic/actions/mail-mark-notjunk-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.29533,
+      "bytes": 1415
+    },
+    {
+      "file": "symbolic/actions/mail-mark-read-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.29533,
+      "bytes": 1415
+    },
+    {
+      "file": "symbolic/actions/mail-mark-unread-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.31914,
+      "bytes": 1466
+    },
+    {
+      "file": "symbolic/actions/mail-message-new-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.2055,
+      "bytes": 939
+    },
+    {
+      "file": "symbolic/actions/mail-reply-all-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.21243,
+      "bytes": 2232
+    },
+    {
+      "file": "symbolic/actions/mail-send-receive-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.20911,
+      "bytes": 1500
+    },
+    {
+      "file": "symbolic/actions/mail-send-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.19553,
+      "bytes": 1071
+    },
+    {
+      "file": "symbolic/actions/markup-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.15842,
+      "bytes": 1580
+    },
+    {
+      "file": "symbolic/actions/media-eject-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.38158,
+      "bytes": 756
+    },
+    {
+      "file": "symbolic/actions/media-playback-pause-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.27724,
+      "bytes": 700
+    },
+    {
+      "file": "symbolic/actions/media-playback-start-symbolic-rtl.svg",
+      "group": "symbolic/actions",
+      "ink": 0.26311,
+      "bytes": 543
+    },
+    {
+      "file": "symbolic/actions/media-playback-start-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.26371,
+      "bytes": 496
+    },
+    {
+      "file": "symbolic/actions/media-playback-stop-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.45841,
+      "bytes": 394
+    },
+    {
+      "file": "symbolic/actions/media-record-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.56993,
+      "bytes": 332
+    },
+    {
+      "file": "symbolic/actions/media-seek-backward-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.35012,
+      "bytes": 830
+    },
+    {
+      "file": "symbolic/actions/media-seek-forward-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.35072,
+      "bytes": 824
+    },
+    {
+      "file": "symbolic/actions/media-skip-backward-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.37117,
+      "bytes": 911
+    },
+    {
+      "file": "symbolic/actions/media-skip-forward-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.37169,
+      "bytes": 773
+    },
+    {
+      "file": "symbolic/actions/navbar-closed-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.26996,
+      "bytes": 1434
+    },
+    {
+      "file": "symbolic/actions/navbar-open-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.26996,
+      "bytes": 1434
+    },
+    {
+      "file": "symbolic/actions/notification-alert-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.17387,
+      "bytes": 1437
+    },
+    {
+      "file": "symbolic/actions/object-flip-horizontal-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.24807,
+      "bytes": 1113
+    },
+    {
+      "file": "symbolic/actions/object-flip-vertical-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.24769,
+      "bytes": 1149
+    },
+    {
+      "file": "symbolic/actions/object-rotate-left-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.19166,
+      "bytes": 1231
+    },
+    {
+      "file": "symbolic/actions/object-rotate-right-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.19173,
+      "bytes": 1244
+    },
+    {
+      "file": "symbolic/actions/object-select-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.07779,
+      "bytes": 725
+    },
+    {
+      "file": "symbolic/actions/open-menu-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.15862,
+      "bytes": 817
+    },
+    {
+      "file": "symbolic/actions/pan-down-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.07587,
+      "bytes": 612
+    },
+    {
+      "file": "symbolic/actions/pan-end-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.07574,
+      "bytes": 613
+    },
+    {
+      "file": "symbolic/actions/pan-start-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.0756,
+      "bytes": 595
+    },
+    {
+      "file": "symbolic/actions/pan-up-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.07566,
+      "bytes": 595
+    },
+    {
+      "file": "symbolic/actions/pen-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.20221,
+      "bytes": 1096
+    },
+    {
+      "file": "symbolic/actions/pencil-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.08362,
+      "bytes": 439
+    },
+    {
+      "file": "symbolic/actions/pin-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.18602,
+      "bytes": 1760
+    },
+    {
+      "file": "symbolic/actions/printer-queue-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.34615,
+      "bytes": 2137
+    },
+    {
+      "file": "symbolic/actions/process-stop-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.23661,
+      "bytes": 1972
+    },
+    {
+      "file": "symbolic/actions/ratios-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.19727,
+      "bytes": 2184
+    },
+    {
+      "file": "symbolic/actions/stroke-width-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.13171,
+      "bytes": 885
+    },
+    {
+      "file": "symbolic/actions/system-lock-screen-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.17612,
+      "bytes": 944
+    },
+    {
+      "file": "symbolic/actions/system-log-out-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.21206,
+      "bytes": 1414
+    },
+    {
+      "file": "symbolic/actions/system-reboot-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.1511,
+      "bytes": 1107
+    },
+    {
+      "file": "symbolic/actions/system-run-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.10431,
+      "bytes": 703
+    },
+    {
+      "file": "symbolic/actions/system-search-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.15538,
+      "bytes": 792
+    },
+    {
+      "file": "symbolic/actions/system-shutdown-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.16212,
+      "bytes": 888
+    },
+    {
+      "file": "symbolic/actions/system-suspend-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.16276,
+      "bytes": 1048
+    },
+    {
+      "file": "symbolic/actions/text-highlight-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.20221,
+      "bytes": 1096
+    },
+    {
+      "file": "symbolic/actions/tools-check-spelling-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.15152,
+      "bytes": 2443
+    },
+    {
+      "file": "symbolic/actions/view-actual-size-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.11364,
+      "bytes": 1663
+    },
+    {
+      "file": "symbolic/actions/view-app-grid-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.25955,
+      "bytes": 2352
+    },
+    {
+      "file": "symbolic/actions/view-fit-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.11364,
+      "bytes": 1663
+    },
+    {
+      "file": "symbolic/actions/view-fullscreen-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.14414,
+      "bytes": 1301
+    },
+    {
+      "file": "symbolic/actions/view-more-horizontal-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.06585,
+      "bytes": 738
+    },
+    {
+      "file": "symbolic/actions/view-more-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.06585,
+      "bytes": 693
+    },
+    {
+      "file": "symbolic/actions/view-refresh-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.1511,
+      "bytes": 1107
+    },
+    {
+      "file": "symbolic/actions/view-restore-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.14525,
+      "bytes": 1287
+    },
+    {
+      "file": "symbolic/actions/view-sort-ascending-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.13997,
+      "bytes": 1391
+    },
+    {
+      "file": "symbolic/actions/view-sort-descending-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.13998,
+      "bytes": 1361
+    },
+    {
+      "file": "symbolic/actions/window-close-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.12737,
+      "bytes": 666
+    },
+    {
+      "file": "symbolic/actions/window-maximize-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.18113,
+      "bytes": 682
+    },
+    {
+      "file": "symbolic/actions/window-minimize-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.05047,
+      "bytes": 379
+    },
+    {
+      "file": "symbolic/actions/window-new-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.22936,
+      "bytes": 1282
+    },
+    {
+      "file": "symbolic/actions/window-pop-out-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.22936,
+      "bytes": 1282
+    },
+    {
+      "file": "symbolic/actions/window-restore-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.26647,
+      "bytes": 1147
+    },
+    {
+      "file": "symbolic/actions/window-stack-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.22454,
+      "bytes": 981
+    },
+    {
+      "file": "symbolic/actions/window-swap-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.20911,
+      "bytes": 1500
+    },
+    {
+      "file": "symbolic/actions/zoom-fit-best-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.11364,
+      "bytes": 1663
+    },
+    {
+      "file": "symbolic/actions/zoom-in-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.18927,
+      "bytes": 1356
+    },
+    {
+      "file": "symbolic/actions/zoom-original-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.11364,
+      "bytes": 1663
+    },
+    {
+      "file": "symbolic/actions/zoom-out-symbolic.svg",
+      "group": "symbolic/actions",
+      "ink": 0.17323,
+      "bytes": 1048
+    },
+    {
+      "file": "symbolic/apps/accessories-calculator-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.10656,
+      "bytes": 1300
+    },
+    {
+      "file": "symbolic/apps/accessories-character-map-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.18975,
+      "bytes": 1615
+    },
+    {
+      "file": "symbolic/apps/accessories-clock-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.20386,
+      "bytes": 878
+    },
+    {
+      "file": "symbolic/apps/accessories-dictionary-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.22451,
+      "bytes": 1356
+    },
+    {
+      "file": "symbolic/apps/accessories-screenshot-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.23948,
+      "bytes": 2667
+    },
+    {
+      "file": "symbolic/apps/accessories-text-editor-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.2055,
+      "bytes": 939
+    },
+    {
+      "file": "symbolic/apps/addressbook-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.34162,
+      "bytes": 1041
+    },
+    {
+      "file": "symbolic/apps/application-default-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.25955,
+      "bytes": 2352
+    },
+    {
+      "file": "symbolic/apps/application-font-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.18975,
+      "bytes": 1615
+    },
+    {
+      "file": "symbolic/apps/applications-accessibility-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.1646,
+      "bytes": 1016
+    },
+    {
+      "file": "symbolic/apps/avatar-default-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.27988,
+      "bytes": 988
+    },
+    {
+      "file": "symbolic/apps/chat-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.1707,
+      "bytes": 1571
+    },
+    {
+      "file": "symbolic/apps/cheese-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.29228,
+      "bytes": 1861
+    },
+    {
+      "file": "symbolic/apps/com.system76.CosmicAppletTiling-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.25955,
+      "bytes": 2352
+    },
+    {
+      "file": "symbolic/apps/com.system76.CosmicAppletTime-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.20386,
+      "bytes": 878
+    },
+    {
+      "file": "symbolic/apps/disk-usage-analyzer-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.23108,
+      "bytes": 795
+    },
+    {
+      "file": "symbolic/apps/disks-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.26439,
+      "bytes": 941
+    },
+    {
+      "file": "symbolic/apps/document-viewer-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.25338,
+      "bytes": 1854
+    },
+    {
+      "file": "symbolic/apps/firmware-manager-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.28687,
+      "bytes": 997
+    },
+    {
+      "file": "symbolic/apps/help-browser-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.21211,
+      "bytes": 1460
+    },
+    {
+      "file": "symbolic/apps/mail-archive-app-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.29282,
+      "bytes": 1304
+    },
+    {
+      "file": "symbolic/apps/mulios-installer-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.14929,
+      "bytes": 1052
+    },
+    {
+      "file": "symbolic/apps/mulios-mupdate-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.22909,
+      "bytes": 1382
+    },
+    {
+      "file": "symbolic/apps/multimedia-audio-player-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.14322,
+      "bytes": 643
+    },
+    {
+      "file": "symbolic/apps/multimedia-equalizer-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.19928,
+      "bytes": 2220
+    },
+    {
+      "file": "symbolic/apps/multimedia-photo-manager-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.40925,
+      "bytes": 1487
+    },
+    {
+      "file": "symbolic/apps/multimedia-photo-viewer-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.43491,
+      "bytes": 1044
+    },
+    {
+      "file": "symbolic/apps/multimedia-video-player-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.37445,
+      "bytes": 3591
+    },
+    {
+      "file": "symbolic/apps/multimedia-volume-control-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.18599,
+      "bytes": 2391
+    },
+    {
+      "file": "symbolic/apps/office-calendar-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.31358,
+      "bytes": 3596
+    },
+    {
+      "file": "symbolic/apps/password-manager-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.24808,
+      "bytes": 1781
+    },
+    {
+      "file": "symbolic/apps/preferences-X11-applications-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.27567,
+      "bytes": 1392
+    },
+    {
+      "file": "symbolic/apps/preferences-about-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.21479,
+      "bytes": 1248
+    },
+    {
+      "file": "symbolic/apps/preferences-appearance-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.2282,
+      "bytes": 2289
+    },
+    {
+      "file": "symbolic/apps/preferences-applications-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.25955,
+      "bytes": 2352
+    },
+    {
+      "file": "symbolic/apps/preferences-bluetooth-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.13743,
+      "bytes": 466
+    },
+    {
+      "file": "symbolic/apps/preferences-date-and-time-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.20386,
+      "bytes": 878
+    },
+    {
+      "file": "symbolic/apps/preferences-default-applications-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.25955,
+      "bytes": 2352
+    },
+    {
+      "file": "symbolic/apps/preferences-desktop-accessibility-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.1646,
+      "bytes": 1016
+    },
+    {
+      "file": "symbolic/apps/preferences-desktop-keyboard-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.2317,
+      "bytes": 5568
+    },
+    {
+      "file": "symbolic/apps/preferences-desktop-locale-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.33264,
+      "bytes": 2816
+    },
+    {
+      "file": "symbolic/apps/preferences-desktop-screensaver-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.16276,
+      "bytes": 1048
+    },
+    {
+      "file": "symbolic/apps/preferences-desktop-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.19928,
+      "bytes": 2220
+    },
+    {
+      "file": "symbolic/apps/preferences-desktop-wallpaper-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.43491,
+      "bytes": 1044
+    },
+    {
+      "file": "symbolic/apps/preferences-displays-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.34654,
+      "bytes": 1177
+    },
+    {
+      "file": "symbolic/apps/preferences-dock-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.26439,
+      "bytes": 941
+    },
+    {
+      "file": "symbolic/apps/preferences-input-devices-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.2317,
+      "bytes": 5568
+    },
+    {
+      "file": "symbolic/apps/preferences-mouse-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.15213,
+      "bytes": 1927
+    },
+    {
+      "file": "symbolic/apps/preferences-network-and-wireless-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.22284,
+      "bytes": 1348
+    },
+    {
+      "file": "symbolic/apps/preferences-panel-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.27567,
+      "bytes": 1392
+    },
+    {
+      "file": "symbolic/apps/preferences-power-and-battery-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.34953,
+      "bytes": 1625
+    },
+    {
+      "file": "symbolic/apps/preferences-region-and-language-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.33264,
+      "bytes": 2816
+    },
+    {
+      "file": "symbolic/apps/preferences-sound-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.18599,
+      "bytes": 2391
+    },
+    {
+      "file": "symbolic/apps/preferences-startup-applications-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.19901,
+      "bytes": 6014
+    },
+    {
+      "file": "symbolic/apps/preferences-system-and-accounts-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.32192,
+      "bytes": 843
+    },
+    {
+      "file": "symbolic/apps/preferences-time-and-language-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.33264,
+      "bytes": 2816
+    },
+    {
+      "file": "symbolic/apps/preferences-touchpad-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.26439,
+      "bytes": 941
+    },
+    {
+      "file": "symbolic/apps/preferences-updates-and-recovery-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.1511,
+      "bytes": 1107
+    },
+    {
+      "file": "symbolic/apps/preferences-users-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.20269,
+      "bytes": 1876
+    },
+    {
+      "file": "symbolic/apps/preferences-vpn-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.24808,
+      "bytes": 1781
+    },
+    {
+      "file": "symbolic/apps/preferences-window-management-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.27567,
+      "bytes": 1392
+    },
+    {
+      "file": "symbolic/apps/preferences-wired-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.21298,
+      "bytes": 1752
+    },
+    {
+      "file": "symbolic/apps/preferences-wireless-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.22284,
+      "bytes": 1348
+    },
+    {
+      "file": "symbolic/apps/preferences-workspaces-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.27598,
+      "bytes": 1216
+    },
+    {
+      "file": "symbolic/apps/preferences-x11-applications-compatibility-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.27567,
+      "bytes": 1392
+    },
+    {
+      "file": "symbolic/apps/setroubleshoot_icon-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.1878,
+      "bytes": 1308
+    },
+    {
+      "file": "symbolic/apps/sparkleshare-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.17578,
+      "bytes": 1179
+    },
+    {
+      "file": "symbolic/apps/system-file-manager-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.25791,
+      "bytes": 1013
+    },
+    {
+      "file": "symbolic/apps/system-software-install-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.19387,
+      "bytes": 935
+    },
+    {
+      "file": "symbolic/apps/system-users-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.20269,
+      "bytes": 1876
+    },
+    {
+      "file": "symbolic/apps/user-info-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.1646,
+      "bytes": 1016
+    },
+    {
+      "file": "symbolic/apps/utilities-system-monitor-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.1339,
+      "bytes": 802
+    },
+    {
+      "file": "symbolic/apps/utilities-terminal-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.10431,
+      "bytes": 703
+    },
+    {
+      "file": "symbolic/apps/utilities-tweak-tool-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.19928,
+      "bytes": 2220
+    },
+    {
+      "file": "symbolic/apps/vitrine-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.19387,
+      "bytes": 935
+    },
+    {
+      "file": "symbolic/apps/weather-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.15993,
+      "bytes": 2465
+    },
+    {
+      "file": "symbolic/apps/web-browser-symbolic.svg",
+      "group": "symbolic/apps",
+      "ink": 0.33264,
+      "bytes": 2816
+    },
+    {
+      "file": "symbolic/categories/applications-engineering-symbolic.svg",
+      "group": "symbolic/categories",
+      "ink": 0.18494,
+      "bytes": 2392
+    },
+    {
+      "file": "symbolic/categories/applications-games-symbolic.svg",
+      "group": "symbolic/categories",
+      "ink": 0.1882,
+      "bytes": 2618
+    },
+    {
+      "file": "symbolic/categories/applications-graphics-symbolic.svg",
+      "group": "symbolic/categories",
+      "ink": 0.2282,
+      "bytes": 2289
+    },
+    {
+      "file": "symbolic/categories/applications-multimedia-symbolic.svg",
+      "group": "symbolic/categories",
+      "ink": 0.37445,
+      "bytes": 3591
+    },
+    {
+      "file": "symbolic/categories/applications-science-symbolic.svg",
+      "group": "symbolic/categories",
+      "ink": 0.16779,
+      "bytes": 1138
+    },
+    {
+      "file": "symbolic/categories/applications-system-symbolic.svg",
+      "group": "symbolic/categories",
+      "ink": 0.21621,
+      "bytes": 3182
+    },
+    {
+      "file": "symbolic/categories/applications-utilities-symbolic.svg",
+      "group": "symbolic/categories",
+      "ink": 0.18494,
+      "bytes": 2392
+    },
+    {
+      "file": "symbolic/categories/applications-video-symbolic.svg",
+      "group": "symbolic/categories",
+      "ink": 0.37445,
+      "bytes": 3591
+    },
+    {
+      "file": "symbolic/categories/preferences-desktop-online-accounts-symbolic.svg",
+      "group": "symbolic/categories",
+      "ink": 0.16205,
+      "bytes": 874
+    },
+    {
+      "file": "symbolic/categories/preferences-other-symbolic.svg",
+      "group": "symbolic/categories",
+      "ink": 0.19928,
+      "bytes": 2220
+    },
+    {
+      "file": "symbolic/categories/preferences-system-symbolic.svg",
+      "group": "symbolic/categories",
+      "ink": 0.21621,
+      "bytes": 3182
+    },
+    {
+      "file": "symbolic/categories/slideshow-symbolic.svg",
+      "group": "symbolic/categories",
+      "ink": 0.26241,
+      "bytes": 873
+    },
+    {
+      "file": "symbolic/categories/system-help-symbolic.svg",
+      "group": "symbolic/categories",
+      "ink": 0.21211,
+      "bytes": 1460
+    },
+    {
+      "file": "symbolic/devices/audio-card-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.5558,
+      "bytes": 1275
+    },
+    {
+      "file": "symbolic/devices/audio-card-usb-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.37036,
+      "bytes": 1061
+    },
+    {
+      "file": "symbolic/devices/audio-headphones-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.21567,
+      "bytes": 1230
+    },
+    {
+      "file": "symbolic/devices/audio-headset-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.21567,
+      "bytes": 1230
+    },
+    {
+      "file": "symbolic/devices/audio-input-microphone-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.22762,
+      "bytes": 1123
+    },
+    {
+      "file": "symbolic/devices/audio-speaker-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.25481,
+      "bytes": 649
+    },
+    {
+      "file": "symbolic/devices/audio-speaker-testing-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.25972,
+      "bytes": 1886
+    },
+    {
+      "file": "symbolic/devices/audio-speakers-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.5558,
+      "bytes": 1275
+    },
+    {
+      "file": "symbolic/devices/audio-subwoofer-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.25481,
+      "bytes": 649
+    },
+    {
+      "file": "symbolic/devices/audio-subwoofer-testing-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.25481,
+      "bytes": 649
+    },
+    {
+      "file": "symbolic/devices/battery-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.22884,
+      "bytes": 1850
+    },
+    {
+      "file": "symbolic/devices/bluetooth-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.13743,
+      "bytes": 466
+    },
+    {
+      "file": "symbolic/devices/camera-photo-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.62399,
+      "bytes": 1329
+    },
+    {
+      "file": "symbolic/devices/camera-video-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.4316,
+      "bytes": 738
+    },
+    {
+      "file": "symbolic/devices/camera-web-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.41415,
+      "bytes": 1207
+    },
+    {
+      "file": "symbolic/devices/com.system76.CosmicAppletBattery-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.34953,
+      "bytes": 1625
+    },
+    {
+      "file": "symbolic/devices/com.system76.CosmicAppletBluetooth-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.13743,
+      "bytes": 466
+    },
+    {
+      "file": "symbolic/devices/com.system76.CosmicAppletInputSources-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.2317,
+      "bytes": 5568
+    },
+    {
+      "file": "symbolic/devices/computer-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.34654,
+      "bytes": 1177
+    },
+    {
+      "file": "symbolic/devices/display-projector-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.4316,
+      "bytes": 738
+    },
+    {
+      "file": "symbolic/devices/display-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.34654,
+      "bytes": 1177
+    },
+    {
+      "file": "symbolic/devices/drive-harddisk-ieee1394-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.26439,
+      "bytes": 941
+    },
+    {
+      "file": "symbolic/devices/drive-harddisk-solidstate-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.26439,
+      "bytes": 941
+    },
+    {
+      "file": "symbolic/devices/drive-harddisk-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.26439,
+      "bytes": 941
+    },
+    {
+      "file": "symbolic/devices/drive-harddisk-system-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.26439,
+      "bytes": 941
+    },
+    {
+      "file": "symbolic/devices/drive-harddisk-usb-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.37036,
+      "bytes": 1061
+    },
+    {
+      "file": "symbolic/devices/drive-multidisk-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.39098,
+      "bytes": 1574
+    },
+    {
+      "file": "symbolic/devices/drive-optical-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.5182,
+      "bytes": 542
+    },
+    {
+      "file": "symbolic/devices/drive-removable-media-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.37036,
+      "bytes": 1061
+    },
+    {
+      "file": "symbolic/devices/input-dialpad-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.40617,
+      "bytes": 1997
+    },
+    {
+      "file": "symbolic/devices/input-gaming-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.4297,
+      "bytes": 1862
+    },
+    {
+      "file": "symbolic/devices/input-keyboard-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.2317,
+      "bytes": 5568
+    },
+    {
+      "file": "symbolic/devices/input-mouse-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.15213,
+      "bytes": 1927
+    },
+    {
+      "file": "symbolic/devices/input-tablet-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.20221,
+      "bytes": 1096
+    },
+    {
+      "file": "symbolic/devices/input-touchpad-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.26439,
+      "bytes": 941
+    },
+    {
+      "file": "symbolic/devices/laptop-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.22904,
+      "bytes": 805
+    },
+    {
+      "file": "symbolic/devices/media-flash-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.37036,
+      "bytes": 1061
+    },
+    {
+      "file": "symbolic/devices/media-floppy-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.37036,
+      "bytes": 1061
+    },
+    {
+      "file": "symbolic/devices/media-optical-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.5182,
+      "bytes": 542
+    },
+    {
+      "file": "symbolic/devices/media-removable-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.37036,
+      "bytes": 1061
+    },
+    {
+      "file": "symbolic/devices/media-tape-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.15121,
+      "bytes": 1014
+    },
+    {
+      "file": "symbolic/devices/media-zip-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.49785,
+      "bytes": 868
+    },
+    {
+      "file": "symbolic/devices/multimedia-player-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.25145,
+      "bytes": 1040
+    },
+    {
+      "file": "symbolic/devices/payment-card-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.52064,
+      "bytes": 754
+    },
+    {
+      "file": "symbolic/devices/phone-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.204,
+      "bytes": 946
+    },
+    {
+      "file": "symbolic/devices/printer-network-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.53271,
+      "bytes": 1533
+    },
+    {
+      "file": "symbolic/devices/printer-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.53271,
+      "bytes": 1533
+    },
+    {
+      "file": "symbolic/devices/scanner-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.11364,
+      "bytes": 1663
+    },
+    {
+      "file": "symbolic/devices/sim-card-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.52064,
+      "bytes": 754
+    },
+    {
+      "file": "symbolic/devices/smartphone-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.204,
+      "bytes": 946
+    },
+    {
+      "file": "symbolic/devices/speaker-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.25481,
+      "bytes": 649
+    },
+    {
+      "file": "symbolic/devices/tablet-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.24618,
+      "bytes": 1006
+    },
+    {
+      "file": "symbolic/devices/tv-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.66066,
+      "bytes": 621
+    },
+    {
+      "file": "symbolic/devices/uninterruptible-power-supply-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.19342,
+      "bytes": 551
+    },
+    {
+      "file": "symbolic/devices/video-display-symbolic.svg",
+      "group": "symbolic/devices",
+      "ink": 0.34654,
+      "bytes": 1177
+    },
+    {
+      "file": "symbolic/emblems/emblem-default-symbolic.svg",
+      "group": "symbolic/emblems",
+      "ink": 0.21545,
+      "bytes": 1020
+    },
+    {
+      "file": "symbolic/emblems/emblem-documents-symbolic.svg",
+      "group": "symbolic/emblems",
+      "ink": 0.25035,
+      "bytes": 1395
+    },
+    {
+      "file": "symbolic/emblems/emblem-favorite-symbolic.svg",
+      "group": "symbolic/emblems",
+      "ink": 0.16092,
+      "bytes": 1052
+    },
+    {
+      "file": "symbolic/emblems/emblem-important-symbolic.svg",
+      "group": "symbolic/emblems",
+      "ink": 0.05475,
+      "bytes": 597
+    },
+    {
+      "file": "symbolic/emblems/emblem-music-symbolic.svg",
+      "group": "symbolic/emblems",
+      "ink": 0.14322,
+      "bytes": 643
+    },
+    {
+      "file": "symbolic/emblems/emblem-photos-symbolic.svg",
+      "group": "symbolic/emblems",
+      "ink": 0.43491,
+      "bytes": 1044
+    },
+    {
+      "file": "symbolic/emblems/emblem-shared-symbolic.svg",
+      "group": "symbolic/emblems",
+      "ink": 0.20747,
+      "bytes": 1445
+    },
+    {
+      "file": "symbolic/emblems/emblem-synchronizing-symbolic.svg",
+      "group": "symbolic/emblems",
+      "ink": 0.17578,
+      "bytes": 1179
+    },
+    {
+      "file": "symbolic/emblems/emblem-system-symbolic.svg",
+      "group": "symbolic/emblems",
+      "ink": 0.21621,
+      "bytes": 3182
+    },
+    {
+      "file": "symbolic/emblems/emblem-videos-symbolic.svg",
+      "group": "symbolic/emblems",
+      "ink": 0.37445,
+      "bytes": 3591
+    },
+    {
+      "file": "symbolic/mimetypes/application-certificate-symbolic.svg",
+      "group": "symbolic/mimetypes",
+      "ink": 0.23445,
+      "bytes": 2764
+    },
+    {
+      "file": "symbolic/mimetypes/application-rss+xml-symbolic.svg",
+      "group": "symbolic/mimetypes",
+      "ink": 0.37203,
+      "bytes": 522
+    },
+    {
+      "file": "symbolic/mimetypes/application-x-addon-symbolic.svg",
+      "group": "symbolic/mimetypes",
+      "ink": 0.22242,
+      "bytes": 1659
+    },
+    {
+      "file": "symbolic/mimetypes/application-x-executable-symbolic.svg",
+      "group": "symbolic/mimetypes",
+      "ink": 0.10431,
+      "bytes": 703
+    },
+    {
+      "file": "symbolic/mimetypes/application-x-firmware-symbolic.svg",
+      "group": "symbolic/mimetypes",
+      "ink": 0.28687,
+      "bytes": 997
+    },
+    {
+      "file": "symbolic/mimetypes/audio-x-generic-symbolic.svg",
+      "group": "symbolic/mimetypes",
+      "ink": 0.14322,
+      "bytes": 643
+    },
+    {
+      "file": "symbolic/mimetypes/image-x-generic-symbolic.svg",
+      "group": "symbolic/mimetypes",
+      "ink": 0.43491,
+      "bytes": 1044
+    },
+    {
+      "file": "symbolic/mimetypes/package-x-generic-symbolic.svg",
+      "group": "symbolic/mimetypes",
+      "ink": 0.25894,
+      "bytes": 1826
+    },
+    {
+      "file": "symbolic/mimetypes/playlist-symbolic.svg",
+      "group": "symbolic/mimetypes",
+      "ink": 0.21452,
+      "bytes": 1387
+    },
+    {
+      "file": "symbolic/mimetypes/text-html-symbolic.svg",
+      "group": "symbolic/mimetypes",
+      "ink": 0.14026,
+      "bytes": 1025
+    },
+    {
+      "file": "symbolic/mimetypes/text-x-generic-symbolic.svg",
+      "group": "symbolic/mimetypes",
+      "ink": 0.25035,
+      "bytes": 1395
+    },
+    {
+      "file": "symbolic/mimetypes/video-x-generic-symbolic.svg",
+      "group": "symbolic/mimetypes",
+      "ink": 0.37445,
+      "bytes": 3591
+    },
+    {
+      "file": "symbolic/mimetypes/x-office-address-book-symbolic.svg",
+      "group": "symbolic/mimetypes",
+      "ink": 0.34162,
+      "bytes": 1041
+    },
+    {
+      "file": "symbolic/mimetypes/x-office-calendar-symbolic.svg",
+      "group": "symbolic/mimetypes",
+      "ink": 0.31358,
+      "bytes": 3596
+    },
+    {
+      "file": "symbolic/mimetypes/x-office-document-symbolic.svg",
+      "group": "symbolic/mimetypes",
+      "ink": 0.25035,
+      "bytes": 1395
+    },
+    {
+      "file": "symbolic/mimetypes/x-office-drawing-symbolic.svg",
+      "group": "symbolic/mimetypes",
+      "ink": 0.16625,
+      "bytes": 1436
+    },
+    {
+      "file": "symbolic/mimetypes/x-office-presentation-symbolic.svg",
+      "group": "symbolic/mimetypes",
+      "ink": 0.26241,
+      "bytes": 873
+    },
+    {
+      "file": "symbolic/mimetypes/x-office-spreadsheet-symbolic.svg",
+      "group": "symbolic/mimetypes",
+      "ink": 0.3422,
+      "bytes": 1051
+    },
+    {
+      "file": "symbolic/places/applications-audio-symbolic.svg",
+      "group": "symbolic/places",
+      "ink": 0.14322,
+      "bytes": 643
+    },
+    {
+      "file": "symbolic/places/applications-office-symbolic.svg",
+      "group": "symbolic/places",
+      "ink": 0.54927,
+      "bytes": 989
+    },
+    {
+      "file": "symbolic/places/folder-documents-symbolic.svg",
+      "group": "symbolic/places",
+      "ink": 0.49244,
+      "bytes": 1138
+    },
+    {
+      "file": "symbolic/places/folder-download-symbolic.svg",
+      "group": "symbolic/places",
+      "ink": 0.14929,
+      "bytes": 1052
+    },
+    {
+      "file": "symbolic/places/folder-music-symbolic.svg",
+      "group": "symbolic/places",
+      "ink": 0.14322,
+      "bytes": 643
+    },
+    {
+      "file": "symbolic/places/folder-pictures-symbolic.svg",
+      "group": "symbolic/places",
+      "ink": 0.53028,
+      "bytes": 1044
+    },
+    {
+      "file": "symbolic/places/folder-publicshare-symbolic.svg",
+      "group": "symbolic/places",
+      "ink": 0.35038,
+      "bytes": 1004
+    },
+    {
+      "file": "symbolic/places/folder-recent-symbolic.svg",
+      "group": "symbolic/places",
+      "ink": 0.53855,
+      "bytes": 656
+    },
+    {
+      "file": "symbolic/places/folder-remote-symbolic.svg",
+      "group": "symbolic/places",
+      "ink": 0.33264,
+      "bytes": 2816
+    },
+    {
+      "file": "symbolic/places/folder-saved-search-symbolic.svg",
+      "group": "symbolic/places",
+      "ink": 0.15538,
+      "bytes": 792
+    },
+    {
+      "file": "symbolic/places/folder-symbolic.svg",
+      "group": "symbolic/places",
+      "ink": 0.63335,
+      "bytes": 629
+    },
+    {
+      "file": "symbolic/places/folder-templates-symbolic.svg",
+      "group": "symbolic/places",
+      "ink": 0.47415,
+      "bytes": 1272
+    },
+    {
+      "file": "symbolic/places/folder-videos-symbolic.svg",
+      "group": "symbolic/places",
+      "ink": 0.49143,
+      "bytes": 3915
+    },
+    {
+      "file": "symbolic/places/inode-directory-symbolic.svg",
+      "group": "symbolic/places",
+      "ink": 0.63335,
+      "bytes": 629
+    },
+    {
+      "file": "symbolic/places/mail-archive-symbolic.svg",
+      "group": "symbolic/places",
+      "ink": 0.49785,
+      "bytes": 868
+    },
+    {
+      "file": "symbolic/places/mail-folder-inbox-symbolic.svg",
+      "group": "symbolic/places",
+      "ink": 0.4249,
+      "bytes": 1077
+    },
+    {
+      "file": "symbolic/places/mail-folder-outbox-symbolic.svg",
+      "group": "symbolic/places",
+      "ink": 0.47005,
+      "bytes": 1811
+    },
+    {
+      "file": "symbolic/places/network-server-symbolic.svg",
+      "group": "symbolic/places",
+      "ink": 0.39098,
+      "bytes": 1574
+    },
+    {
+      "file": "symbolic/places/network-workgroup-symbolic.svg",
+      "group": "symbolic/places",
+      "ink": 0.47035,
+      "bytes": 946
+    },
+    {
+      "file": "symbolic/places/start-here-symbolic.svg",
+      "group": "symbolic/places",
+      "ink": 0.47415,
+      "bytes": 1272
+    },
+    {
+      "file": "symbolic/places/user-bookmarks-symbolic.svg",
+      "group": "symbolic/places",
+      "ink": 0.52244,
+      "bytes": 623
+    },
+    {
+      "file": "symbolic/places/user-desktop-symbolic.svg",
+      "group": "symbolic/places",
+      "ink": 0.34654,
+      "bytes": 1177
+    },
+    {
+      "file": "symbolic/places/user-home-symbolic.svg",
+      "group": "symbolic/places",
+      "ink": 0.45748,
+      "bytes": 1314
+    },
+    {
+      "file": "symbolic/places/user-trash-symbolic.svg",
+      "group": "symbolic/places",
+      "ink": 0.36472,
+      "bytes": 1609
+    },
+    {
+      "file": "symbolic/status/ac-adapter-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.16212,
+      "bytes": 888
+    },
+    {
+      "file": "symbolic/status/airplane-mode-disabled-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.28636,
+      "bytes": 962
+    },
+    {
+      "file": "symbolic/status/airplane-mode-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.28636,
+      "bytes": 962
+    },
+    {
+      "file": "symbolic/status/appointment-missed-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.31358,
+      "bytes": 3596
+    },
+    {
+      "file": "symbolic/status/appointment-soon-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.31358,
+      "bytes": 3596
+    },
+    {
+      "file": "symbolic/status/audio-volume-high-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.25972,
+      "bytes": 1886
+    },
+    {
+      "file": "symbolic/status/audio-volume-low-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.28065,
+      "bytes": 1061
+    },
+    {
+      "file": "symbolic/status/audio-volume-medium-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.31756,
+      "bytes": 1461
+    },
+    {
+      "file": "symbolic/status/audio-volume-muted-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.23102,
+      "bytes": 911
+    },
+    {
+      "file": "symbolic/status/audio-volume-overamplified-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.25972,
+      "bytes": 1886
+    },
+    {
+      "file": "symbolic/status/battery-caution-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.19288,
+      "bytes": 1966
+    },
+    {
+      "file": "symbolic/status/battery-caution-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.14768,
+      "bytes": 1812
+    },
+    {
+      "file": "symbolic/status/battery-empty-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.17863,
+      "bytes": 1574
+    },
+    {
+      "file": "symbolic/status/battery-empty-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.13343,
+      "bytes": 1420
+    },
+    {
+      "file": "symbolic/status/battery-full-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.24279,
+      "bytes": 2590
+    },
+    {
+      "file": "symbolic/status/battery-full-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.28171,
+      "bytes": 1830
+    },
+    {
+      "file": "symbolic/status/battery-good-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.21082,
+      "bytes": 2156
+    },
+    {
+      "file": "symbolic/status/battery-good-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.22884,
+      "bytes": 1850
+    },
+    {
+      "file": "symbolic/status/battery-level-0-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.17863,
+      "bytes": 1574
+    },
+    {
+      "file": "symbolic/status/battery-level-0-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.13343,
+      "bytes": 1420
+    },
+    {
+      "file": "symbolic/status/battery-level-10-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.19288,
+      "bytes": 1966
+    },
+    {
+      "file": "symbolic/status/battery-level-10-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.14768,
+      "bytes": 1812
+    },
+    {
+      "file": "symbolic/status/battery-level-100-charged-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.24279,
+      "bytes": 2590
+    },
+    {
+      "file": "symbolic/status/battery-level-100-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.28171,
+      "bytes": 1830
+    },
+    {
+      "file": "symbolic/status/battery-level-20-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.20341,
+      "bytes": 2199
+    },
+    {
+      "file": "symbolic/status/battery-level-20-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.16088,
+      "bytes": 1820
+    },
+    {
+      "file": "symbolic/status/battery-level-30-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.20839,
+      "bytes": 2192
+    },
+    {
+      "file": "symbolic/status/battery-level-30-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.17598,
+      "bytes": 1826
+    },
+    {
+      "file": "symbolic/status/battery-level-40-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.21059,
+      "bytes": 2112
+    },
+    {
+      "file": "symbolic/status/battery-level-40-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.19109,
+      "bytes": 1816
+    },
+    {
+      "file": "symbolic/status/battery-level-50-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.21074,
+      "bytes": 2016
+    },
+    {
+      "file": "symbolic/status/battery-level-50-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.20619,
+      "bytes": 1838
+    },
+    {
+      "file": "symbolic/status/battery-level-60-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.21074,
+      "bytes": 2016
+    },
+    {
+      "file": "symbolic/status/battery-level-60-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.2213,
+      "bytes": 1838
+    },
+    {
+      "file": "symbolic/status/battery-level-70-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.21156,
+      "bytes": 2151
+    },
+    {
+      "file": "symbolic/status/battery-level-70-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.2364,
+      "bytes": 1844
+    },
+    {
+      "file": "symbolic/status/battery-level-80-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.21541,
+      "bytes": 2390
+    },
+    {
+      "file": "symbolic/status/battery-level-80-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.2515,
+      "bytes": 1838
+    },
+    {
+      "file": "symbolic/status/battery-level-90-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.22769,
+      "bytes": 2605
+    },
+    {
+      "file": "symbolic/status/battery-level-90-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.26661,
+      "bytes": 1844
+    },
+    {
+      "file": "symbolic/status/battery-low-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.20341,
+      "bytes": 2199
+    },
+    {
+      "file": "symbolic/status/battery-low-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.16088,
+      "bytes": 1820
+    },
+    {
+      "file": "symbolic/status/battery-missing-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.14828,
+      "bytes": 2259
+    },
+    {
+      "file": "symbolic/status/bluetooth-active-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.15337,
+      "bytes": 680
+    },
+    {
+      "file": "symbolic/status/bluetooth-disabled-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.15567,
+      "bytes": 478
+    },
+    {
+      "file": "symbolic/status/changes-allow-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.34626,
+      "bytes": 775
+    },
+    {
+      "file": "symbolic/status/changes-prevent-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.33948,
+      "bytes": 683
+    },
+    {
+      "file": "symbolic/status/checkbox-checked-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.53624,
+      "bytes": 900
+    },
+    {
+      "file": "symbolic/status/checkbox-mixed-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.55104,
+      "bytes": 646
+    },
+    {
+      "file": "symbolic/status/checkbox-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.58208,
+      "bytes": 408
+    },
+    {
+      "file": "symbolic/status/com.system76.CosmicAppletAudio-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.25972,
+      "bytes": 1886
+    },
+    {
+      "file": "symbolic/status/com.system76.CosmicAppletNetwork-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.22284,
+      "bytes": 1348
+    },
+    {
+      "file": "symbolic/status/com.system76.CosmicAppletNotifications-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.39229,
+      "bytes": 772
+    },
+    {
+      "file": "symbolic/status/connection-secure-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.36771,
+      "bytes": 1234
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-display-brightness-high-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.22549,
+      "bytes": 2220
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-display-brightness-low-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.20039,
+      "bytes": 2046
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-display-brightness-medium-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.22549,
+      "bytes": 2220
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-display-brightness-off-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.06038,
+      "bytes": 1453
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-0-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.17863,
+      "bytes": 1574
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-0-limited-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.22023,
+      "bytes": 2271
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-0-limited-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.17502,
+      "bytes": 2119
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-0-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.13343,
+      "bytes": 1420
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-10-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.19288,
+      "bytes": 1966
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-10-limited-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.22836,
+      "bytes": 2885
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-10-limited-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.18881,
+      "bytes": 2501
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-10-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.14768,
+      "bytes": 1812
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-100-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.24279,
+      "bytes": 2590
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-100-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.28171,
+      "bytes": 1830
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-20-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.20341,
+      "bytes": 2199
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-20-limited-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.22943,
+      "bytes": 2867
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-20-limited-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.19509,
+      "bytes": 2495
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-20-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.16088,
+      "bytes": 1820
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-35-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.20967,
+      "bytes": 2197
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-35-limited-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.23126,
+      "bytes": 2813
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-35-limited-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.21055,
+      "bytes": 2531
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-35-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.18353,
+      "bytes": 1832
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-5-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.19242,
+      "bytes": 1956
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-5-limited-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.22836,
+      "bytes": 2885
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-5-limited-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.18881,
+      "bytes": 2501
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-5-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.14722,
+      "bytes": 1802
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-50-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.21074,
+      "bytes": 2016
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-50-limited-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.2315,
+      "bytes": 2713
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-50-limited-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.22695,
+      "bytes": 2525
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-50-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.20619,
+      "bytes": 1838
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-65-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.21082,
+      "bytes": 2156
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-65-limited-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.2315,
+      "bytes": 2713
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-65-limited-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.24336,
+      "bytes": 2539
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-65-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.22884,
+      "bytes": 1850
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-80-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.21541,
+      "bytes": 2390
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-80-limited-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.23266,
+      "bytes": 2849
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-80-limited-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.25976,
+      "bytes": 2537
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-80-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.2515,
+      "bytes": 1838
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-90-charging-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.22769,
+      "bytes": 2605
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-battery-level-90-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.26661,
+      "bytes": 1844
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-bluetooth-active-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.15337,
+      "bytes": 680
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-bluetooth-disabled-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.15567,
+      "bytes": 478
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-notification-disabled-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.34396,
+      "bytes": 1117
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-notification-new-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.39906,
+      "bytes": 1356
+    },
+    {
+      "file": "symbolic/status/cosmic-applet-notification-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.39229,
+      "bytes": 772
+    },
+    {
+      "file": "symbolic/status/dialog-error-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.50792,
+      "bytes": 1094
+    },
+    {
+      "file": "symbolic/status/dialog-information-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.52763,
+      "bytes": 1026
+    },
+    {
+      "file": "symbolic/status/dialog-password-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.33948,
+      "bytes": 683
+    },
+    {
+      "file": "symbolic/status/dialog-question-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.52655,
+      "bytes": 1253
+    },
+    {
+      "file": "symbolic/status/dialog-warning-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.40422,
+      "bytes": 963
+    },
+    {
+      "file": "symbolic/status/display-brightness-high-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.22549,
+      "bytes": 2220
+    },
+    {
+      "file": "symbolic/status/display-brightness-low-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.20039,
+      "bytes": 2046
+    },
+    {
+      "file": "symbolic/status/display-brightness-medium-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.22549,
+      "bytes": 2220
+    },
+    {
+      "file": "symbolic/status/display-brightness-off-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.06038,
+      "bytes": 1453
+    },
+    {
+      "file": "symbolic/status/display-brightness-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.22549,
+      "bytes": 2220
+    },
+    {
+      "file": "symbolic/status/do-not-disturb-night-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.31259,
+      "bytes": 727
+    },
+    {
+      "file": "symbolic/status/do-not-disturb-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.53889,
+      "bytes": 570
+    },
+    {
+      "file": "symbolic/status/focus-mode-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.20994,
+      "bytes": 1621
+    },
+    {
+      "file": "symbolic/status/folder-drag-accept-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.24611,
+      "bytes": 1831
+    },
+    {
+      "file": "symbolic/status/folder-open-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.63335,
+      "bytes": 629
+    },
+    {
+      "file": "symbolic/status/folder-visiting-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.63335,
+      "bytes": 629
+    },
+    {
+      "file": "symbolic/status/image-loading-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.14074,
+      "bytes": 3152
+    },
+    {
+      "file": "symbolic/status/keyboard-brightness-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.08635,
+      "bytes": 1545
+    },
+    {
+      "file": "symbolic/status/mail-attachment-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.21219,
+      "bytes": 1078
+    },
+    {
+      "file": "symbolic/status/mail-read-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.40693,
+      "bytes": 1070
+    },
+    {
+      "file": "symbolic/status/mail-replied-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.3646,
+      "bytes": 742
+    },
+    {
+      "file": "symbolic/status/mail-unread-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.50644,
+      "bytes": 1518
+    },
+    {
+      "file": "symbolic/status/media-playlist-repeat-symbolic-rtl.svg",
+      "group": "symbolic/status",
+      "ink": 0.21874,
+      "bytes": 1348
+    },
+    {
+      "file": "symbolic/status/media-playlist-repeat-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.21875,
+      "bytes": 1301
+    },
+    {
+      "file": "symbolic/status/media-playlist-shuffle-symbolic-rtl.svg",
+      "group": "symbolic/status",
+      "ink": 0.26155,
+      "bytes": 1694
+    },
+    {
+      "file": "symbolic/status/media-playlist-shuffle-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.26171,
+      "bytes": 1647
+    },
+    {
+      "file": "symbolic/status/microphone-sensitivity-high-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.22762,
+      "bytes": 1123
+    },
+    {
+      "file": "symbolic/status/microphone-sensitivity-low-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.22762,
+      "bytes": 1123
+    },
+    {
+      "file": "symbolic/status/microphone-sensitivity-medium-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.22762,
+      "bytes": 1123
+    },
+    {
+      "file": "symbolic/status/microphone-sensitivity-muted-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.2299,
+      "bytes": 1557
+    },
+    {
+      "file": "symbolic/status/network-disconnected-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.23483,
+      "bytes": 1617
+    },
+    {
+      "file": "symbolic/status/network-error-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.50792,
+      "bytes": 1094
+    },
+    {
+      "file": "symbolic/status/network-idle-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.20947,
+      "bytes": 1499
+    },
+    {
+      "file": "symbolic/status/network-offline-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.23483,
+      "bytes": 1617
+    },
+    {
+      "file": "symbolic/status/network-receive-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.11198,
+      "bytes": 820
+    },
+    {
+      "file": "symbolic/status/network-transmit-receive-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.20947,
+      "bytes": 1499
+    },
+    {
+      "file": "symbolic/status/network-transmit-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.11198,
+      "bytes": 821
+    },
+    {
+      "file": "symbolic/status/network-vpn-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.36771,
+      "bytes": 1234
+    },
+    {
+      "file": "symbolic/status/network-wired-acquiring-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.06585,
+      "bytes": 738
+    },
+    {
+      "file": "symbolic/status/network-wired-disconnected-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.23483,
+      "bytes": 1617
+    },
+    {
+      "file": "symbolic/status/network-wired-error-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.50792,
+      "bytes": 1094
+    },
+    {
+      "file": "symbolic/status/network-wired-no-route-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.52655,
+      "bytes": 1253
+    },
+    {
+      "file": "symbolic/status/network-wired-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.47035,
+      "bytes": 946
+    },
+    {
+      "file": "symbolic/status/network-wireless-acquiring-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.22284,
+      "bytes": 1348
+    },
+    {
+      "file": "symbolic/status/network-wireless-connected-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.22284,
+      "bytes": 1348
+    },
+    {
+      "file": "symbolic/status/network-wireless-disabled-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.23483,
+      "bytes": 1617
+    },
+    {
+      "file": "symbolic/status/network-wireless-disconnected-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.23483,
+      "bytes": 1617
+    },
+    {
+      "file": "symbolic/status/network-wireless-encrypted-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.22284,
+      "bytes": 1348
+    },
+    {
+      "file": "symbolic/status/network-wireless-error-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.19787,
+      "bytes": 1640
+    },
+    {
+      "file": "symbolic/status/network-wireless-hotspot-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.19563,
+      "bytes": 2811
+    },
+    {
+      "file": "symbolic/status/network-wireless-no-route-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.19787,
+      "bytes": 1640
+    },
+    {
+      "file": "symbolic/status/network-wireless-offline-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.23483,
+      "bytes": 1617
+    },
+    {
+      "file": "symbolic/status/network-wireless-secure-signal-excellent-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.25614,
+      "bytes": 1657
+    },
+    {
+      "file": "symbolic/status/network-wireless-secure-signal-good-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.18765,
+      "bytes": 1671
+    },
+    {
+      "file": "symbolic/status/network-wireless-secure-signal-none-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.12475,
+      "bytes": 1699
+    },
+    {
+      "file": "symbolic/status/network-wireless-secure-signal-ok-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.18765,
+      "bytes": 1671
+    },
+    {
+      "file": "symbolic/status/network-wireless-secure-signal-weak-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.14484,
+      "bytes": 1685
+    },
+    {
+      "file": "symbolic/status/network-wireless-signal-excellent-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.18719,
+      "bytes": 731
+    },
+    {
+      "file": "symbolic/status/network-wireless-signal-good-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.1187,
+      "bytes": 745
+    },
+    {
+      "file": "symbolic/status/network-wireless-signal-none-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.0558,
+      "bytes": 773
+    },
+    {
+      "file": "symbolic/status/network-wireless-signal-ok-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.1187,
+      "bytes": 745
+    },
+    {
+      "file": "symbolic/status/network-wireless-signal-weak-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.07589,
+      "bytes": 759
+    },
+    {
+      "file": "symbolic/status/network-wireless-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.22284,
+      "bytes": 1348
+    },
+    {
+      "file": "symbolic/status/night-light-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.31259,
+      "bytes": 727
+    },
+    {
+      "file": "symbolic/status/notification-disabled-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.34396,
+      "bytes": 1117
+    },
+    {
+      "file": "symbolic/status/notification-new-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.39906,
+      "bytes": 1356
+    },
+    {
+      "file": "symbolic/status/notification-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.39229,
+      "bytes": 772
+    },
+    {
+      "file": "symbolic/status/notifications-disabled-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.34396,
+      "bytes": 1117
+    },
+    {
+      "file": "symbolic/status/notifications-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.39229,
+      "bytes": 772
+    },
+    {
+      "file": "symbolic/status/plugged-into-power-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.16212,
+      "bytes": 888
+    },
+    {
+      "file": "symbolic/status/power-profile-balanced-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.19928,
+      "bytes": 2220
+    },
+    {
+      "file": "symbolic/status/power-profile-performance-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.21884,
+      "bytes": 2444
+    },
+    {
+      "file": "symbolic/status/power-profile-power-saver-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.3775,
+      "bytes": 2865
+    },
+    {
+      "file": "symbolic/status/printer-error-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.53271,
+      "bytes": 1533
+    },
+    {
+      "file": "symbolic/status/printer-printing-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.53271,
+      "bytes": 1533
+    },
+    {
+      "file": "symbolic/status/radio-checked-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.5182,
+      "bytes": 542
+    },
+    {
+      "file": "symbolic/status/radio-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.56993,
+      "bytes": 332
+    },
+    {
+      "file": "symbolic/status/security-high-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.41321,
+      "bytes": 1159
+    },
+    {
+      "file": "symbolic/status/security-low-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.397,
+      "bytes": 1431
+    },
+    {
+      "file": "symbolic/status/security-medium-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.45902,
+      "bytes": 668
+    },
+    {
+      "file": "symbolic/status/software-update-available-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.14929,
+      "bytes": 1052
+    },
+    {
+      "file": "symbolic/status/software-update-urgent-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.52473,
+      "bytes": 1108
+    },
+    {
+      "file": "symbolic/status/task-due-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.53855,
+      "bytes": 656
+    },
+    {
+      "file": "symbolic/status/task-past-due-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.53855,
+      "bytes": 656
+    },
+    {
+      "file": "symbolic/status/toggle-off-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.56993,
+      "bytes": 332
+    },
+    {
+      "file": "symbolic/status/toggle-on-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.52408,
+      "bytes": 818
+    },
+    {
+      "file": "symbolic/status/user-available-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.52408,
+      "bytes": 818
+    },
+    {
+      "file": "symbolic/status/user-away-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.53855,
+      "bytes": 656
+    },
+    {
+      "file": "symbolic/status/user-busy-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.53889,
+      "bytes": 570
+    },
+    {
+      "file": "symbolic/status/user-idle-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.31259,
+      "bytes": 727
+    },
+    {
+      "file": "symbolic/status/user-offline-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.56993,
+      "bytes": 332
+    },
+    {
+      "file": "symbolic/status/user-trash-full-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.36472,
+      "bytes": 1609
+    },
+    {
+      "file": "symbolic/status/weather-clear-night-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.31259,
+      "bytes": 727
+    },
+    {
+      "file": "symbolic/status/weather-clear-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.22549,
+      "bytes": 2220
+    },
+    {
+      "file": "symbolic/status/weather-few-clouds-night-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.36016,
+      "bytes": 897
+    },
+    {
+      "file": "symbolic/status/weather-few-clouds-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.32438,
+      "bytes": 1946
+    },
+    {
+      "file": "symbolic/status/weather-fog-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.5063,
+      "bytes": 953
+    },
+    {
+      "file": "symbolic/status/weather-overcast-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.44477,
+      "bytes": 459
+    },
+    {
+      "file": "symbolic/status/weather-severe-alert-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.50501,
+      "bytes": 1909
+    },
+    {
+      "file": "symbolic/status/weather-showers-scattered-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.47475,
+      "bytes": 1478
+    },
+    {
+      "file": "symbolic/status/weather-showers-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.50252,
+      "bytes": 1470
+    },
+    {
+      "file": "symbolic/status/weather-snow-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.4932,
+      "bytes": 5415
+    },
+    {
+      "file": "symbolic/status/weather-storm-symbolic.svg",
+      "group": "symbolic/status",
+      "ink": 0.50501,
+      "bytes": 1909
+    }
+  ]
+}

@@ -26,9 +26,9 @@ SUPPORTED_PROFILES = ("gaming", "code", "ai", "study", "privacy", "casual")
 
 DEFAULT_PROFILE_SLUG = "casual"
 
-# MuliOS installs Essential-DE on niri (Wayland) as its primary desktop.
+# MuliOS installs COSMIC with Essential defaults as its primary desktop.
 DESKTOP_ENVIRONMENTS = [
-    ("essential", "Essential-DE"),
+    ("essential", "COSMIC with Essential DE"),
 ]
 
 # MuliOS installations use GRUB.

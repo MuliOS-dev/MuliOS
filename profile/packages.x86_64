@@ -35,7 +35,6 @@ udisks2
 gvfs
 gvfs-mtp
 tumbler
-thunar
 
 # Hardware
 alsa-utils
@@ -55,7 +54,6 @@ networkmanager
 systemd-resolvconf
 bluez
 bluez-utils
-blueman
 
 # Graphics and hardware drivers
 mesa
@@ -65,20 +63,30 @@ vulkan-swrast
 libva
 libva-intel-driver
 intel-media-driver
-xwayland-satellite
 xorg-xwayland
 
-# Essential desktop stack (niri + Essential-DE + Aluminium)
-niri-mulios
-aluminium
+# COSMIC desktop stack with the MuliOS Essential build
+cosmic-session
+cosmic-greeter
+cosmic-settings-daemon
+cosmic-settings
+cosmic-terminal
+cosmic-store
+cosmic-text-editor
+cosmic-viewer
+cosmic-player
+cosmic-monitor
+cosmic-sound-theme
+cosmic-theme-bundles
+xdg-desktop-portal-cosmic
 essential-de
 vitrine
 greetd
-cage
 
 # Desktop applications and system integration
 zenity
 xdg-utils
+xdg-user-dirs
 xdg-terminal-exec
 qt6-wayland
 polkit
@@ -101,7 +109,6 @@ os-prober
 # Portals
 xdg-desktop-portal
 xdg-desktop-portal-gtk
-xdg-desktop-portal-gnome
 gnome-keyring
 
 # Audio

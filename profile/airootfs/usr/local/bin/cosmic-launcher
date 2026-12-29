@@ -1,0 +1,34 @@
+#!/bin/sh
+if [ "${MULIOS_LIVE_SESSION:-}" != "1" ]; then
+    exec /usr/bin/cosmic-launcher "$@"
+fi
+
+if [ "$(ps -o comm= -p "$PPID" 2>/dev/null)" = "cosmic-session" ]; then
+    exec sleep infinity
+fi
+
+activate() {
+    gdbus call --session \
+        --dest com.system76.CosmicLauncher \
+        --object-path /com/system76/CosmicLauncher \
+        --method org.freedesktop.DbusActivation.Activate "@a{sv} {}" \
+        >/dev/null 2>&1
+}
+
+if activate; then
+    exit 0
+fi
+
+if ! pgrep -u "$(id -u)" -f '^/usr/bin/cosmic-launcher( |$)' >/dev/null 2>&1; then
+    setsid /usr/bin/cosmic-launcher "$@" >/dev/null 2>&1 </dev/null &
+fi
+
+i=0
+while [ "$i" -lt 50 ]; do
+    if activate; then
+        exit 0
+    fi
+    i=$((i + 1))
+    sleep 0.1
+done
+exit 1

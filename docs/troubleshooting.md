@@ -30,10 +30,9 @@ Steps to diagnose:
 
 - Confirm you are on an up-to-date Arch Linux system with the build dependencies
   from [`building.md`](building.md) installed.
-- Confirm `profile/packages/` contains the local `aluminium`, `essential-de`,
-  `niri-mulios` and kernel archives. Rebuild missing desktop packages with
-  `sudo bash scripts/build-packages.sh`. If the local repository database is
-  stale or missing, run `bash scripts/refresh-local-repo.sh profile/packages`.
+- Confirm `profile/packages/` contains the local `cosmic-settings`,
+  `essential-de`, `vitrine` and `linux-mulios*` archives. If the local repository
+  database is stale or missing, run `bash scripts/refresh-local-repo.sh profile/packages`.
 - Check that you have sufficient disk space (at least 15 GB free is recommended).
 - Ensure the build is run with `sudo` (or as root). `mkarchiso` needs root
   privileges for mounts and image creation.
@@ -52,13 +51,13 @@ Steps to diagnose:
 
 - Confirm the package name in `profile/packages.x86_64` matches the exact Arch
   repository name or local package name.
-- For local packages (`aluminium`, `essential-de`, `niri-mulios`,
+- For local packages (`cosmic-settings`, `essential-de`, `vitrine`,
   `linux-mulios*`), confirm their archives exist in `profile/packages/` and are
   listed in `mulios.db`. Run `bash scripts/refresh-local-repo.sh profile/packages`
   and check the output.
-- If a local package fails to build, inspect `packaging/<name>/PKGBUILD` and run
-  `scripts/build-packages.sh` with the source-checkout environment variables from
-  [`building.md`](building.md).
+- If a local package fails to build, build it from the MuliOS Essential or
+  kernel sources, copy the archive into `profile/packages/` and refresh the
+  repository as described in [`building.md`](building.md).
 - Run `sudo pacman -Sy` to refresh the host package database before building in
   case mirrors are out of date.
 
@@ -72,8 +71,8 @@ Steps to diagnose:
 - Confirm all directories referenced by the profile (`airootfs/`, `efiboot/`,
   `grub/`, `syslinux/`) exist.
 - Check file permissions inside `airootfs/`; executable helpers such as
-  `/usr/local/bin/mulios-session` and `/usr/local/bin/mulios-logout` must be
-  executable, and `profiledef.sh` defines their permissions.
+  `/usr/local/bin/mulios-installer` and `/usr/local/bin/mulios-taskmanager` must
+  be executable, and `profiledef.sh` defines their permissions.
 - Run `bash scripts/test.sh` for profile and contract checks.
 - Consult the [ArchISO documentation](https://wiki.archlinux.org/title/Archiso)
   if the error references ArchISO internals.
@@ -85,28 +84,23 @@ screen does not start.
 
 Steps to diagnose:
 
-- Check the live greetd configuration (`/etc/greetd/config.toml`). The live ISO
-  uses `initial_session` to autologin `liveuser` into
-  `/usr/local/bin/mulios-session`; the installed system uses `tuigreet` as the
-  `default_session` and has no autologin.
-- Confirm `display-manager.service` points to `greetd.service` and greetd is
-  active: `systemctl status greetd` and `journalctl -u greetd -b`.
-- If tuigreet draws the login prompt but ignores keyboard input, check whether
-  Plymouth is still running (`ps -C plymouthd`, `systemctl status
-  plymouth-start plymouth-quit plymouth-quit-wait`). The profile must not mask
-  `plymouth-quit.service` or `plymouth-quit-wait.service`; otherwise `plymouthd`
-  keeps tty1 in graphics mode and tuigreet receives no keystrokes.
-- Test the session wrapper and niri config manually:
-  `niri validate --config ~/.config/niri/config.kdl`.
-  `mulios-session` moves an invalid user config aside and uses the fallback at
-  `/usr/share/mulios/niri/config.kdl`. Check for `config.kdl.broken*` in
-  `~/.config/niri/` if recovery occurred.
-- Check logs from the session in the journal and inspect the compositor's
-  startup for the Essential-DE process, mako, polkit agent, swayidle and Blueman.
-- If the desktop starts without effects, check `~/.config/essential-de/appearance.toml`
-  and `~/.config/niri/essential-glass.kdl`, ensure niri is the patched
-  `niri-mulios` package (`pacman -Q niri-mulios`), and verify the graphics
-  fallback path (llvmpipe/lavapipe in a VM).
+- Check `/etc/greetd/cosmic-greeter.toml`. The live ISO uses `[initial_session]`
+  with `command = "start-cosmic"` and `user = "liveuser"`; the installed system
+  has no `initial_session` and starts `start-cosmic` after cosmic-greeter login.
+- Confirm `display-manager.service` points to `cosmic-greeter.service` and check
+  `systemctl status cosmic-greeter` and `journalctl -u cosmic-greeter -b`.
+- If the greeter draws but ignores keyboard input, check whether Plymouth is
+  still running (`ps -C plymouthd`, `systemctl status plymouth-start
+  plymouth-quit plymouth-quit-wait`) and review the graphics output.
+- Check the COSMIC session processes with
+  `pgrep -u <user> -a 'cosmic-session|cosmic-comp|cosmic-panel'`, and verify
+  `/usr/bin/cosmic-session` and `/usr/bin/start-cosmic` exist.
+- Check logs from the session in the journal and inspect startup for
+  cosmic-comp, cosmic-panel, wireplumber, pipewire and cosmic-applet-bluetooth.
+- If MuliOS defaults are missing, check `scripts/test.sh`, the staged root, and
+  `/usr/local/share/cosmic/`, `/etc/skel/.config/cosmic/`,
+  `/usr/share/icons/MuliOS` and `/usr/share/backgrounds/mulios`. Verify the
+  graphics fallback path (llvmpipe/lavapipe in a VM) when hardware GL is absent.
 - If the ISO fails under UEFI but works under BIOS (or vice versa), check
   `efiboot/` and `grub/` for UEFI, `syslinux/` for BIOS.
 
@@ -119,22 +113,21 @@ Steps to diagnose:
 
 - Remember that MuliOS ships installed defaults through `profile/airootfs/`.
   Desktop defaults live in:
-  - `/etc/skel/.config/niri/config.kdl` and `essential-glass.kdl`
-  - `/etc/skel/.config/essential-de/layout.toml` and `appearance.toml`
-  - `/usr/share/mulios/niri/` fallback configuration
+  - `/etc/skel/.config/cosmic/` and `/usr/local/share/cosmic/`
+  - `/usr/share/cosmic/` for COSMIC theme and panel defaults
   - `/etc/xdg/xdg-desktop-portal/` for portal backends
-  - `/etc/greetd/config.toml` for live login
+  - `/etc/greetd/cosmic-greeter.toml` for login
 - The installer copies skeleton desktop configuration into the new user's home
-  directory and writes the installed greetd configuration. For installer issues,
+  directory and writes the installed cosmic-greeter configuration. For installer issues,
   check `profile/airootfs/opt/mulios-installer/` and review
   `/var/log/mulios/install.log`.
 - For portal problems (file chooser, screen sharing, secrets), inspect
-  `/etc/xdg/xdg-desktop-portal/portals.conf` and
-  `niri-portals.conf`, and check `systemctl --user status xdg-desktop-portal`.
+  `/etc/xdg/xdg-desktop-portal/portals.conf`, and check
+  `systemctl --user status xdg-desktop-portal` and xdg-desktop-portal-cosmic.
 - For audio, networking, Bluetooth, power or removable devices, check the
   corresponding services: `NetworkManager`, `bluetooth`, `pipewire`,
   `wireplumber`, `upower`, `power-profiles-daemon` and `udisks2`. Authenticated
-  actions use the polkit-gnome agent started by niri.
+  actions use the polkit-gnome agent started by cosmic-session.
 - For KDE-related leftovers in third-party files, note that MuliOS itself no
   longer ships KDE components. Do not add KDE packages or services as a
   workaround; use the standard Wayland/Linux service alternatives listed above.

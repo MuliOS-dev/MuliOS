@@ -37,7 +37,7 @@ class SummaryPage(QWidget):
     def _render_summary(self, state: dict, internet_connected: bool):
         desktop = state.get("desktop_environment")
         desktop_label = {
-            "essential": "Essential-DE (niri Wayland)",
+            "essential": "COSMIC with Essential DE",
         }.get(desktop, desktop or "None / minimal")
         mode = str(state.get("install_mode", "erase"))
         mode_label = state.get("install_mode_summary") or (

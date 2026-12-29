@@ -9,7 +9,7 @@ use Calamares or Archinstall.
 
 - `main.py` — installer window and navigation
 - `theme.py` — dark, translucent frosted-glass UI
-- `config/settings.py` — MuliOS profiles and fixed Essential-DE/GRUB choices
+- `config/settings.py` — MuliOS profiles and fixed COSMIC/GRUB choices
 - `pages/` — installer wizard pages
 - `backend/native_installer_worker.py` — disk, filesystem, package, user,
   initramfs, service, driver and bootloader installation
@@ -22,10 +22,10 @@ Welcome -> Language -> Keyboard -> Timezone -> Network -> Disk -> Partitioning
 -> Bootloader -> Account -> Desktop -> Packages -> Profile -> Advanced
 -> Summary -> Install -> Finished
 
-MuliOS installs Essential-DE on the niri Wayland compositor with Aluminium
-Liquid Glass rendering and GRUB. These are fixed choices and are not presented
-as alternative desktop environments or bootloaders. The installed desktop does
-not include or require KDE Plasma.
+MuliOS installs the COSMIC desktop with our Essential defaults and GRUB.
+These are fixed choices and are not presented as alternative desktop
+environments or bootloaders. The installed desktop does not include or require
+KDE Plasma.
 
 ## Disk modes
 
@@ -41,19 +41,19 @@ The Disk page offers two modes:
 
 ## Desktop and login
 
-The live image starts Essential-DE automatically through greetd. During
-installation the installer:
+The live image starts the COSMIC desktop automatically through cosmic-greeter
+with greetd. During installation the installer:
 
 - copies the MuliOS live system and removes the live user;
-- seeds the new user's niri and Essential-DE configuration from `/etc/skel`;
-- writes `/etc/greetd/config.toml` for the graphical ReGreet login under Cage
+- seeds the new user's COSMIC configuration from `/etc/skel`;
+- writes `/etc/greetd/cosmic-greeter.toml` for the COSMIC Greeter login
   without live autologin;
 - installs drivers matching the detected GPU, Wi-Fi and audio hardware when
   the network is available (common drivers and firmware are already included
   for offline installs);
-- verifies the Essential-DE desktop packages are installed;
-- enables greetd, NetworkManager, bluetooth, upower, power-profiles-daemon and
-  udisks2;
+- verifies the COSMIC desktop packages are installed;
+- enables cosmic-greeter, NetworkManager, bluetooth, upower,
+  power-profiles-daemon and udisks2;
 - updates the desktop application database.
 
 ## First Internet connection

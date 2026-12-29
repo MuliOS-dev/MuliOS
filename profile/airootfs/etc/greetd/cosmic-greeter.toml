@@ -1,0 +1,14 @@
+[terminal]
+vt = "1"
+
+[general]
+service = "login"
+
+[default_session]
+command = "cosmic-greeter-start"
+user = "cosmic-greeter"
+
+# Live ISO autologin. The installer removes this section for installed systems.
+[initial_session]
+command = "/usr/local/bin/mulios-live-session"
+user = "liveuser"

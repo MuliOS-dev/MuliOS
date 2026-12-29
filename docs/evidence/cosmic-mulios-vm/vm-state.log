@@ -1,0 +1,115 @@
+== packages ==
+cosmic-settings 1:1.12.0-5
+essential-de 0.1.0-5
+cosmic-session 1:1.12.0-1
+cosmic-greeter 1:1.12.0-1
+cosmic-theme-bundles 0.r4.g792870f-1
+cosmic-icon-theme 1:1.12.0-1
+firefox 162.0.2-1
+cosmic-terminal 1:1.12.0-1
+cosmic-store 1:1.12.0-1
+cosmic-text-editor 1:1.12.0-1
+cosmic-viewer 1.12.0-1
+cosmic-player 1:1.12.0-1
+cosmic-monitor 1:1.12.0-1
+== cosmic-wallpapers ==
+error: package 'cosmic-wallpapers' was not found
+== icon theme ==
+Name=MuliOS
+Inherits=Cosmic,hicolor
+file count: 968
+symlink count: 64
+dangling: 
+== battery icons ==
+-rw-r--r-- 1 root root 3862 Dec 28 13:16 /usr/share/icons/MuliOS/scalable/status/battery-empty-charging.svg
+-rw-r--r-- 1 root root 1574 Dec 28 13:16 /usr/share/icons/MuliOS/symbolic/status/battery-empty-charging-symbolic.svg
+-rw-r--r-- 1 root root 1574 Dec 28 13:16 /usr/share/icons/MuliOS/symbolic/status/cosmic-applet-battery-level-0-charging-symbolic.svg
+b9a74aca494ef824215455385b138932  /usr/share/icons/MuliOS/symbolic/status/battery-empty-charging-symbolic.svg
+b9a74aca494ef824215455385b138932  /usr/share/icons/MuliOS/symbolic/status/cosmic-applet-battery-level-0-charging-symbolic.svg
+== default dock favorites ==
+[
+    "firefox",
+    "com.system76.CosmicFiles",
+    "com.system76.CosmicEdit",
+    "com.system76.CosmicTerm",
+    "com.system76.CosmicStore",
+    "com.system76.CosmicSettings",
+]
+== dock icon lookups ==
+firefox: Icon=firefox -> no-direct-file
+com.system76.CosmicFiles: Icon=com.system76.CosmicFiles -> /usr/share/icons/MuliOS/scalable/apps/com.system76.CosmicFiles.svg
+com.system76.CosmicEdit: Icon=com.system76.CosmicEdit -> /usr/share/icons/MuliOS/scalable/apps/com.system76.CosmicEdit.svg
+com.system76.CosmicTerm: Icon=com.system76.CosmicTerm -> /usr/share/icons/MuliOS/scalable/apps/com.system76.CosmicTerm.svg
+com.system76.CosmicStore: Icon=com.system76.CosmicStore -> /usr/share/icons/MuliOS/scalable/apps/com.system76.CosmicStore.svg
+com.system76.CosmicSettings: Icon=com.system76.CosmicSettings -> /usr/share/icons/MuliOS/scalable/apps/com.system76.CosmicSettings.svg
+com.system76.CosmicAppLibrary: Icon=com.system76.CosmicAppLibrary -> /usr/share/icons/MuliOS/scalable/apps/com.system76.CosmicAppLibrary.svg
+== aliases ==
+scalable/actions/system-restart.svg -> system-reboot.svg
+scalable/apps/com.system76.CosmicAppLibrary.svg -> application-default.svg
+scalable/apps/com.system76.CosmicAppList.svg -> preferences-panel.svg
+scalable/apps/com.system76.CosmicAppletMinimize.svg -> preferences-dock.svg
+scalable/apps/com.system76.CosmicAppletStatusArea.svg -> ../status/notification-new.svg
+scalable/apps/com.system76.CosmicAppletTiling.Off.svg -> preferences-window-management.svg
+scalable/apps/com.system76.CosmicAppletTiling.On.svg -> application-default.svg
+scalable/apps/com.system76.CosmicAppletWorkspaces.svg -> preferences-workspaces.svg
+scalable/apps/com.system76.CosmicEdit.svg -> accessories-text-editor.svg
+scalable/apps/com.system76.CosmicFiles.svg -> system-file-manager.svg
+scalable/apps/com.system76.CosmicInitialSetup.svg -> utilities-tweak-tool.svg
+scalable/apps/com.system76.CosmicLauncher.svg -> ../actions/zoom-in.svg
+scalable/apps/com.system76.CosmicMonitor.svg -> utilities-system-monitor.svg
+scalable/apps/com.system76.CosmicPanelAppButton.svg -> application-default.svg
+scalable/apps/com.system76.CosmicPanelLauncherButton.svg -> ../actions/zoom-in.svg
+scalable/apps/com.system76.CosmicPanelWorkspacesButton.svg -> preferences-workspaces.svg
+scalable/apps/com.system76.CosmicPlayer.svg -> multimedia-video-player.svg
+scalable/apps/com.system76.CosmicScreenshot.svg -> accessories-screenshot.svg
+scalable/apps/com.system76.CosmicSettings.svg -> ../categories/preferences-system.svg
+scalable/apps/com.system76.CosmicStore.svg -> system-software-install.svg
+scalable/apps/com.system76.CosmicTerm.svg -> utilities-terminal.svg
+scalable/apps/com.system76.CosmicViewer.svg -> multimedia-photo-viewer.svg
+scalable/apps/com.system76.CosmicWorkspaces.svg -> preferences-workspaces.svg
+scalable/apps/font-viewer.svg -> application-font.svg
+scalable/apps/help-info.svg -> ../actions/help-about.svg
+scalable/apps/preferences-desktop-display.svg -> preferences-displays.svg
+scalable/apps/preferences-system-time.svg -> preferences-date-and-time.svg
+scalable/apps/remote-desktop.svg -> ../devices/computer.svg
+scalable/apps/text-editor.svg -> accessories-text-editor.svg
+scalable/mimetypes/text-r.svg -> text-x-r.svg
+scalable/places/folder-public.svg -> folder-publicshare.svg
+scalable/places/show-desktop.svg -> user-desktop.svg
+scalable/status/dialog-authentication.svg -> dialog-password.svg
+scalable/status/illustration-accessibility-magnifier-applet.svg -> ../apps/applications-accessibility.svg
+scalable/status/illustration-appearance-dark-custom.svg -> ../apps/utilities-tweak-tool.svg
+scalable/status/illustration-appearance-dark-frosty.svg -> ../apps/preferences-appearance.svg
+scalable/status/illustration-appearance-dark-glassy.svg -> ../apps/preferences-window-management.svg
+scalable/status/illustration-appearance-dark-style-round.svg -> ../apps/preferences-window-management.svg
+scalable/status/illustration-appearance-dark-style-slightly-round.svg -> ../apps/preferences-window-management.svg
+scalable/status/illustration-appearance-dark-style-square.svg -> ../apps/preferences-window-management.svg
+scalable/status/illustration-appearance-light-custom.svg -> ../apps/utilities-tweak-tool.svg
+scalable/status/illustration-appearance-light-frosty.svg -> ../apps/preferences-appearance.svg
+scalable/status/illustration-appearance-light-glassy.svg -> ../apps/preferences-window-management.svg
+scalable/status/illustration-appearance-light-style-round.svg -> ../apps/preferences-window-management.svg
+scalable/status/illustration-appearance-light-style-slightly-round.svg -> ../apps/preferences-window-management.svg
+scalable/status/illustration-appearance-light-style-square.svg -> ../apps/preferences-window-management.svg
+scalable/status/illustration-appearance-mode-dark.svg -> do-not-disturb-night.svg
+scalable/status/illustration-appearance-mode-light.svg -> weather-clear.svg
+scalable/status/image-missing.svg -> dialog-error.svg
+symbolic/actions/image-crop-symbolic.svg -> image-crop-rotate-symbolic.svg
+symbolic/actions/media-playlist-no-repeat-symbolic.svg -> ../status/media-playlist-repeat-symbolic.svg
+symbolic/actions/media-playlist-repeat-song-symbolic.svg -> ../status/media-playlist-repeat-symbolic.svg
+symbolic/actions/media-view-subtitles-symbolic.svg -> insert-text-symbolic.svg
+symbolic/actions/screenshot-screen-symbolic.svg -> ../devices/video-display-symbolic.svg
+symbolic/actions/screenshot-selection-symbolic.svg -> view-fit-symbolic.svg
+symbolic/actions/screenshot-window-symbolic.svg -> window-stack-symbolic.svg
+symbolic/actions/starred-symbolic.svg -> insert-star-symbolic.svg
+symbolic/actions/system-restart-symbolic.svg -> system-reboot-symbolic.svg
+symbolic/actions/view-grid-symbolic.svg -> view-app-grid-symbolic.svg
+symbolic/actions/view-list-symbolic.svg -> format-justify-left-symbolic.svg
+symbolic/apps/preferences-desktop-display-symbolic.svg -> preferences-displays-symbolic.svg
+symbolic/apps/preferences-system-time-symbolic.svg -> preferences-date-and-time-symbolic.svg
+symbolic/devices/touchpad-disabled-symbolic.svg -> input-touchpad-symbolic.svg
+symbolic/status/help-info-symbolic.svg -> dialog-information-symbolic.svg
+== session ==
+1 1001 testuser seat0 498  user    tty1 no -
+2 1001 testuser -     511  manager -    no -
+7 1000 builder  -     1530 manager -    no -
+9 1000 builder  -     1594 user    -    no -

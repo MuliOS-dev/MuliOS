@@ -405,7 +405,6 @@ else
     bad "Credits launcher does not invoke /usr/bin/python3 explicitly"
 fi
 
-<<<<<<< HEAD
 if ! grep -Fq 'module_dir / "pkgbase"' "$WORKER" ||
    ! grep -Fq 'package.startswith("linux-mulios")' "$WORKER" ||
    ! grep -Fq 'self.kernel_image_name = f"vmlinuz-{self.kernel_package}"' "$WORKER" ||
@@ -413,82 +412,6 @@ if ! grep -Fq 'module_dir / "pkgbase"' "$WORKER" ||
     bad "Installer does not detect the MuliOS kernel release/package dynamically"
 else
     ok "Installer derives kernel image, release, and mkinitcpio preset from package metadata"
-=======
-PROFILE_PAGE="$PROFILE/airootfs/opt/mulios-installer/pages/profile_page.py"
-if ! grep -Fq '["mulios-profile", "list"]' "$PROFILE_PAGE" ||
-   ! grep -q 'class _ProfileFetchWorker' "$PROFILE_PAGE" ||
-   ! grep -q 'thread.started.connect(worker.run)' "$PROFILE_PAGE" ||
-   grep -q 'api.github.com' "$PROFILE_PAGE"; then
-    echo "[FAIL] Profile refresh must use the local mulios-profile command asynchronously"
-    fail=1
-else
-    echo "[OK] Profile refresh uses the local mulios-profile command and runs asynchronously"
-fi
-
-INSTALLER_MAIN="$PROFILE/airootfs/opt/mulios-installer/main.py"
-if ! grep -q 'org.kde.kwin.Effects.loadEffect' "$INSTALLER_MAIN" ||
-   ! grep -q 'org.kde.kwin.Effects.isEffectLoaded' "$INSTALLER_MAIN"; then
-    echo "[FAIL] Desktop effect preview does not load and verify the effect through KWin D-Bus"
-    fail=1
-else
-    echo "[OK] Desktop effect preview loads and verifies KWin effects through D-Bus"
-fi
-
-if ! grep -q 'self.profile_refresh_button.setVisible(index == IDX_PROFILE)' "$INSTALLER_MAIN" ||
-   ! grep -q 'self.refresh_effects_button.setVisible(index == IDX_DESKTOP)' "$INSTALLER_MAIN"; then
-    echo "[FAIL] Profile and desktop refresh buttons are not placed in the navigation footer"
-    fail=1
-else
-    echo "[OK] Profile and desktop refresh buttons are shown in the navigation footer"
-fi
-
-KSPLASH="$PROFILE/airootfs/etc/skel/.config/ksplashrc"
-if ! grep -Fxq 'Engine=none' "$KSPLASH" || ! grep -Fxq 'Theme=None' "$KSPLASH"; then
-    echo "[FAIL] KDE splash animation is not disabled in the default user configuration"
-    fail=1
-else
-    echo "[OK] KDE splash animation defaults to None"
-fi
-
-if ! grep -Fq '"\n".join(lines) + "\n"' "$PROFILE/airootfs/opt/mulios-installer/backend/native_installer_worker.py"; then
-    echo "[FAIL] Installer worker does not join generated configuration lines with newline escapes"
-    fail=1
-else
-    echo "[OK] Installer worker joins generated configuration lines with newline escapes"
-fi
-
-if ! grep -q 'DBUS_SESSION_BUS_ADDRESS=unix:path=' "$PROFILE/airootfs/opt/mulios-installer/main.py" ||
-   ! grep -q 'runuser, "-u", desktop_user.pw_name' "$PROFILE/airootfs/opt/mulios-installer/main.py"; then
-    echo "[FAIL] KWin preview does not target the active desktop user's D-Bus session"
-    fail=1
-else
-    echo "[OK] KWin preview targets the active desktop user's D-Bus session"
-fi
-
-if ! head -n 1 "$PROFILE/airootfs/opt/credits/main.py" | grep -q '^#!/usr/bin/env python3$'; then
-    echo "[FAIL] Credits must declare its Python interpreter"
-    fail=1
-else
-    echo "[OK] Credits declares its Python interpreter"
-fi
-
-if ! grep -q 'def preview_desktop_effect' "$PROFILE/airootfs/opt/mulios-installer/main.py"; then
-    echo "[FAIL] Desktop effect preview handler is missing"
-    fail=1
-else
-    echo "[OK] Desktop effect preview handler exists"
-fi
-
-KERNEL_WORKER="$PROFILE/airootfs/opt/mulios-installer/backend/native_installer_worker.py"
-if ! grep -Fq 'module_dir / "pkgbase"' "$KERNEL_WORKER" ||
-   ! grep -Fq 'package.startswith("linux-mulios")' "$KERNEL_WORKER" ||
-   ! grep -Fq 'self.kernel_image_name = f"vmlinuz-{self.kernel_package}"' "$KERNEL_WORKER" ||
-   ! grep -Fq 'ALL_kver="/boot/{kernel_name}"' "$KERNEL_WORKER"; then
-    echo "[FAIL] Installer does not detect the MuliOS kernel release/package dynamically"
-    fail=1
-else
-    echo "[OK] Installer derives kernel image, release, and mkinitcpio preset from package metadata"
->>>>>>> origin/main
 fi
 
 for template in \
@@ -537,21 +460,11 @@ else
     ok "Installer installs the kernel image before copying the live airootfs"
 fi
 
-<<<<<<< HEAD
 if ! grep -Fq 'source = Path("/usr/local/bin/mupdate")' "$WORKER" ||
    grep -Fq 'Path("/opt/mulios-installer/mupdate")' "$WORKER"; then
     bad "Installer must use the canonical /usr/local/bin/mupdate"
 else
     ok "Installer uses the canonical MUpdate executable"
-=======
-if ! grep -Fq 'source = Path("/usr/local/bin/mupdate")' "$PROFILE/airootfs/opt/mulios-installer/backend/native_installer_worker.py" ||
-   grep -Fq 'Path("/opt/mulios-installer/mupdate")' "$PROFILE/airootfs/opt/mulios-installer/backend/native_installer_worker.py" ||
-   ! grep -Fq '["sudo", "mulios-profile", "apply", profile]' "$PROFILE/airootfs/opt/mulios-installer/backend/native_installer_worker.py"; then
-    echo "[FAIL] Installer must apply the profile with mulios-profile and use the canonical /usr/local/bin/mupdate"
-    fail=1
-else
-    echo "[OK] Installer applies profiles with mulios-profile and uses canonical MUpdate"
->>>>>>> origin/main
 fi
 
 if ! grep -Fq 'package.startswith("linux-mulios")' "$WORKER" ||

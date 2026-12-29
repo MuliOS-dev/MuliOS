@@ -2,7 +2,7 @@ from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel
 
 
 class DesktopPage(QWidget):
-    """Fixed Essential-DE desktop on the niri Wayland compositor."""
+    """Fixed COSMIC desktop with MuliOS Essential defaults."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -15,23 +15,22 @@ class DesktopPage(QWidget):
         layout.addWidget(title)
 
         subtitle = QLabel(
-            "MuliOS uses Essential-DE on the niri Wayland compositor with "
-            "Aluminium Liquid Glass rendering."
+            "MuliOS uses the COSMIC desktop with our Essential defaults, "
+            "MuliOS icons and MuliOS wallpapers."
         )
         subtitle.setObjectName("SubtitleLabel")
         subtitle.setWordWrap(True)
         layout.addWidget(subtitle)
 
-        desktop_card = QLabel("Essential-DE")
+        desktop_card = QLabel("COSMIC with Essential DE")
         desktop_card.setObjectName("FixedChoiceCard")
         layout.addWidget(desktop_card)
 
         details = QLabel(
-            "Native Wayland session\n"
-            "niri scrollable-tiling window management\n"
-            "Essential-DE panel, launcher and settings\n"
-            "Aluminium Liquid Glass with graphics fallback\n"
-            "greetd + tuigreet login and Essential lock screen"
+            "COSMIC Wayland session\n"
+            "COSMIC panel, launcher, files and settings\n"
+            "MuliOS 27 icon theme and MuliOS wallpapers\n"
+            "COSMIC Greeter login"
         )
         details.setObjectName("SubtitleLabel")
         details.setWordWrap(True)

@@ -1,0 +1,47 @@
+#!/bin/sh
+if [ "${MULIOS_LIVE_SESSION:-}" != "1" ]; then
+    exec /usr/bin/cosmic-workspaces "$@"
+fi
+
+if [ "$(ps -o comm= -p "$PPID" 2>/dev/null)" = "cosmic-session" ]; then
+    exec sleep infinity
+fi
+
+activate() {
+    gdbus call --session \
+        --dest com.system76.CosmicWorkspaces \
+        --object-path /com/system76/CosmicWorkspaces \
+        --method org.freedesktop.DbusActivation.Activate "@a{sv} {}" \
+        >/dev/null 2>&1
+}
+
+show() {
+    gdbus call --session \
+        --dest com.system76.CosmicWorkspaces \
+        --object-path /com/system76/CosmicWorkspaces \
+        --method com.system76.CosmicWorkspaces.Show \
+        >/dev/null 2>&1
+}
+
+if pgrep -u "$(id -u)" -f '^/usr/bin/cosmic-workspaces( |$)' >/dev/null 2>&1; then
+    activate
+    exit $?
+fi
+
+setsid /usr/bin/cosmic-workspaces "$@" >/dev/null 2>&1 </dev/null &
+
+i=0
+while [ "$i" -lt 100 ]; do
+    sleep 0.1
+    if show; then
+        sleep 0.5
+        show >/dev/null 2>&1
+        sleep 0.5
+        show >/dev/null 2>&1
+        sleep 0.5
+        show >/dev/null 2>&1
+        exit 0
+    fi
+    i=$((i + 1))
+done
+exit 1

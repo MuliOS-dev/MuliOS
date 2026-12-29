@@ -38,23 +38,24 @@ feature-complete and stable for the intended release.
 
 During this phase:
 
-- Build the local desktop packages with `sudo bash scripts/build-packages.sh`
-  from the intended Aluminium, Essential-DE and patched niri source checkouts.
+- Place the intended `cosmic-settings` and `essential-de` archives from the
+  MuliOS Essential sources in `profile/packages/` and refresh the local
+  repository with `bash scripts/refresh-local-repo.sh profile/packages`.
 - Run `bash scripts/test.sh` and the installer tests
   (`QT_QPA_PLATFORM=offscreen python3 profile/airootfs/opt/mulios-installer/tests/test_profiles.py`).
 - Build the ISO from a clean environment with
   `MULIOS_CHANNEL=stable sudo bash scripts/build.sh`, following
   [`building.md`](building.md).
 - Boot the resulting ISO in a virtual machine to confirm the live environment
-  starts directly into Essential-DE on niri with Aluminium and without KDE,
-  and Plymouth displays correctly during boot.
+  starts directly into COSMIC with MuliOS defaults and without KDE, and
+  Plymouth displays correctly during boot.
 - Confirm the desktop stack (panel, launcher, settings, app launching,
   network/audio, notifications/tray, display/power controls, lock/session,
   file manager, portals) and KDE absence in the live session.
 - Walk through the full MuliOS Installer flow to confirm the installer completes
-  successfully and produces a bootable installed system that shows the greetd
-  tuigreet login screen.
-- Boot the installed system into Essential-DE without KDE; test logout, reboot,
+  successfully and produces a bootable installed system that shows the
+  cosmic-greeter login screen.
+- Boot the installed system into COSMIC with MuliOS defaults without KDE; test logout, reboot,
   user settings persistence, enabled services and portals.
 - Verify graphics fallback (software rendering / reduced effects) in the VM and
   explicitly record that physical GPU hardware was not tested when unavailable.

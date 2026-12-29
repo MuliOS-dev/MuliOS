@@ -20,8 +20,8 @@ desktop stack and layers configuration, branding and tools on top of it.
                            ▼
 ┌──────────────────────────────────────────────────────┐
 │              MuliOS Local Packages                   │
-│  aluminium · essential-de · niri-mulios · linux-mulios│
-│  (built from source with packaging/*/PKGBUILD)        │
+│  cosmic-settings · essential-de · linux-mulios        │
+│  (MuliOS Essential COSMIC packages + kernel)          │
 └──────────────────────────┬───────────────────────────┘
                            │
                            ▼
@@ -34,7 +34,7 @@ desktop stack and layers configuration, branding and tools on top of it.
                            ▼
 ┌──────────────────────────────────────────────────────┐
 │                  MuliOS ISO Image                    │
-│  live Essential-DE session + MuliOS Installer        │
+│  live COSMIC session + MuliOS Installer              │
 └──────────────────────────────────────────────────────┘
 ```
 
@@ -45,18 +45,16 @@ repositories configured in `profile/pacman.conf.in`. A local repository at
 `profile/packages/` (using `file://` during image builds) provides the MuliOS
 packages built from source:
 
-* **`aluminium`** — native Rust graphics engine, shaders, protocols and QA helper from the Aluminium source tree.
-* **`essential-de`** — Essential-DE shell, panel, launcher and settings binaries from the Essential-DE source tree, linked against Aluminium.
-* **`niri-mulios`** — niri v26.04 built with the Aluminium `ext-background-snapshot-v1` patch; it provides and conflicts with `niri`.
+* **`cosmic-settings`** — combined COSMIC Settings app with the MuliOS icon theme default and Essential Settings pages.
+* **`essential-de`** — MuliOS Essential defaults: MuliOS 27 icon theme, wallpapers, panel/dock layout and COSMIC theme overrides.
+* **`vitrine`** — MuliOS application store package.
 * **`linux-mulios*`** — universal MuliOS kernel packages (`linux-mulios`, `linux-mulios-headers`, `linux-mulios-profiles`) already present in the local repository. The profiles package provides `mulios-profile`, its schema, the systemd service, and the GameMode hook configuration.
 
-Package recipes live under `packaging/` (desktop packages) and in the companion
-kernel repository (universal kernel and profiles). `scripts/build-packages.sh`
-builds the desktop packages from their source checkouts, copies the archives into
-`profile/packages/` and refreshes `mulios.db` with `scripts/refresh-local-repo.sh`.
-The archives and local database are build inputs and are ignored by Git. Local
-components are built from the recipes listed above; `niri-mulios` applies the
-Aluminium `ext-background-snapshot-v1` patch.
+The COSMIC packages are built from the MuliOS Essential sources and copied into
+`profile/packages/` together with the kernel packages.
+`scripts/refresh-local-repo.sh` rebuilds `mulios.db` from the archives. The
+archives and local database are build inputs and are ignored by Git. The
+`linux-mulios-profiles` kernel recipe lives under `packaging/`.
 
 ## ArchISO Profile
 
@@ -64,7 +62,7 @@ The `profile/` directory is a standard [ArchISO](https://wiki.archlinux.org/titl
 profile, built using `mkarchiso`:
 
 - **`profiledef.sh`** — ISO metadata, build modes, boot modes and file permissions for installed helpers.
-- **`packages.x86_64`** — package list for the live image. It includes the local `aluminium`, `essential-de` and `niri-mulios` packages, greetd/tuigreet, Thunar/GVFS, BlueZ/Blueman, PipeWire/WirePlumber, portals, the MuliOS kernel and system tools. It does not include KDE Plasma, KWin, SDDM or KDE applications.
+- **`packages.x86_64`** — package list for the live image. It includes COSMIC, the local `cosmic-settings` and `essential-de` packages, cosmic-greeter/greetd, COSMIC Files/GVFS, BlueZ, PipeWire/WirePlumber, portals, the MuliOS kernel and system tools. It does not include KDE Plasma, KWin, SDDM or KDE applications.
 - **`pacman.conf.in`** — template rendered by `scripts/build.sh` with the local repository path.
 - **`airootfs/`** — overlay copied into the live root filesystem and used as the source for installed system files. It contains the installer, MuliOS helpers, desktop defaults, service enablement, portals and branding.
 - **`efiboot/`, `grub/`, `syslinux/`** — UEFI GRUB and legacy BIOS syslinux boot configuration, with version tokens rendered by the build script.
@@ -75,21 +73,20 @@ MuliOS uses a native Wayland desktop stack with no KDE components:
 
 | Layer | Component | Integration |
 |---|---|---|
-| Compositor | niri (patched as `niri-mulios`) | Scrollable tiling Wayland compositor with `ext-background-snapshot-v1` |
-| Shell / UI | Essential-DE | Panel, launcher, app menu, window interaction and settings |
-| Rendering | Aluminium | Liquid Glass material, background snapshots, shader assets and GPU/software fallback |
-| Login | greetd + Essential Greeter | Live autologin to `liveuser`; installed system shows the Aluminium Liquid Glass Essential Greeter on a black screen after Plymouth quits and releases tty1 |
-| Session | `/usr/local/bin/essential-session` (compatibility: `/usr/local/bin/essential-session`) | Validates/reloads niri config, falls back to `/usr/share/mulios/niri/`, exports session environment and starts `niri-session` |
-| Lock / idle | swaylock + swayidle | Lock screen, idle timeout and lock before sleep |
-| Notifications / tray | mako, Blueman applet | Notification daemon and Bluetooth status/tray integration |
-| Portals | xdg-desktop-portal + gnome/gtk | File chooser, app chooser, access, notifications, settings, secret and screen cast |
+| Compositor | COSMIC (`cosmic-comp`) | Wayland compositor started by `cosmic-session` |
+| Shell / UI | COSMIC + MuliOS Essential | cosmic-panel, launcher, dock, settings and MuliOS defaults |
+| Theming | essential-de + cosmic-theme-bundles | MuliOS 27 icon theme, six MuliOS wallpapers, frost and panel layout defaults |
+| Login | cosmic-greeter + greetd | Live autologin to `liveuser`; installed system shows the COSMIC greeter |
+| Session | `cosmic-session` / `start-cosmic` | Starts the COSMIC desktop session |
+| Lock / idle | COSMIC session | COSMIC lock screen and idle handling |
+| Notifications / tray | COSMIC applets | COSMIC notification applet and Bluetooth status |
+| Portals | xdg-desktop-portal + cosmic/gtk | File chooser, app chooser, access, notifications, settings, secret and screen cast |
 | Services | NetworkManager, PipeWire/WirePlumber, BlueZ, UPower, power-profiles-daemon, udisks2 | Enabled desktop-independent system services |
 
-Default user configuration is shipped in `/etc/skel/.config/niri/` and
-`/etc/skel/.config/essential-de/`. The MuliOS appearance preset selects the
-Liquid Glass material, a clear transparency setting, and the MuliOS wallpaper.
-Fallback niri configuration and glass parameters are stored under
-`/usr/share/mulios/niri/` for startup recovery.
+Default user configuration is shipped in `/etc/skel/.config/cosmic/` and
+`/usr/share/cosmic/`, with MuliOS overrides under `/usr/local/share/cosmic/`.
+The MuliOS defaults select frost, the panel and dock layout, the MuliOS
+wallpapers and the MuliOS 27 icon theme.
 
 The full KDE Plasma stack that earlier MuliOS builds used — Plasma packages,
 KWin effects, SDDM, Breeze/Darkly styles, WhiteSur icons, Aurorae decorations
@@ -98,27 +95,27 @@ overlay.
 
 ## Login and Session Flow
 
-* **Live ISO:** `/etc/greetd/config.toml` starts greetd with an `initial_session`
-  that logs `liveuser` directly into `/usr/local/bin/essential-session` for the live
-  desktop. `display-manager.service` points at `greetd.service`.
-* **Installed system:** the MuliOS Installer writes `/etc/greetd/config.toml`
-  without `initial_session`; the `default_session` runs `tuigreet` and launches
-  `/usr/local/bin/essential-session` after login. The installer seeds the new user's
-  niri and Essential-DE configuration from `/etc/skel`, enables greetd and the
-  required desktop services, and verifies that the desktop packages are present.
-* **Recovery:** `essential-session` checks the user's niri configuration with
-  `niri validate`; an invalid configuration is moved aside and the fallback
-  configuration is used so the session can still start.
+* **Live ISO:** `/etc/greetd/cosmic-greeter.toml` configures cosmic-greeter as
+  the default session and an `initial_session` that starts
+  `/usr/local/bin/mulios-live-session` as `liveuser`. `display-manager.service` points at `cosmic-greeter.service`.
+* **Installed system:** the MuliOS Installer writes `/etc/greetd/cosmic-greeter.toml`
+  without `initial_session`; the greeter starts `start-cosmic` after login. The
+  installer seeds the new user's COSMIC configuration from `/etc/skel`, enables
+  `cosmic-greeter` and the required desktop services, and verifies that the
+  COSMIC and MuliOS packages are present.
+* **Validation:** `scripts/test.sh` and staged-root checks validate the MuliOS
+  defaults and services, and `cosmic-session` starts the COSMIC desktop from the
+  user's configuration.
 
 ## MuliOS Installer
 
 MuliOS-Arch uses the native PySide6 MuliOS Installer under
 `profile/airootfs/opt/mulios-installer/`. It installs directly against the
 selected disk: partitioning, filesystem creation, package installation, user and
-account setup, Essential-DE configuration, service enablement, greetd
+account setup, COSMIC configuration, service enablement, cosmic-greeter
 configuration and GRUB bootloader setup. Desktop and bootloader choices are
-fixed to Essential-DE + niri + Aluminium and GRUB. The legacy live installer and
-desktop shortcut are removed from the installed system.
+fixed to COSMIC with MuliOS Essential defaults and GRUB. The legacy live
+installer and desktop shortcut are removed from the installed system.
 
 ## Profiles, Package Manifests, and Previews
 
@@ -177,7 +174,7 @@ Branding is applied across the profile and overlay:
 
 - Boot/desktop configuration is defined through the ArchISO profile and `profile/airootfs/`.
 - Installer UI and behavior are defined by `profile/airootfs/opt/mulios-installer/`.
-- Wallpaper and desktop defaults live in `/usr/share/backgrounds/mulios/` and `/etc/skel/.config/essential-de/`.
+- Wallpaper and desktop defaults live in `/usr/share/backgrounds/mulios/`, `/usr/local/share/cosmic/` and `/etc/skel/.config/cosmic/`.
 - Fastfetch and welcome assets are maintained in the overlay.
 
 ## Build-Time Assembly

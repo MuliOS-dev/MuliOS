@@ -1,0 +1,46 @@
+#!/bin/sh
+# Answer the XDG Settings Portal queries used by libcosmic/winit
+# (sctk-adwaita) locally, so opening a window does not activate
+# xdg-desktop-portal. Every other call is forwarded unchanged.
+dest=0
+read=0
+literal=0
+appearance=0
+color=0
+wmprefs=0
+button=0
+for arg in "$@"; do
+    case "$arg" in
+        --dest=org.freedesktop.portal.Desktop) dest=1 ;;
+        org.freedesktop.portal.Settings.Read) read=1 ;;
+        string:org.freedesktop.appearance) appearance=1 ;;
+        string:color-scheme) color=1 ;;
+        string:org.gnome.desktop.wm.preferences) wmprefs=1 ;;
+        string:button-layout) button=1 ;;
+        --print-reply=literal) literal=1 ;;
+    esac
+done
+if [ "$dest$read$literal" = 111 ]; then
+    if [ "$appearance$color" = 11 ]; then
+        cfg="${XDG_CONFIG_HOME:-$HOME/.config}/cosmic/com.system76.CosmicTheme.Mode/v1/is_dark"
+        dark=true
+        if [ -r "$cfg" ]; then
+            dark=$(tr -d '[:space:]' < "$cfg")
+        elif [ -r /usr/share/cosmic/com.system76.CosmicTheme.Mode/v1/is_dark ]; then
+            dark=$(tr -d '[:space:]' < /usr/share/cosmic/com.system76.CosmicTheme.Mode/v1/is_dark)
+        fi
+        if [ "$dark" = "true" ]; then
+            printf 'variant       variant          uint32 1\n'
+        else
+            printf 'variant       variant          uint32 2\n'
+        fi
+        exit 0
+    fi
+    if [ "$wmprefs$button" = 11 ]; then
+        # Matches the default org.gnome.desktop.wm.preferences button-layout
+        # that the GTK Settings backend reports.
+        printf 'variant       variant          string          appmenu:close\n'
+        exit 0
+    fi
+fi
+exec /usr/bin/dbus-send "$@"

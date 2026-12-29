@@ -168,10 +168,10 @@ class DriverDetectionTests(unittest.TestCase):
 
 
 class GraphicalGreeterContractTests(unittest.TestCase):
-    def test_worker_writes_graphical_essential_greeter_without_autologin(self):
-        self.assertIn("essential-greeter", nw.GREETER_CONFIG_TOML)
-        self.assertIn("cage", nw.GREETER_CONFIG_TOML)
-        self.assertIn("user = \"greeter\"", nw.GREETER_CONFIG_TOML)
+    def test_worker_writes_graphical_cosmic_greeter_without_autologin(self):
+        self.assertIn("cosmic-greeter-start", nw.GREETER_CONFIG_TOML)
+        self.assertIn("service = \"login\"", nw.GREETER_CONFIG_TOML)
+        self.assertIn("user = \"cosmic-greeter\"", nw.GREETER_CONFIG_TOML)
         self.assertNotIn("regreet", nw.GREETER_CONFIG_TOML)
         self.assertNotIn("initial_session", nw.GREETER_CONFIG_TOML)
         worker = nw.InstallWorker({"install_mode": "erase"})

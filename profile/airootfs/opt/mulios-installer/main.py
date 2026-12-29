@@ -45,9 +45,26 @@ def ensure_root():
             "The MuliOS Installer must run as root, but sudo is not available."
         )
 
+    preserved = [
+        f"{key}={os.environ[key]}"
+        for key in (
+            "XDG_RUNTIME_DIR",
+            "WAYLAND_DISPLAY",
+            "DISPLAY",
+            "XAUTHORITY",
+            "QT_QPA_PLATFORM",
+            "QT_QPA_PLATFORMTHEME",
+            "XDG_SESSION_TYPE",
+            "XDG_CURRENT_DESKTOP",
+            "DBUS_SESSION_BUS_ADDRESS",
+        )
+        if os.environ.get(key)
+    ]
     command = [
         sudo,
         "-n",
+        "/usr/bin/env",
+        *preserved,
         sys.executable,
         os.path.abspath(__file__),
         *sys.argv[1:],

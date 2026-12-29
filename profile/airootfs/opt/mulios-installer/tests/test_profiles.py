@@ -240,7 +240,7 @@ class DesktopPageTests(unittest.TestCase):
         self.addCleanup(page.deleteLater)
         self.assertEqual(page.selected_desktop(), "essential")
         labels = [label.text() for label in page.findChildren(QLabel)]
-        self.assertTrue(any("Essential-DE" in text for text in labels))
+        self.assertTrue(any("COSMIC" in text for text in labels))
         joined = "\n".join(labels).lower()
         for removed in ("kwin", "plasma", "sddm", "dolphin"):
             self.assertNotIn(removed, joined)
@@ -250,7 +250,7 @@ class DesktopPageTests(unittest.TestCase):
         self.addCleanup(page.deleteLater)
         page.set_state({"desktop_environment": "essential", "disk": "/dev/vda"}, False)
         text = page.summary_box.toPlainText()
-        self.assertIn("Essential-DE (niri Wayland)", text)
+        self.assertIn("COSMIC with Essential DE", text)
         self.assertNotIn("Desktop effect", text)
         self.assertNotIn("KWin", text)
 

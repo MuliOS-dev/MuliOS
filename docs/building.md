@@ -30,7 +30,7 @@ You also need:
 - Network access to download Arch packages for the live environment.
 - At least 15 GB of free disk space for package caches, build work directories and the ISO.
 - Root privileges (`sudo`) for `mkarchiso` and for the root package-building path.
-- Source checkouts of Aluminium, Essential-DE and patched niri for local package builds.
+- The MuliOS Essential package archives (`cosmic-settings`, `essential-de`) and the local `linux-mulios*` kernel archives for `profile/packages/`.
 
 ## Cloning the Repository
 
@@ -46,44 +46,20 @@ the upstream remote:
 git remote add upstream https://github.com/MuliOS-dev/MuliOS-Arch.git
 ```
 
-## Building Local Desktop Packages
+## Local COSMIC Packages
 
-The ISO requires the local packages `aluminium`, `essential-de` and
-`niri-mulios` in `profile/packages/`. The source trees are expected at these
-default locations relative to the repository:
-
-| Variable | Default path | Source |
-|---|---|---|
-| `MULIOS_ALUMINIUM_SRC` | `../aluminium` | Aluminium workspace |
-| `MULIOS_ESSENTIAL_DE_SRC` | `../essential-de` | Essential-DE workspace |
-| `MULIOS_NIRI_SRC` | `../aluminium/.work/niri` | Patched niri v26.04 checkout |
-| `MULIOS_PACKAGES_OUT` | `./profile/packages` | Output package repository |
-| `MULIOS_BUILD_USER` | `muliosbuild` | Non-root user for `makepkg` when run as root |
-
-Run the package build:
+The ISO uses local `cosmic-settings` and `essential-de` packages built from the
+MuliOS Essential sources, plus the local `linux-mulios*` kernel packages. Place
+their `.pkg.tar.zst` archives in `profile/packages/` and refresh the local
+repository:
 
 ```bash
-sudo bash ./scripts/build-packages.sh
+bash scripts/refresh-local-repo.sh profile/packages
 ```
 
-Override paths when your checkouts live elsewhere:
-
-```bash
-sudo MULIOS_ALUMINIUM_SRC=/srv/src/aluminium \
-     MULIOS_ESSENTIAL_DE_SRC=/srv/src/essential-de \
-     MULIOS_NIRI_SRC=/srv/src/niri \
-     bash ./scripts/build-packages.sh
-```
-
-When run as root the script copies source trees to a `muliosbuild` work
-directory, invokes `makepkg` as that non-root user, copies the resulting
-`.pkg.tar.zst` archives to `profile/packages/`, and refreshes `mulios.db` with
-`scripts/refresh-local-repo.sh`. When run as a regular user it uses a temporary
-directory and your Cargo home.
-
-The existing MuliOS kernel packages and other local archives in
-`profile/packages/` are preserved; the repository refresh selects the newest
-archive for each package name.
+The existing archives in `profile/packages/` are preserved; the repository
+refresh selects the newest archive for each package name. `scripts/build.sh`
+runs the same repository refresh before building the ISO.
 
 ## Building the ISO
 
@@ -140,7 +116,7 @@ qemu-system-x86_64 -enable-kvm -m 4096 -smp 4 \
 ```
 
 Use software rendering (for example `-vga virtio` with llvmpipe/lavapipe inside
-the guest) to test the Aluminium fallback path. VM testing does not validate
+the guest) to test COSMIC without a physical GPU. VM testing does not validate
 physical GPU drivers.
 
 ## Static Validation
@@ -152,10 +128,10 @@ bash scripts/test.sh
 ```
 
 The checks validate required files and permissions, KDE artifact absence,
-local package recipes, greetd login configuration, niri/Essential-DE defaults,
-portals, service enablement, MUpdate and installer contracts, Python and shell
-syntax, desktop entries and active overlay references. The installer tests can
-also be run directly with:
+local package archives, cosmic-greeter login configuration, COSMIC/MuliOS
+defaults, portals, service enablement, MUpdate and installer contracts, Python
+and shell syntax, desktop entries and active overlay references. The installer
+tests can also be run directly with:
 
 ```bash
 QT_QPA_PLATFORM=offscreen python3 profile/airootfs/opt/mulios-installer/tests/test_profiles.py

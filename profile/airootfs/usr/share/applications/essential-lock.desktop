@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Lock Screen
-Comment=Lock the desktop session
-Exec=essential-lock
-Icon=system-lock-screen
-Terminal=false
-Categories=System;
-StartupNotify=false

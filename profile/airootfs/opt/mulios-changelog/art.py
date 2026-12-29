@@ -306,7 +306,7 @@ def taskmanager(p, logo):
 
     # process rows
     ty = y + 226
-    procs = [("plasmashell", 0.55), ("kwin_wayland", 0.4), ("mupdate", 0.18), ("taskmanager", 0.1)]
+    procs = [("cosmic-comp", 0.55), ("cosmic-session", 0.4), ("mupdate", 0.18), ("taskmanager", 0.1)]
     for i, (n, v) in enumerate(procs):
         ry = ty + i * 36
         if i % 2 == 0:

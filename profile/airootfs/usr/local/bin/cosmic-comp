@@ -1,0 +1,6 @@
+#!/bin/sh
+if [ "${MULIOS_LIVE_SESSION:-}" = "1" ]; then
+    unset DISPLAY
+    exec /usr/bin/cosmic-comp --no-xwayland "$@"
+fi
+exec /usr/bin/cosmic-comp "$@"

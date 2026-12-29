@@ -6,7 +6,7 @@ Requires=etc-pacman.d-gnupg.mount
 # pacman fail with "keyring is not writable" and "required key missing".
 After=etc-pacman.d-gnupg.mount
 BindsTo=etc-pacman.d-gnupg.mount
-Before=archlinux-keyring-wkd-sync.service greetd.service
+Before=archlinux-keyring-wkd-sync.service cosmic-greeter.service greetd.service
 
 [Service]
 Type=oneshot
@@ -14,6 +14,7 @@ RemainAfterExit=yes
 TimeoutStartSec=180
 ExecStart=/usr/bin/pacman-key --init
 ExecStart=/usr/bin/pacman-key --populate
+ExecStartPost=-/usr/bin/systemctl stop gpg-agent@etc-pacman.d-gnupg.service dirmngr@etc-pacman.d-gnupg.service keyboxd@etc-pacman.d-gnupg.service
 
 [Install]
 WantedBy=multi-user.target

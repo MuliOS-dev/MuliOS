@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 
+import os
 import subprocess
 import sys
 from pathlib import Path
+
+# Welcome does not use portals; keep Qt from activating them at startup.
+os.environ.setdefault("QT_NO_XDG_DESKTOP_PORTAL", "1")
 
 from PySide6.QtCore import QEasingCurve, QRectF, Qt, QVariantAnimation
 from PySide6.QtGui import (
@@ -36,8 +40,13 @@ CLEANUP_SCRIPT = """
 sleep 1
 rm -rf /opt/mulios-changelog
 rm -f /usr/share/applications/mulios-changelog.desktop
-rm -f /home/liveuser/Desktop/mulios-welcome.desktop
 rm -f /etc/xdg/autostart/mulios-welcome.desktop
+rm -f /home/*/Desktop/mulios-welcome.desktop
+rm -f /home/*/.config/autostart/mulios-welcome.desktop
+rm -f /root/Desktop/mulios-welcome.desktop
+rm -f /root/.config/autostart/mulios-welcome.desktop
+u="$(id -u liveuser 2>/dev/null || true)"
+[ -n "$u" ] && runuser -u liveuser -- env XDG_RUNTIME_DIR="/run/user/$u" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$u/bus" systemctl --user daemon-reload 2>/dev/null || true
 """
 
 STYLE = f"""

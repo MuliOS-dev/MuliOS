@@ -8,19 +8,82 @@ fi
 
 passwd -d liveuser
 
-# greetd runs Essential Greeter as the unprivileged greeter user. The
-# package ships a sysusers.d entry; create it explicitly so offline builds stay
-# deterministic.
-if ! id greeter >/dev/null 2>&1; then
-    useradd -r -d /var/lib/greetd -s /bin/bash greeter
-fi
-install -d -o greeter -g greeter -m 0700 /var/lib/greetd
-install -d -o greeter -g greeter -m 0755 /var/log/greetd
-for group in video render input; do
-    if getent group "$group" >/dev/null 2>&1; then
-        usermod -aG "$group" greeter 2>/dev/null || true
+# cosmic-greeter.service uses cosmic-greeter.toml. Drop greetd's example
+# config installed by the greetd package so only the MuliOS config remains.
+rm -f /etc/greetd/config.toml
+
+# Geoclue is used on demand by cosmic-settings-daemon; the demo agent is not
+# needed at login.
+rm -f /etc/xdg/autostart/geoclue-demo-agent.desktop
+
+# Start the keyring only on demand through systemd sockets and D-Bus.
+rm -f /etc/xdg/autostart/gnome-keyring-secrets.desktop \
+    /etc/xdg/autostart/gnome-keyring-pkcs11.desktop
+
+# D-Bus activation starts the daemon and exits cleanly. The package Exec
+# lines use --foreground, which leaves a second lingering process, so remove
+# the flag after pacstrap installs the unit files.
+sed -i 's/ --foreground//g' \
+    /usr/share/dbus-1/services/org.freedesktop.secrets.service \
+    /usr/share/dbus-1/services/org.gnome.keyring.service \
+    /usr/share/dbus-1/services/org.freedesktop.impl.portal.Secret.service
+
+# Do not prestart the keyring daemon at session startup. It starts on demand
+# through systemd sockets or D-Bus; keep only SSH_AUTH_SOCK discovery.
+python3 - <<'PY'
+from pathlib import Path
+
+path = Path("/usr/bin/start-cosmic")
+text = path.read_text()
+old = '''# Start gnome keyring components if the daemon is active
+# -> check if $XDG_RUNTIME_DIR/keyring exists
+if [ -d "$XDG_RUNTIME_DIR/keyring" ]; then
+
+    # Use PATH lookup instead of hardcoding /usr/bin
+    if command -v gnome-keyring-daemon >/dev/null 2>&1; then
+        eval "$(gnome-keyring-daemon --start --components=pkcs11,secrets,ssh > /dev/null 2>&1)"
+    else
+        echo "gnome-keyring-daemon not found in PATH" >&2
     fi
-done
+'''
+new = '''# Keep SSH agent discovery for an existing keyring socket.
+# The keyring daemon starts on demand via systemd sockets or D-Bus.
+if [ -d "$XDG_RUNTIME_DIR/keyring" ]; then
+'''
+if old not in text:
+    raise SystemExit("start-cosmic keyring block missing")
+path.write_text(text.replace(old, new, 1))
+PY
+
+# NetworkManager owns networking. Drop the archiso networkd default so it
+# does not run a second network manager or fail wait-online without a NIC.
+systemctl disable systemd-networkd.service systemd-networkd.socket \
+    systemd-networkd-wait-online.service 2>/dev/null || true
+rm -f /etc/systemd/system/multi-user.target.wants/systemd-networkd.service \
+    /etc/systemd/system/sockets.target.wants/systemd-networkd.socket \
+    /etc/systemd/system/network-online.target.wants/systemd-networkd-wait-online.service
+
+# Mask networkd too: NetworkManager owns networking and socket or D-Bus
+# activation must not start networkd or fail wait-online without a NIC.
+ln -sfn /dev/null /etc/systemd/system/systemd-networkd.service
+ln -sfn /dev/null /etc/systemd/system/systemd-networkd.socket
+ln -sfn /dev/null /etc/systemd/system/systemd-networkd-wait-online.service
+# systemd-timesyncd still syncs time; do not block boot waiting for NTP on
+# live systems without a network.
+rm -f /etc/systemd/system/sysinit.target.wants/systemd-time-wait-sync.service
+
+install -d /etc/systemd/system-preset
+cat > /etc/systemd/system-preset/00-mulios-no-networkd.preset <<'EOF'
+disable systemd-networkd.service
+disable systemd-networkd.socket
+disable systemd-networkd-wait-online.service
+disable systemd-homed.service
+disable systemd-homed-activate.service
+disable systemd-nsresourced.socket
+EOF
+
+# cosmic-greeter ships a sysusers.d account and tmpfiles entries. systemd
+# creates them during boot; no live overlay user is needed.
 
 # Ensure core home & XDG directories exist with liveuser ownership before
 # copying skeleton files.
@@ -55,7 +118,7 @@ fi
 rm -f /home/liveuser/.config/fastfetch/config.conf /home/liveuser/.config/fastfetch/config.json
 
 # Enable the sound server user units for every account (live and installed).
-# PipeWire/WirePlumber are desktop-independent and used by Essential-DE.
+# PipeWire/WirePlumber are desktop-independent and used by COSMIC.
 for unit in pipewire.service pipewire.socket pipewire-pulse.service pipewire-pulse.socket wireplumber.service; do
     systemctl --global enable "$unit" 2>/dev/null || true
 done
@@ -74,11 +137,14 @@ for launcher in \
     /usr/local/bin/mulios-installer \
     /usr/local/bin/mulios-taskmanager \
     /usr/local/bin/mulios-credits \
-    /usr/local/bin/essential-session \
-    /usr/local/bin/mulios-session \
     /usr/local/bin/mulios-polkit-agent \
-    /usr/local/bin/mulios-logout \
     /usr/local/bin/mulios-first-pacman-sync \
+    /usr/local/bin/mulios-live-session \
+    /usr/local/bin/cosmic-launcher \
+    /usr/local/bin/cosmic-app-library \
+    /usr/local/bin/cosmic-workspaces \
+    /usr/local/bin/cosmic-comp \
+    /usr/local/bin/dbus-send \
     /etc/NetworkManager/dispatcher.d/90-mulios-first-sync
 do
     if [ -f "$launcher" ]; then

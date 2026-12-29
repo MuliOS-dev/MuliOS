@@ -1,0 +1,3 @@
+#!/bin/sh
+export MULIOS_LIVE_SESSION=1
+exec /usr/bin/start-cosmic "$@"

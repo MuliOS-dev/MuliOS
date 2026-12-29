@@ -1,0 +1,10 @@
+[Unit]
+Description=GNOME Keyring PKCS#11 socket proxy
+BindsTo=gnome-keyring-daemon.service
+After=gnome-keyring-daemon.service gnome-keyring-pkcs11.socket
+
+[Service]
+Type=simple
+ExecStartPre=/usr/bin/systemctl --user start gnome-keyring-daemon.service
+ExecStartPre=/usr/bin/timeout 10 /bin/sh -c "until [ -S %t/keyring/.daemon/pkcs11 ]; do sleep 0.1; done"
+ExecStart=/usr/lib/systemd/systemd-socket-proxyd %t/keyring/.daemon/pkcs11

@@ -7,5 +7,5 @@ Encoding=UTF-8
 [X-GNOME-Metatheme]
 GtkTheme=Mulios-Polkit
 MetacityTheme=Adwaita
-IconTheme=Adwaita
+IconTheme=MuliOS
 CursorTheme=Adwaita

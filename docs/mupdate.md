@@ -22,8 +22,8 @@ Each file under `profile/airootfs/` maps to the same path under the installed ro
 
 - `profile/airootfs/usr/share/backgrounds/mulios/wallpaper.png` maps to `/usr/share/backgrounds/mulios/wallpaper.png`.
 - `profile/airootfs/usr/local/bin/mupdate` maps to `/usr/local/bin/mupdate`.
-- `profile/airootfs/etc/skel/.config/niri/config.kdl` maps to `/etc/skel/.config/niri/config.kdl`.
-- `profile/airootfs/etc/skel/.config/essential-de/appearance.toml` maps to `/etc/skel/.config/essential-de/appearance.toml`.
+- `profile/airootfs/etc/greetd/cosmic-greeter.toml` maps to `/etc/greetd/cosmic-greeter.toml`.
+- `profile/airootfs/etc/skel/.config/cosmic/` maps to `/etc/skel/.config/cosmic/`.
 
 MUpdate compares local file content using Git blob hashes. Downloads are checked against the blob hash returned by GitHub before installation. The updater's own file is deferred until the other files have been processed.
 
@@ -36,24 +36,24 @@ state and excludes live-ISO-only content. Protected paths include:
   filesystem tables (fstab/crypttab), SSH host configuration, `/var`, `/home`,
   `/root`, `/boot` and `/efi`.
 - The live greetd autologin configuration
-  (`/etc/greetd/config.toml`), live systemd units and enablement symlinks,
+  (`/etc/greetd/cosmic-greeter.toml`), live systemd units and enablement symlinks,
   initramfs/resolved live configuration, live pacman hooks and mirrors.
 - The live installer sudoers override, live installer files and desktop
   shortcut, first-run welcome/changelog files and the live user helper.
 - ArchISO-specific initramfs and cleanup configuration.
 
 These protections ensure an installed system keeps its own greetd login
-configuration (tuigreet without live autologin), its enabled services and
+configuration (cosmic-greeter without live autologin), its enabled services and
 machine-specific files during an update.
 
 New files are non-executable by default. Existing permissions are preserved, and
 known executable directories receive executable permissions for new files.
 
 MUpdate includes no KDE theme or KWin effect synchronization. Desktop defaults
-for Essential-DE, niri and Aluminium are ordinary overlay files and are updated
-through the normal repository merge. Package changes (for example new versions
-of `aluminium`, `essential-de` or `niri-mulios`) are not installed by MUpdate;
-they are delivered through the local package repository and pacman.
+for COSMIC and MuliOS are ordinary overlay files and are updated through the
+normal repository merge. Package changes (for example new versions of
+`cosmic-settings`, `essential-de`, `vitrine` or the kernel) are not installed by
+MUpdate; they are delivered through the package repositories and pacman.
 
 ## Important limitations
 

@@ -13,7 +13,7 @@ You can contribute to MuliOS-Arch in several ways:
 
 - Fixing bugs in build scripts, packaging, or configuration.
 - Improving or updating the ArchISO profile (`profile/`).
-- Improving Essential-DE/niri/Aluminium defaults, greetd login, boot branding,
+- Improving COSMIC/MuliOS Essential defaults, cosmic-greeter login, boot branding,
   Plymouth, or Fastfetch configuration under `profile/airootfs/`.
 - Developing or improving MuliOS components such as the installer, MUpdate,
   Task Manager and MuliOS Credits.
@@ -21,10 +21,9 @@ You can contribute to MuliOS-Arch in several ways:
 - Improving documentation.
 - Reporting issues with clear reproduction steps.
 
-Changes to the desktop shell, compositor patch or rendering engine belong in the
-independent Essential-DE, Aluminium or niri source repositories. Keep
-Essential-DE independent of MuliOS-specific behavior. MuliOS-Arch should consume
-the packaged components and configure the distribution around them.
+Changes to the COSMIC package additions or MuliOS Essential defaults belong in
+the MuliOS Essential sources. MuliOS-Arch should consume the packaged components
+and configure the distribution around them.
 
 ## Before You Start
 
@@ -35,8 +34,8 @@ the packaged components and configure the distribution around them.
 3. Make sure you can successfully build the packages and ISO locally by
    following [`building.md`](building.md).
 4. Do not reintroduce KDE Plasma, KWin, SDDM or KDE-only packages as desktop
-   dependencies. MuliOS uses a native Wayland stack: Essential-DE + niri +
-   Aluminium + greetd.
+   dependencies. MuliOS uses a native Wayland stack: COSMIC + MuliOS Essential +
+   cosmic-greeter.
 
 ## Development Setup
 
@@ -59,7 +58,7 @@ Use descriptive branch names that reflect the change:
 Clear commit history makes the project easier to maintain and debug over time.
 When committing changes:
 
-- Write commit messages in the imperative mood (for example, "Update greetd session wrapper").
+- Write commit messages in the imperative mood (for example, "Update cosmic-greeter session config").
 - Keep the first line under 72 characters, with additional detail in the body if needed.
 - Make focused commits and avoid bundling unrelated changes.
 - Reference related issues where applicable, e.g. `Fixes #42`.
@@ -67,11 +66,11 @@ When committing changes:
 Example:
 
 ```
-Update the installed greetd configuration
+Update the installed cosmic-greeter configuration
 
-The installed system must show a tuigreet login prompt instead of reusing
-the live ISO autologin session. Write the installed config from the
-installer and verify the session wrapper path.
+The installed system must show the cosmic-greeter login prompt instead of reusing
+the live ISO autologin session. Write the installed config from the installer
+and verify the COSMIC session path.
 ```
 
 ## Testing Before Submitting Changes
@@ -79,12 +78,12 @@ installer and verify the session wrapper path.
 All changes must be tested locally before submitting a pull request. At minimum:
 
 1. Run `bash scripts/test.sh` and confirm it passes.
-2. Rebuild affected local packages with `scripts/build-packages.sh` when
-   `packaging/` or desktop defaults change.
+2. Refresh the local COSMIC/kernel package archives and `mulios.db` with
+   `scripts/refresh-local-repo.sh profile/packages` when package contents change.
 3. Build the ISO with `MULIOS_CHANNEL=indev bash scripts/build.sh` to confirm
    the profile still builds successfully.
 4. Boot the resulting ISO in a virtual machine to confirm the live session
-   starts Essential-DE without KDE and, for installer/desktop changes, complete
+   starts COSMIC with MuliOS defaults without KDE and, for installer/desktop changes, complete
    a fresh installation and boot into the installed desktop.
 5. For installer UI changes, run the installer tests with
    `QT_QPA_PLATFORM=offscreen python3 profile/airootfs/opt/mulios-installer/tests/test_profiles.py`.

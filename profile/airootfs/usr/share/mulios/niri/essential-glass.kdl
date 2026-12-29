@@ -1,7 +1,0 @@
-// Written by Essential Settings. Do not edit.
-blur {
-    passes 4
-    offset 3
-    noise 0.015
-    saturation 1.10
-}

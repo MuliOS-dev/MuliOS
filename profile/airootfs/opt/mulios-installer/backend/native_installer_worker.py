@@ -22,14 +22,16 @@ LOG_PATH = Path("/var/log/mulios/install.log")
 TARGET = Path("/mnt")
 SWAP_SIZE = "4G"
 
-GREETER_COMMAND = "dbus-run-session cage -s -mlast -- /usr/bin/essential-greeter"
 GREETER_CONFIG_TOML = (
     "[terminal]\n"
-    "vt = 1\n"
+    "vt = \"1\"\n"
+    "\n"
+    "[general]\n"
+    "service = \"login\"\n"
     "\n"
     "[default_session]\n"
-    f"command = \"{GREETER_COMMAND}\"\n"
-    "user = \"greeter\"\n"
+    "command = \"cosmic-greeter-start\"\n"
+    "user = \"cosmic-greeter\"\n"
 )
 DEFAULT_KERNEL_CMDLINE = (
     "quiet splash loglevel=3 systemd.show_status=false "
@@ -44,7 +46,7 @@ PLYMOUTH_CONFIG = (
 PLYMOUTH_THEME_FILE = (
     "[Plymouth Theme]\n"
     "Name=MuliOS\n"
-    "Description=MuliOS black boot screen\n"
+    "Description=MuliOS Bootsplash\n"
     "ModuleName=script\n"
     "\n"
     "[script]\n"
@@ -54,9 +56,42 @@ PLYMOUTH_THEME_FILE = (
 PLYMOUTH_SCRIPT = (
     "Window.SetBackgroundTopColor(0, 0, 0);\n"
     "Window.SetBackgroundBottomColor(0, 0, 0);\n"
-    "fun refresh_callback () {\n"
-    "    // Keep the boot log hidden behind a plain black screen.\n"
+    "\n"
+    "logo.image = Image(\"logo.png\");\n"
+    "logo.sprite = Sprite(logo.image);\n"
+    "\n"
+    "for (i = 1; i <= 36; i++) {\n"
+    "    if (i < 10) {\n"
+    "        name = \"throbber-000\" + i + \".png\";\n"
+    "    } else {\n"
+    "        name = \"throbber-00\" + i + \".png\";\n"
+    "    }\n"
+    "    spinner_images[i - 1] = Image(name);\n"
     "}\n"
+    "spinner.sprite = Sprite();\n"
+    "spinner_index = 0;\n"
+    "refresh_count = 0;\n"
+    "\n"
+    "fun refresh_callback () {\n"
+    "    logo.sprite.SetX(Window.GetWidth() / 2 - logo.image.GetWidth() / 2);\n"
+    "    logo.sprite.SetY(Window.GetHeight() / 2 - logo.image.GetHeight() / 2);\n"
+    "    logo.sprite.SetOpacity(1);\n"
+    "\n"
+    "    spinner.sprite.SetImage(spinner_images[spinner_index]);\n"
+    "    spinner.sprite.SetX(Window.GetWidth() / 2 - spinner_images[spinner_index].GetWidth() / 2);\n"
+    "    spinner.sprite.SetY(Window.GetHeight() / 2 + logo.image.GetHeight() / 2 + 32);\n"
+    "    spinner.sprite.SetOpacity(1);\n"
+    "\n"
+    "    refresh_count = refresh_count + 1;\n"
+    "    if (refresh_count >= 2) {\n"
+    "        refresh_count = 0;\n"
+    "        spinner_index = spinner_index + 1;\n"
+    "        if (spinner_index >= 36) {\n"
+    "            spinner_index = 0;\n"
+    "        }\n"
+    "    }\n"
+    "}\n"
+    "\n"
     "Plymouth.SetRefreshFunction(refresh_callback);\n"
     "refresh_callback();\n"
 )
@@ -1287,6 +1322,13 @@ class InstallWorker(QThread):
             "--exclude=/mnt/*",
             "--exclude=/media/*",
             "--exclude=/lost+found",
+            "--exclude=/opt/mulios-changelog/*",
+            "--exclude=/etc/xdg/autostart/mulios-welcome.desktop",
+            "--exclude=/usr/share/applications/mulios-changelog.desktop",
+            "--exclude=/usr/local/bin/mulios-live-session",
+            "--exclude=/usr/local/bin/cosmic-launcher",
+            "--exclude=/usr/local/bin/cosmic-app-library",
+            "--exclude=/usr/local/bin/cosmic-comp",
         ]
 
         self.run_command(
@@ -1374,6 +1416,38 @@ class InstallWorker(QThread):
         if live_logind.exists() or live_logind.is_symlink():
             live_logind.unlink()
             self.log("Removed the live-only logind do-not-suspend override.")
+
+        for live_rel in (
+            "opt/mulios-changelog",
+            "etc/xdg/autostart/mulios-welcome.desktop",
+            "usr/share/applications/mulios-changelog.desktop",
+            "usr/local/bin/mulios-live-session",
+            "usr/local/bin/cosmic-launcher",
+            "usr/local/bin/cosmic-app-library",
+            "usr/local/bin/cosmic-comp",
+        ):
+            live_path = self.target / live_rel
+            if live_path.is_dir() and not live_path.is_symlink():
+                shutil.rmtree(live_path, ignore_errors=True)
+            elif live_path.exists() or live_path.is_symlink():
+                live_path.unlink()
+
+        for pattern in (
+            "*/Desktop/mulios-welcome.desktop",
+            "*/.config/autostart/mulios-welcome.desktop",
+        ):
+            for entry in (self.target / "home").glob(pattern):
+                entry.unlink()
+        for entry in (
+            self.target / "root/Desktop/mulios-welcome.desktop",
+            self.target / "root/.config/autostart/mulios-welcome.desktop",
+        ):
+            if entry.exists() or entry.is_symlink():
+                entry.unlink()
+        self.log(
+            "Removed MuliOS Welcome and live-only session helpers from the "
+            "installed system."
+        )
 
         # Legacy login-manager configuration is replaced with the installed
         # greetd configuration in configure_desktop().
@@ -2530,13 +2604,13 @@ class InstallWorker(QThread):
                  else "MuliOS Fastfetch configuration was unavailable in /etc/skel.")
 
     def configure_installed_essential(self, username):
-        """Seed the installed user's Essential-DE and niri configuration."""
+        """Seed the installed user's COSMIC configuration."""
         home = self.target / "home" / username
         config = home / ".config"
         config.mkdir(parents=True, exist_ok=True)
 
         seeded = []
-        for dirname in ("niri", "essential-de"):
+        for dirname in ("cosmic",):
             source = self.target / "etc/skel/.config" / dirname
             destination = config / dirname
             if source.is_dir():
@@ -2558,12 +2632,12 @@ class InstallWorker(QThread):
 
         if seeded:
             self.log(
-                "Applied Essential-DE configuration to installed "
+                "Applied COSMIC configuration to installed "
                 f"user: {', '.join(seeded)}"
             )
         else:
             self.log(
-                "WARNING: Essential-DE skeleton configuration was unavailable "
+                "WARNING: COSMIC skeleton configuration was unavailable "
                 "in /etc/skel; installed-user defaults were not seeded."
             )
 
@@ -2591,9 +2665,17 @@ class InstallWorker(QThread):
                 except FileNotFoundError:
                     pass
 
+        for welcome_path in (
+            home / "Desktop" / "mulios-welcome.desktop",
+            home / ".config" / "autostart" / "mulios-welcome.desktop",
+        ):
+            if welcome_path.exists() or welcome_path.is_symlink():
+                welcome_path.unlink()
+
         self.log(
-            "Removed live installer files from installed system; the installed "
-            "greetd login configuration is written by configure_desktop."
+            "Removed live installer files and MuliOS Welcome from installed "
+            "system; the installed cosmic-greeter login configuration is "
+            "written by configure_desktop."
         )
 
     def configure_root_account(self):
@@ -2771,6 +2853,11 @@ class InstallWorker(QThread):
                 "  /etc/plymouth/plymouthd.conf",
                 "  /usr/share/plymouth/themes/mulios/mulios.plymouth",
                 "  /usr/share/plymouth/themes/mulios/mulios.script",
+                "  /usr/share/plymouth/themes/mulios/logo.png",
+                *[
+                    f"  /usr/share/plymouth/themes/mulios/throbber-{index:04d}.png"
+                    for index in range(1, 37)
+                ],
                 ")",
                 "HOOKS=(" + " ".join(hooks) + ")",
                 'COMPRESSION="zstd"',
@@ -2816,20 +2903,39 @@ default_image="/boot/{initramfs_name}"
     # ------------------------------------------------------------------
 
     def configure_desktop(self):
-        self.log("Configuring Essential-DE on niri (Wayland)...")
+        self.log("Configuring COSMIC desktop with MuliOS Essential defaults...")
 
         required_packages = (
             "essential-de",
-            "niri-mulios",
-            "aluminium",
+            "cosmic-session",
+            "cosmic-greeter",
+            "cosmic-comp",
+            "cosmic-panel",
+            "cosmic-settings",
+            "cosmic-settings-daemon",
+            "cosmic-applets",
+            "cosmic-app-library",
+            "cosmic-launcher",
+            "cosmic-workspaces",
+            "cosmic-bg",
+            "cosmic-idle",
+            "cosmic-notifications",
+            "cosmic-osd",
+            "cosmic-randr",
+            "cosmic-screenshot",
+            "cosmic-files",
+            "cosmic-terminal",
+            "cosmic-store",
+            "cosmic-text-editor",
+            "cosmic-viewer",
+            "cosmic-player",
+            "cosmic-monitor",
+            "xdg-desktop-portal-cosmic",
             "vitrine",
             "greetd",
-            "cage",
             "plymouth",
-            "thunar",
             "xdg-desktop-portal",
             "xdg-desktop-portal-gtk",
-            "xdg-desktop-portal-gnome",
         )
         missing_packages = []
         for package in required_packages:
@@ -2841,99 +2947,98 @@ default_image="/boot/{initramfs_name}"
                 missing_packages.append(package)
         if missing_packages:
             raise InstallError(
-                "The Essential-DE desktop stack is incomplete in the target "
+                "The COSMIC desktop stack is incomplete in the target "
                 "system. Missing packages: " + ", ".join(missing_packages)
             )
         self.log(
-            "Verified installed Essential-DE desktop packages: "
+            "Verified installed COSMIC desktop packages: "
             + " ".join(required_packages)
         )
 
         for required_path in (
-            self.target / "usr/local/bin/essential-session",
-            self.target / "usr/local/bin/mulios-session",
-            self.target / "etc/skel/.config/niri/config.kdl",
-            self.target / "etc/skel/.config/essential-de/layout.toml",
-            self.target / "usr/bin/essential-de",
-            self.target / "usr/bin/essential-settings",
-            self.target / "usr/bin/essential-lock",
-            self.target / "usr/bin/essential-idle",
-            self.target / "usr/bin/essential-widgets",
-            self.target / "usr/bin/essential-notifications",
-            self.target / "usr/bin/essential-greeter",
+            self.target / "usr/bin/cosmic-session",
+            self.target / "usr/bin/start-cosmic",
+            self.target / "usr/bin/cosmic-comp",
+            self.target / "usr/bin/cosmic-panel",
+            self.target / "usr/bin/cosmic-settings",
+            self.target / "etc/skel/.config/cosmic/com.system76.CosmicPanel/v1/entries",
+            self.target / "usr/share/icons/MuliOS/index.theme",
+            self.target / "usr/share/backgrounds/mulios/leaf-day-3840x2160.png",
             self.target / "usr/bin/vitrine",
         ):
             if not required_path.is_file():
                 raise InstallError(
-                    "Essential-DE desktop payload is incomplete in the target "
+                    "COSMIC desktop payload is incomplete in the target "
                     f"system: missing {required_path}"
                 )
 
-        # Legacy migration cleanup: remove old display-manager and ReGreet
-        # files if a prepared target rootfs still carries them.
+        # Legacy migration cleanup: remove old display-manager, ReGreet and
+        # Legacy session files if a prepared target rootfs still carries them.
         for path in (
             self.target / "etc/greetd/regreet.toml",
             self.target / "etc/greetd/regreet.css",
+            self.target / "etc/greetd/config.toml",
             self.target / "usr/share/wayland-sessions/mulios-essential.desktop",
-            self.target / "etc/sddm.conf",
-            self.target / "etc/sddm.conf.d/autologin.conf",
+            self.target / "usr/share/wayland-sessions/essential.desktop",
+            self.target / "etc/skel/.config/niri/config.kdl",
+            self.target / "etc/skel/.config/essential-de/layout.toml",
         ):
             if path.exists() or path.is_symlink():
                 path.unlink()
-        legacy_sddm_dir = self.target / "etc/sddm.conf.d"
-        if legacy_sddm_dir.is_dir():
-            for path in legacy_sddm_dir.glob("*autologin*"):
-                try:
-                    path.unlink()
-                except OSError:
-                    pass
 
-        for manager in ("sddm", "lightdm", "gdm"):
+        for manager in ("lightdm", "gdm"):
             self.chroot(["systemctl", "disable", manager], check=False)
 
-        # Installed systems use Essential Greeter under Cage with a black
-        # compositor background. The live ISO's [initial_session] liveuser
-        # autologin is intentionally not copied into this configuration.
-        greetd_config = self.target / "etc/greetd/config.toml"
+        self.chroot(
+            [
+                "systemctl",
+                "disable",
+                "systemd-networkd.service",
+                "systemd-networkd.socket",
+                "systemd-networkd-wait-online.service",
+            ],
+            check=False,
+        )
+        for networkd_unit in (
+            "systemd-networkd.service",
+            "systemd-networkd.socket",
+            "systemd-networkd-wait-online.service",
+        ):
+            mask = self.target / "etc/systemd/system" / networkd_unit
+            if mask.exists() or mask.is_symlink():
+                mask.unlink()
+            mask.symlink_to("/dev/null")
+        for stale in (
+            self.target / "etc/xdg/autostart/geoclue-demo-agent.desktop",
+            self.target / "etc/xdg/autostart/blueman.desktop",
+            self.target / "etc/xdg/autostart/localsearch-3.desktop",
+            self.target / "etc/xdg/autostart/gnome-keyring-secrets.desktop",
+            self.target / "etc/xdg/autostart/gnome-keyring-pkcs11.desktop",
+        ):
+            if stale.exists() or stale.is_symlink():
+                stale.unlink()
+
+        # Installed systems use COSMIC Greeter without the live ISO's
+        # [initial_session] liveuser autologin.
+        greetd_config = self.target / "etc/greetd/cosmic-greeter.toml"
         self.write_file(greetd_config, GREETER_CONFIG_TOML, mode=0o644)
-        # Remove stale ReGreet configuration from older installations.
         for stale in (
             self.target / "etc/greetd/regreet.toml",
             self.target / "etc/greetd/regreet.css",
         ):
             if stale.exists() or stale.is_symlink():
                 stale.unlink()
-        self.chroot(
-            [
-                "bash", "-c",
-                "id greeter >/dev/null 2>&1 || "
-                "useradd -r -d /var/lib/greetd -s /bin/bash greeter",
-            ],
-            check=False,
-        )
-        for directory, mode in (
-            ("/var/lib/greetd", "0700"),
-            ("/var/log/greetd", "0755"),
-        ):
-            self.chroot(
-                [
-                    "install", "-d", "-o", "greeter", "-g", "greeter",
-                    "-m", mode, directory,
-                ],
-                check=False,
-            )
-        for group in ("video", "render", "input"):
-            self.chroot(["usermod", "-aG", group, "greeter"], check=False)
         self.log(
-            "Configured graphical greetd login (Cage + Essential Greeter) "
-            "for Essential (no live autologin)."
+            "Configured COSMIC Greeter login without live autologin."
         )
 
-        # systemctl enable greetd creates the display-manager.service alias.
+        # Keep the display manager alias on cosmic-greeter.service.
         display_manager = self.target / "etc/systemd/system/display-manager.service"
         if display_manager.exists() or display_manager.is_symlink():
             display_manager.unlink()
-        self.chroot(["systemctl", "enable", "greetd"])
+        display_manager.parent.mkdir(parents=True, exist_ok=True)
+        display_manager.symlink_to("/usr/lib/systemd/system/cosmic-greeter.service")
+        self.chroot(["systemctl", "enable", "cosmic-greeter.service"], check=False)
         self.progress.emit(70)
 
     def install_hardware_drivers(self):
@@ -3931,15 +4036,15 @@ default_image="/boot/{initramfs_name}"
             ]
         )
 
-        # Essential-DE system integration services. These units are shipped in
-        # the target rootfs; log each enablement explicitly.
+        # COSMIC desktop system integration services. These units are shipped
+        # in the target rootfs; log each enablement explicitly.
         for unit in (
             "bluetooth",
             "upower",
             "power-profiles-daemon",
             "udisks2",
             "NetworkManager-dispatcher",
-            "greetd",
+            "cosmic-greeter",
         ):
             self.chroot(
                 ["systemctl", "enable", unit],
@@ -3985,7 +4090,7 @@ default_image="/boot/{initramfs_name}"
         )
 
         # Rebuild the freedesktop application database only after every
-        # package and MuliOS desktop entry has been installed. Essential-DE
+        # package and MuliOS desktop entry has been installed. COSMIC
         # reads application entries directly, and other launchers use this
         # cache for MIME and launch metadata.
         application_entries = self.target / "usr/share/applications"
